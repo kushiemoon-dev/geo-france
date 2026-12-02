@@ -62,9 +62,39 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
     expect(age).toMatchObject({ ere: 'Paleozoique', periode: 'Carbonifere' })
   })
 
-  it('takes the last recognized token of a compound mention', () => {
+  it('covers both ends of a range of two stages', () => {
+    const t = STRATI_TERMS
     const age = parseDescrAge('Grès (Llandeilo-Caradoc)')
-    expect(age).toMatchObject({ ageStartMa: 458.4, ageEndMa: 449.5 })
+    expect(age).toMatchObject({
+      ageStartMa: t['llandeilo']!.ageStartMa,
+      ageEndMa: t['caradoc']!.ageEndMa,
+    })
+  })
+
+  it('covers the whole span of "à" and "-" ranges of stages and systems', () => {
+    const t = STRATI_TERMS
+    expect(parseDescrAge('Argile (Albien à Cénomanien)')).toMatchObject({
+      label: 'Albien à Cénomanien',
+      ageStartMa: t['albien']!.ageStartMa,
+      ageEndMa: t['cenomanien']!.ageEndMa,
+    })
+    expect(parseDescrAge('Calcaire (Hettangien-Sinémurien)')).toMatchObject({
+      ageStartMa: t['hettangien']!.ageStartMa,
+      ageEndMa: t['sinemurien']!.ageEndMa,
+    })
+    expect(parseDescrAge('Sables (Pliocène à Quaternaire)')).toMatchObject({
+      ageStartMa: t['pliocene']!.ageStartMa,
+      ageEndMa: t['quaternaire']!.ageEndMa,
+    })
+  })
+
+  it('gives no bounds when the mention offers alternatives with "ou"', () => {
+    expect(parseDescrAge('Formation (Néogène ou Quaternaire)')).toEqual({
+      label: 'Néogène ou Quaternaire',
+    })
+    expect(parseDescrAge('Gneiss (Protérozoïque supérieur ou Paléozoïque)')).toEqual({
+      label: 'Protérozoïque supérieur ou Paléozoïque',
+    })
   })
 
   it('handles the "Cambro-Ordovicien" compound word', () => {
@@ -82,8 +112,8 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
 
   it('reads a stage followed by a radiometric date after a colon', () => {
     expect(parseDescrAge('Granites (Viséen-Namurien : 323 +/- 12 Ma)')).toMatchObject({
-      ageStartMa: 326.4,
-      ageEndMa: 315.2,
+      ageStartMa: STRATI_TERMS['viseen']!.ageStartMa,
+      ageEndMa: STRATI_TERMS['namurien']!.ageEndMa,
     })
     expect(parseDescrAge('Granites (7-9 Ma : Miocène)')).toMatchObject({ periode: 'Neogene' })
   })
