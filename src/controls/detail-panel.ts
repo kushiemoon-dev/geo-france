@@ -14,6 +14,10 @@ import {
 } from '../utils/geology-data.ts'
 import type { FossilGroups } from '../utils/geology-data.ts'
 import { getEnrichedFossils, mergeFossils } from '../utils/fossils-enriched.ts'
+import { parseDescrAge } from '../utils/descr-age.ts'
+import { findSheetAtPoint } from '../utils/sheet-at-point.ts'
+import { displayNotation } from '../utils/notation-display.ts'
+import type { Sheet } from '../config/notices.ts'
 import type { GeologyEntry } from '../utils/geology-data.ts'
 import type { RockInfo } from '../utils/mineral-data.ts'
 import { bus } from '../core/events.ts'
@@ -52,34 +56,48 @@ function renderTags(
     .join('')
 }
 
-async function renderAgeSection(
-  geo: GeologyEntry,
-  notation: string,
-  carte: string
-): Promise<string> {
-  function makeRow(label: string, valueHtml: string): string {
-    return `<div class="detail-row"><span class="detail-row-label">${escapeHtml(label)}</span><span class="detail-row-value">${valueHtml}</span></div>`
+function makeRow(label: string, valueHtml: string): string {
+  return `<div class="detail-row"><span class="detail-row-label">${escapeHtml(label)}</span><span class="detail-row-value">${valueHtml}</span></div>`
+}
+
+function linkOrText(value: string, slug: string | undefined): string {
+  if (!value) return ''
+  if (!slug) return escapeHtml(value)
+  const url = `https://fr.wikipedia.org/wiki/${encodeURIComponent(slug)}`
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`
+}
+
+function ereRow(ere: string, periode: string): string {
+  const ereHtml = [
+    linkOrText(ere, ERE_WIKI_SLUGS[ere]),
+    linkOrText(periode, PERIODE_WIKI_SLUGS[periode]),
+  ]
+    .filter(Boolean)
+    .join(' / ')
+  return makeRow('Ère géologique', ereHtml)
+}
+
+function absoluteAgeRow(startMa: number, endMa: number): string {
+  return makeRow('Âge absolu', escapeHtml(`${startMa} – ${endMa} Ma`))
+}
+
+// Age rows, from the most reliable source: the age written by the BRGM in
+// DESCR, then the classification of the notation (said so), else nothing is
+// invented.
+function renderAgeRows(geo: GeologyEntry, descr: string): string[] {
+  const age = parseDescrAge(descr)
+  if (age) {
+    const parts: string[] = []
+    if (age.ageStartMa != null && age.ageEndMa != null) {
+      if (age.ere) parts.push(ereRow(age.ere, age.periode ?? ''))
+      parts.push(absoluteAgeRow(age.ageStartMa, age.ageEndMa))
+    }
+    parts.push(makeRow('Âge (texte BRGM)', escapeHtml(age.label)))
+    return parts
   }
+  if (!geo.ere) return [makeRow('Âge', 'non renseigné par le BRGM')]
 
-  function linkOrText(value: string, slug: string | undefined): string {
-    if (!value) return ''
-    if (!slug) return escapeHtml(value)
-    const url = `https://fr.wikipedia.org/wiki/${encodeURIComponent(slug)}`
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`
-  }
-
-  const parts: string[] = []
-
-  if (geo.ere) {
-    const ereHtml = [
-      linkOrText(geo.ere, ERE_WIKI_SLUGS[geo.ere]),
-      linkOrText(geo.periode, PERIODE_WIKI_SLUGS[geo.periode]),
-    ]
-      .filter(Boolean)
-      .join(' / ')
-    parts.push(makeRow('Ère géologique', ereHtml))
-  }
-
+  const parts = [ereRow(geo.ere, geo.periode)]
   const periodeHtmlParts = [
     geo.systeme ? escapeHtml(geo.systeme) : '',
     linkOrText(geo.etage, ETAGE_WIKI_SLUGS[geo.etage]),
@@ -87,36 +105,36 @@ async function renderAgeSection(
   if (periodeHtmlParts.length > 0) {
     parts.push(makeRow('Période', periodeHtmlParts.join(' – ')))
   }
-
   if (geo.ageStartMa != null && geo.ageEndMa != null) {
-    parts.push(makeRow('Âge absolu', escapeHtml(`${geo.ageStartMa} – ${geo.ageEndMa} Ma`)))
+    parts.push(absoluteAgeRow(geo.ageStartMa, geo.ageEndMa))
   }
+  parts.push(makeRow('Remarque', 'âge déduit de la notation BRGM'))
+  return parts
+}
 
-  let carteHtml = ''
-  if (carte) {
-    const { regionId } = store.getState()
-    const { NOTICES } = await getNotices()
-    const regionNotices = NOTICES[regionId] ?? []
-    const paddedCarte = carte.padStart(4, '0')
-    const notice = regionNotices.find((n) => n.sheet === paddedCarte)
-    if (notice) {
-      carteHtml = `<a href="${escapeHtml(notice.url)}" target="_blank" rel="noopener noreferrer">feuille ${escapeHtml(carte)} ↗</a>`
-    } else {
-      carteHtml = `feuille ${escapeHtml(carte)}`
-    }
-  }
-  const codeBrgmValueHtml = `${escapeHtml(notation)}${carteHtml ? ` (${carteHtml})` : ''}`
-  parts.push(makeRow('Code BRGM', codeBrgmValueHtml))
+function renderAgeSection(
+  geo: GeologyEntry,
+  notation: string,
+  descr: string,
+  sheet: Sheet | null
+): string {
+  const parts = renderAgeRows(geo, descr)
 
-  if (geo.summary) {
-    parts.push(makeRow('Formation', escapeHtml(geo.summary)))
+  const sheetHtml = sheet
+    ? ` (<a href="${escapeHtml(sheet.url)}" target="_blank" rel="noopener noreferrer">feuille ${escapeHtml(sheet.sheet)} ↗</a>)`
+    : ''
+  parts.push(makeRow('Code BRGM', `${escapeHtml(displayNotation(notation))}${sheetHtml}`))
+
+  if (descr) {
+    parts.push(makeRow('Formation', escapeHtml(descr)))
   }
 
   return `<div class="detail-section-header">Âge &amp; Stratigraphie</div>${parts.join('')}`
 }
 
 async function renderPetrographySection(lithology: string[]): Promise<string> {
-  const { getRockInfo, getMineralBarColor, getMineralInfo } = await getMineralData()
+  const { getRockInfo, getMineralBarColor, getMineralInfo, displayRockType, displayRockOrigin } =
+    await getMineralData()
 
   const seen = new Set<string>()
   let rockInfo: RockInfo | undefined
@@ -133,16 +151,16 @@ async function renderPetrographySection(lithology: string[]): Promise<string> {
 
   const originSlug = rockInfo.origin ? METAMORPHISM_WIKI_SLUGS[rockInfo.origin] : undefined
   const originHtml = originSlug
-    ? ` <a href="https://fr.wikipedia.org/wiki/${encodeURIComponent(originSlug)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rockInfo.origin)}</a>`
+    ? ` <a href="https://fr.wikipedia.org/wiki/${encodeURIComponent(originSlug)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayRockOrigin(rockInfo.origin))}</a>`
     : rockInfo.origin
-      ? ` ${escapeHtml(rockInfo.origin)}`
+      ? ` ${escapeHtml(displayRockOrigin(rockInfo.origin))}`
       : ''
-  const typeHtml = `Roche ${escapeHtml(rockInfo.type)}${originHtml}`
+  const typeHtml = `Roche ${escapeHtml(displayRockType(rockInfo.type))}${originHtml}`
 
   const typeRowHtml = `<div class="detail-row"><span class="detail-row-label">${escapeHtml('Type')}</span><span class="detail-row-value">${typeHtml}</span></div>`
 
   const otherRows: [string, string][] = []
-  if (rockInfo.facies) otherRows.push(['Facies', rockInfo.facies])
+  if (rockInfo.facies) otherRows.push(['Faciès', rockInfo.facies])
   if (rockInfo.texture) otherRows.push(['Texture', rockInfo.texture])
 
   const rowsHtml = [
@@ -173,7 +191,7 @@ async function renderPetrographySection(lithology: string[]): Promise<string> {
     })
     .join('')
 
-  return `<div class="detail-section-header">Pétrographie</div>${rowsHtml}<div style="margin-top:10px">${barsHtml}</div>`
+  return `<div class="detail-section-header">Composition type (valeurs indicatives, hors BRGM)</div>${rowsHtml}<div style="margin-top:10px">${barsHtml}</div>`
 }
 
 const LITHO_PRIORITY = [
@@ -260,22 +278,27 @@ async function findRockImage(
   return undefined
 }
 
-async function renderDetailContent(feature: FeatureLike): Promise<string> {
+async function renderDetailContent(
+  feature: FeatureLike,
+  lngLat?: { lng: number; lat: number }
+): Promise<string> {
   const p = feature.properties
   const notation = String(p['NOTATION'] || p['notation'] || 'N/A')
   const descr = String(p['DESCR'] || p['descr'] || p['DESCRIPTION'] || '')
-  const legende = String(p['LEGENDE'] || p['legende'] || '')
-  const carte = String(p['CARTE'] || p['carte'] || '')
+  // CARTE is constant per department, not a sheet number: the sheet comes from
+  // the clicked position.
+  const { SHEETS } = await getNotices()
+  const sheet = lngLat ? findSheetAtPoint(SHEETS, lngLat.lng, lngLat.lat) : null
 
   const geo = classifyNotation(notation)
 
-  const lithology = extractLithology(descr, legende)
-  const extracted: FossilGroups = extractFossils(descr, legende, geo.summary ?? '')
+  const lithology = extractLithology(descr)
+  const extracted: FossilGroups = extractFossils(descr, geo.summary ?? '')
   // getEnrichedFossils comes from the whole BRGM sheet, not this formation:
   // filter by age coherence before merging to limit inter-formation bleeding
   // (e.g. Jurassic ammonites shown on a Cambrian formation from the same sheet).
   const enrichedRaw = filterFossilsByAge(
-    await getEnrichedFossils(carte, notation),
+    await getEnrichedFossils(sheet?.sheet ?? '', notation),
     geo.ageStartMa,
     geo.ageEndMa
   )
@@ -307,14 +330,16 @@ async function renderDetailContent(feature: FeatureLike): Promise<string> {
     ? `https://fr.wikipedia.org/wiki/${encodeURIComponent(geo.wikiSlug)}`
     : ''
 
+  const petrographyHtml = await renderPetrographySection(lithology)
+
   return `
     <button class="detail-panel-close" aria-label="Fermer">&times;</button>
     <div class="detail-panel-content">
       <div class="popup-age-bar" style="background-color: ${escapeHtml(geo.color)}"></div>
       ${rock ? `<div class="detail-panel-hero"><img src="${escapeHtml(rock.image)}" alt="Échantillon de ${escapeHtml(rock.name)}" loading="lazy" onerror="this.closest('.detail-panel-hero').remove()"></div>` : ''}
-      <h3 class="detail-panel-title" id="detail-panel-title">${escapeHtml(notation)}</h3>
-      ${await renderAgeSection(geo, notation, carte)}
-      ${await renderPetrographySection(lithology)}
+      <h3 class="detail-panel-title" id="detail-panel-title">${escapeHtml(displayNotation(notation))}</h3>
+      ${renderAgeSection(geo, notation, descr, sheet)}
+      ${petrographyHtml}
       ${descr ? `<div class="detail-panel-section"><strong>Description BRGM</strong><p class="detail-panel-descr">${escapeHtml(descr)}</p></div>` : ''}
       ${lithology.length > 0 ? `<div class="detail-panel-section"><strong>Lithologie</strong><div class="popup-tags">${renderTags(lithology, 'tag-litho', LITHO_WIKI_SLUGS)}</div></div>` : ''}
       ${
@@ -341,9 +366,10 @@ async function renderDetailContent(feature: FeatureLike): Promise<string> {
       <div class="detail-panel-links">
         <strong>Liens externes</strong>
         ${wikiUrl ? `<a href="${wikiUrl}" target="_blank" rel="noopener noreferrer">Wikipedia FR</a>` : ''}
-        <a href="https://infoterre.brgm.fr/viewer/MainTileForward.do" target="_blank" rel="noopener noreferrer">InfoTerre (BRGM)</a>
+        ${sheet ? `<a href="${escapeHtml(sheet.url)}" target="_blank" rel="noopener noreferrer">Notice de la feuille ${escapeHtml(sheet.sheet)} (PDF BRGM)</a>` : ''}
       </div>
       <p class="popup-source">Source : BD Charm-50 © BRGM, <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence" target="_blank" rel="noopener noreferrer">Données libres – Licence Etalab 2.0</a></p>
+      ${petrographyHtml ? `<p class="popup-source">Composition type : valeurs indicatives de référence, non issues du BRGM.</p>` : ''}
     </div>
   `
 }
@@ -385,7 +411,11 @@ function getOrCreatePanel(): HTMLElement {
   return panelEl
 }
 
-export function openDetailPanel(feature: FeatureLike, trigger?: HTMLElement): void {
+export function openDetailPanel(
+  feature: FeatureLike,
+  trigger?: HTMLElement,
+  lngLat?: { lng: number; lat: number }
+): void {
   triggerEl =
     trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
 
@@ -417,7 +447,7 @@ export function openDetailPanel(feature: FeatureLike, trigger?: HTMLElement): vo
     { once: true }
   )
 
-  renderDetailContent(feature).then((html) => {
+  renderDetailContent(feature, lngLat).then((html) => {
     // Only update if the same panel is still open (user hasn't closed it)
     if (panel.classList.contains('open')) {
       panel.innerHTML = html
@@ -483,5 +513,10 @@ export function setupDetailPanel(map: maplibregl.Map, onClose: () => void): void
 
   bus.on('mode:change', () => {
     closeDetailPanel()
+  })
+
+  // A region change moves the map: the open formation is no longer in view.
+  document.addEventListener('regionchange', () => {
+    if (panelEl?.classList.contains('open')) closeDetailPanel()
   })
 }
