@@ -38,7 +38,7 @@ Interactive geological map of metropolitan France: 14 regions, ~1 million geolog
 - **Interactive popups**: Notation code, stratigraphic hierarchy, lithology, minerals, and fossils (~110 detected terms)
 - **Layer controls**: Toggle geology, structures, and overlays independently
 - **Color legend** by geological period
-- **Geological notices**: 997 BRGM notice PDFs with page-count badges (full vs. pocket format)
+- **Geological notices**: 1059 BRGM notice PDFs, each attached to every region its 1:50,000 sheet overlaps
 - **Local mode**: 1:50,000 WMS raster overlay from BRGM with formation identification via BD Charm-50 vectors
 - **Installable PWA**: offline-capable via `vite-plugin-pwa`
 - **Error tracking**: Sentry, client-side
@@ -115,7 +115,7 @@ cd scripts && bash convert-all.sh
 
 - `fetch-fossil-enrichment.mjs` / `audit-fossils.mjs`: fossil term detection data
 - `fetch-rock-images.mjs` / `validate-rock-images.mjs` / `audit-rock-images.mjs`: rock sample images
-- `audit-notices.mjs`: BRGM notice PDF coverage
+- `build-notices.mjs`: regenerates `src/config/notices.generated.json` (loaded by `src/config/notices.ts`) with `pnpm data:notices`; modes `--fetch-catalogue` and `--compute-fractions`; catalogue of 1059 sheets
 
 ---
 

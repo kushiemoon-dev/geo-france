@@ -52,6 +52,7 @@ scripts/
   validate-rock-images.mjs CI guard : taille + quarantaine + metadata
   audit-rock-images.mjs    serveur local audit visuel (port 5174)
   fetch-fossil-enrichment.mjs  pipeline fossils-enriched.json (BRGM notices)
+  build-notices.mjs  régénère src/config/notices.generated.json (`pnpm data:notices`, modes --fetch-catalogue, --compute-fractions, 1059 feuilles), chargé par notices.ts
 ```
 
 ## Panneau détail — flux complet
