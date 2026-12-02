@@ -1,29 +1,34 @@
-import { NOTICES } from '../config/notices.ts'
-import { DEFAULT_REGION } from '../config/regions.ts'
+import type * as maplibregl from 'maplibre-gl'
+import { SHEETS, type Notice } from '../config/notices.ts'
+import { bus } from '../core/events.ts'
+import { debounce } from '../utils/debounce.ts'
+import { escapeHtml } from '../utils/html.ts'
+import { filterSheetsInView } from '../utils/sheets-in-view.ts'
 
-function renderNotices(container: HTMLElement, regionId: string): void {
-  const notices = NOTICES[regionId] ?? []
+const MOVE_DEBOUNCE_MS = 200
 
+function buildNoticeHtml(notice: Notice): string {
+  const label = escapeHtml(`${notice.sheet} - ${notice.name}`)
+  return `<a href="${escapeHtml(notice.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+}
+
+function renderNotices(container: HTMLElement, notices: readonly Notice[]): void {
   const header = container.querySelector('.notices-header') as HTMLElement
   header.textContent = `Notices (${notices.length})`
 
-  const list = container.querySelector('.notices-list') as HTMLElement
-  list.innerHTML = ''
-
+  const fragment = document.createDocumentFragment()
   for (const notice of notices) {
     const item = document.createElement('div')
     item.className = 'notices-item'
     item.innerHTML = buildNoticeHtml(notice)
-    list.appendChild(item)
+    fragment.appendChild(item)
   }
+
+  const list = container.querySelector('.notices-list') as HTMLElement
+  list.replaceChildren(fragment)
 }
 
-function buildNoticeHtml(notice: { sheet: string; name: string; url: string }): string {
-  const label = `${notice.sheet} - ${notice.name}`
-  return `<a href="${notice.url}" target="_blank" rel="noopener noreferrer">${label}</a>`
-}
-
-export function setupNoticesPanel(): void {
+export function setupNoticesPanel(map: maplibregl.Map): void {
   const container = document.createElement('div')
   container.className = 'notices-panel'
 
@@ -37,9 +42,13 @@ export function setupNoticesPanel(): void {
 
   document.body.appendChild(container)
 
-  renderNotices(container, DEFAULT_REGION)
+  const update = (): void => {
+    const b = map.getBounds()
+    const view = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()] as const
+    renderNotices(container, filterSheetsInView(SHEETS, view))
+  }
 
-  document.addEventListener('regionchange', ((e: CustomEvent<string>) => {
-    renderNotices(container, e.detail)
-  }) as EventListener)
+  update()
+  map.on('moveend', debounce(update, MOVE_DEBOUNCE_MS))
+  bus.on('region:loaded', update)
 }
