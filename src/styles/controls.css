@@ -291,3 +291,28 @@
   z-index: 100;
   pointer-events: none;
 }
+
+.legend-local {
+  max-width: 320px;
+}
+
+.legend-notation {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--geo-text-primary, inherit);
+  flex-shrink: 0;
+}
+
+.legend-label-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-empty,
+.legend-more {
+  font-size: 12px;
+  color: var(--geo-text-muted);
+  padding: 3px 0;
+}

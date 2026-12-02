@@ -30,7 +30,7 @@ map.on('load', () => {
   loadInitialRegion(map, initialRegionId)
   setupInfoPanel(map)
   setupLayerToggle(map)
-  setupLegend()
+  setupLegend(map)
   setupTopbar(map)
   setupNoticesPanel(map)
 
