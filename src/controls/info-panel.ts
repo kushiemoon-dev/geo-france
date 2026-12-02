@@ -32,6 +32,17 @@ function getAllDipLayerIds(): string[] {
   return DATA_REGIONS.map((r) => `dip-points__${r.id}`)
 }
 
+// Regions are added to the style on demand, and MapLibre throws when a queried
+// layer is missing: only query the layers that exist.
+function queryExisting(
+  map: maplibregl.Map,
+  point: maplibregl.PointLike,
+  layerIds: string[]
+): MapGeoJSONFeature[] {
+  const layers = layerIds.filter((id) => map.getLayer(id))
+  return layers.length > 0 ? map.queryRenderedFeatures(point, { layers }) : []
+}
+
 let wmsAbort: AbortController | null = null
 
 function lngLatToEpsg3857(lng: number, lat: number): [number, number] {
@@ -106,7 +117,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
   })
 
   map.on('click', (e) => {
-    const dipFeatures = map.queryRenderedFeatures(e.point, { layers: getAllDipLayerIds() })
+    const dipFeatures = queryExisting(map, e.point, getAllDipLayerIds())
     if (dipFeatures.length > 0) {
       closeDetailPanel()
       popup
@@ -116,7 +127,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
       return
     }
 
-    const fillFeatures = map.queryRenderedFeatures(e.point, { layers: getAllFillLayerIds() })
+    const fillFeatures = queryExisting(map, e.point, getAllFillLayerIds())
     if (fillFeatures.length > 0) {
       popup.remove()
       const feature = fillFeatures[0] as MapGeoJSONFeature
@@ -172,8 +183,8 @@ export function setupInfoPanel(map: maplibregl.Map): void {
   })
 
   map.on('mousemove', (e) => {
-    const dipHit = map.queryRenderedFeatures(e.point, { layers: getAllDipLayerIds() })
-    const fillHit = map.queryRenderedFeatures(e.point, { layers: getAllFillLayerIds() })
+    const dipHit = queryExisting(map, e.point, getAllDipLayerIds())
+    const fillHit = queryExisting(map, e.point, getAllFillLayerIds())
     map.getCanvas().style.cursor = dipHit.length > 0 || fillHit.length > 0 ? 'pointer' : ''
   })
 }
