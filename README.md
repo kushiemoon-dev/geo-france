@@ -5,10 +5,10 @@
 ### Interactive Geological Map of France
 
 [![Live Demo](https://img.shields.io/badge/demo-geo--france.kushie.dev-blue?style=flat-square)](https://geo-france.kushie.dev)
-[![Version](https://img.shields.io/badge/version-2.2.0-green?style=flat-square)](https://github.com/kushiemoon-dev/geo-france/releases)
+[![Version](https://img.shields.io/github/v/release/kushiemoon-dev/geo-france?style=flat-square&color=green)](https://github.com/kushiemoon-dev/geo-france/releases)
 [![License](https://img.shields.io/github/license/kushiemoon-dev/geo-france?style=flat-square&color=gray)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9+-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![MapLibre](https://img.shields.io/badge/MapLibre_GL-5.x-396CB2?style=flat-square&logo=maplibre&logoColor=white)](https://maplibre.org)
+[![MapLibre](https://img.shields.io/badge/MapLibre_GL-6.x-396CB2?style=flat-square&logo=maplibre&logoColor=white)](https://maplibre.org)
 
 </div>
 
