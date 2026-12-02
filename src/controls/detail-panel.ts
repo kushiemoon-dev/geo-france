@@ -411,6 +411,10 @@ function getOrCreatePanel(): HTMLElement {
   return panelEl
 }
 
+// Incremented on every open: a slower earlier render must not overwrite the
+// content of a more recent one.
+let openSeq = 0
+
 export function openDetailPanel(
   feature: FeatureLike,
   trigger?: HTMLElement,
@@ -419,6 +423,7 @@ export function openDetailPanel(
   triggerEl =
     trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
 
+  const seq = ++openSeq
   const panel = getOrCreatePanel()
 
   // Show panel immediately with a loading skeleton so the transition starts right away
@@ -448,8 +453,8 @@ export function openDetailPanel(
   )
 
   renderDetailContent(feature, lngLat).then((html) => {
-    // Only update if the same panel is still open (user hasn't closed it)
-    if (panel.classList.contains('open')) {
+    // Only update if the panel is still open and no newer open replaced this one
+    if (seq === openSeq && panel.classList.contains('open')) {
       panel.innerHTML = html
       const closeBtnFull = panel.querySelector<HTMLElement>('.detail-panel-close')
       if (closeBtnFull) {

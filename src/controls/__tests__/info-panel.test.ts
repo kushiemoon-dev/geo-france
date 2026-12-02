@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
 
 vi.mock('maplibre-gl', () => ({
@@ -87,5 +87,80 @@ describe('setupInfoPanel with regions not yet loaded', () => {
     expect(() => fire('mousemove', click)).not.toThrow()
     expect(openDetailPanel).not.toHaveBeenCalled()
     expect(canvas.style.cursor).toBe('')
+  })
+})
+
+describe('setupInfoPanel with a slow BRGM request', () => {
+  const formationA = { properties: { OBJECTID: 1 } }
+  const formationB = { properties: { OBJECTID: 2, DESCR: 'Craies (Crétacé supérieur)' } }
+  const layer = 'geology-fill__grand-est'
+
+  beforeEach(() => {
+    vi.mocked(openDetailPanel).mockClear()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function setup() {
+    const hits: Record<string, unknown[]> = { [layer]: [formationA] }
+    const made = makeMap([layer], hits)
+    setupInfoPanel(made.map)
+    return { ...made, hits }
+  }
+
+  it('does not reopen the first formation when a newer click opened another', async () => {
+    let resolveFetch!: (r: unknown) => void
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise((r) => (resolveFetch = r)))
+    )
+    const { fire, hits } = setup()
+
+    fire('click', click)
+    hits[layer] = [formationB]
+    fire('click', click)
+    expect(openDetailPanel).toHaveBeenCalledTimes(1)
+
+    resolveFetch({ ok: true, json: async () => ({ features: [{ properties: { DESCR: 'A' } }] }) })
+    await new Promise((r) => setTimeout(r, 0))
+
+    expect(openDetailPanel).toHaveBeenCalledTimes(1)
+    expect(openDetailPanel).toHaveBeenCalledWith(formationB, undefined, click.lngLat)
+  })
+
+  it('does not open the first formation when its request fails after a newer click', async () => {
+    let rejectFetch!: (e: unknown) => void
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise((_r, rej) => (rejectFetch = rej)))
+    )
+    const { fire, hits } = setup()
+
+    fire('click', click)
+    hits[layer] = [formationB]
+    fire('click', click)
+
+    rejectFetch(new Error('network'))
+    await new Promise((r) => setTimeout(r, 0))
+
+    expect(openDetailPanel).toHaveBeenCalledTimes(1)
+    expect(openDetailPanel).toHaveBeenCalledWith(formationB, undefined, click.lngLat)
+  })
+
+  it('still opens the formation when no newer click happened', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ features: [{ properties: { DESCR: 'A' } }] }),
+      }))
+    )
+    const { fire } = setup()
+
+    fire('click', click)
+    await new Promise((r) => setTimeout(r, 0))
+
+    expect(openDetailPanel).toHaveBeenCalledTimes(1)
   })
 })
