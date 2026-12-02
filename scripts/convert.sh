@@ -5,6 +5,8 @@ set -euo pipefail
 # Usage: ./convert.sh [region-slug]
 # Example: ./convert.sh normandie
 #          ./convert.sh bretagne
+# Env: ONLY_LAYERS="S_FGEOL" restricts the layers; SKIP_TILES=1 stops before PMTiles.
+#      Use ONLY_LAYERS together with SKIP_TILES=1: alone it rebuilds a one-layer PMTiles.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -13,7 +15,7 @@ OUTPUT_DIR="$PROJECT_DIR/public/data"
 source "$SCRIPT_DIR/regions.sh"
 
 BASE_URL="https://data.cquest.org/brgm/bd_charm_50/2019"
-LAYERS=(S_FGEOL L_FGEOL L_STRUCT P_STRUCT S_SURCH)
+LAYERS=(${ONLY_LAYERS:-S_FGEOL L_FGEOL L_STRUCT P_STRUCT S_SURCH})
 
 REGION="${1:-normandie}"
 
@@ -165,6 +167,11 @@ for layer in "${LAYERS[@]}"; do
     }
   fi
 done
+
+if [ "${SKIP_TILES:-}" = "1" ]; then
+  echo "=== Skipping PMTiles (SKIP_TILES=1) ==="
+  exit 0
+fi
 
 # ---- Step 5: Generate PMTiles ----
 echo "=== Step 5: Generating PMTiles ==="
