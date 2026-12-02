@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest'
+import { parseDescrAge } from '../descr-age.ts'
+import { STRATI_TERMS } from '../strati-terms.ts'
+import { SORTED_RULES } from '../geology-data.ts'
+
+describe('parseDescrAge, real BD Charm-50 descriptions', () => {
+  it('reads the most precise stage of a series-stage mention', () => {
+    expect(
+      parseDescrAge('Craies à Actinocamax plenus (Crétacé supérieur-Cénomanien supérieur)')
+    ).toEqual({
+      label: 'Crétacé supérieur-Cénomanien supérieur',
+      ageStartMa: 100.5,
+      ageEndMa: 93.9,
+      ere: 'Mesozoique',
+      periode: 'Cretace',
+    })
+  })
+
+  it('ignores a qualifier chained with "à" after the stage', () => {
+    const age = parseDescrAge(
+      'Craies à Acanthoceras rhotomagense et Actinocamax plenus (Crétacé supérieur-Cénomanien moyen à supérieur)'
+    )
+    expect(age?.ageStartMa).toBe(100.5)
+    expect(age?.ageEndMa).toBe(93.9)
+  })
+
+  it('reads a system alone', () => {
+    const age = parseDescrAge('Argiles lacustres à Helix chaixi (Pliocène)')
+    expect(age).toMatchObject({ ageStartMa: 5.33, ageEndMa: 2.58, periode: 'Neogene' })
+  })
+
+  it('reads the parenthesis even when glued to the text', () => {
+    const age = parseDescrAge('Marnes de Bresse(Pliocène)')
+    expect(age?.label).toBe('Pliocène')
+  })
+
+  it('reads a mention followed by a qualifier like "probable"', () => {
+    const age = parseDescrAge('Alluvions fines (holocènes) recouvrant (Weichsélien probable)')
+    expect(age).toMatchObject({ label: 'Weichsélien probable', ere: 'Cenozoique' })
+    expect(age?.ageEndMa).toBe(0.0117)
+  })
+
+  it('reads a Precambrian stage and uses an empty periode when none exists', () => {
+    const age = parseDescrAge('Leptynites. Néoprotérozoïque III (Ediacarien)')
+    expect(age).toMatchObject({ ere: 'Precambrien', periode: '', ageStartMa: 635, ageEndMa: 538.8 })
+  })
+
+  it('keeps the whole stage for a Briovérien sub-division', () => {
+    const age = parseDescrAge('Schistes noirs - Briovérien sup. (Briovérien supérieur)')
+    expect(age).toMatchObject({ periode: 'Brioverien', ageStartMa: 670, ageEndMa: 538.8 })
+  })
+
+  it('reads a series of the Paleoproterozoic', () => {
+    const age = parseDescrAge(
+      'Gneiss de Port-Béni (1790+19/-17 Ma). Paléoprotérozoïque (Orosirien)'
+    )
+    expect(age).toMatchObject({ ageStartMa: 2050, ageEndMa: 1800 })
+  })
+
+  it('reads a historical term with quotes', () => {
+    const age = parseDescrAge('Filons de quartzite ("Dinantien")')
+    expect(age).toMatchObject({ ere: 'Paleozoique', periode: 'Carbonifere' })
+  })
+
+  it('takes the last recognized token of a compound mention', () => {
+    const age = parseDescrAge('Grès (Llandeilo-Caradoc)')
+    expect(age).toMatchObject({ ageStartMa: 458.4, ageEndMa: 449.5 })
+  })
+
+  it('handles the "Cambro-Ordovicien" compound word', () => {
+    const age = parseDescrAge('Grès (Cambro-Ordovicien)')
+    expect(age).toMatchObject({ periode: 'Ordovicien' })
+  })
+
+  it('handles a "?" and an abbreviated qualifier', () => {
+    expect(parseDescrAge('Schistes (Cambrien ?)')?.periode).toBe('Cambrien')
+    expect(parseDescrAge('Grès (Carbonifère sup.)')).toMatchObject({
+      ageStartMa: 323.2,
+      ageEndMa: 298.9,
+    })
+  })
+
+  it('reads a stage followed by a radiometric date after a colon', () => {
+    expect(parseDescrAge('Granites (Viséen-Namurien : 323 +/- 12 Ma)')).toMatchObject({
+      ageStartMa: 326.4,
+      ageEndMa: 315.2,
+    })
+    expect(parseDescrAge('Granites (7-9 Ma : Miocène)')).toMatchObject({ periode: 'Neogene' })
+  })
+
+  it('ignores an alternative hypothesis introduced by "ou"', () => {
+    const age = parseDescrAge(
+      'Andésites. Néoprotérozoïque III (Ediacarien) (ou Paléozoïque inférieur ?)'
+    )
+    expect(age?.label).toBe('Ediacarien')
+  })
+
+  it('returns only the label for a named orogeny without bounds', () => {
+    expect(parseDescrAge('Granites (Varisque à pré-Varisque)')).toEqual({
+      label: 'Varisque à pré-Varisque',
+    })
+  })
+
+  it('returns only the label for a radiometric date', () => {
+    expect(parseDescrAge('Migmatites (541 +/- 5 Ma)')).toEqual({ label: '541 +/- 5 Ma' })
+  })
+
+  it('returns null without parenthesis', () => {
+    expect(parseDescrAge('Calcaires oolithiques à ammonites')).toBeNull()
+  })
+
+  it('returns null for an empty description', () => {
+    expect(parseDescrAge('')).toBeNull()
+  })
+
+  it('returns null for a parenthesis without age', () => {
+    expect(parseDescrAge('Alluvions (1)')).toBeNull()
+    expect(parseDescrAge('Granite (granite de Flamanville)')).toBeNull()
+    expect(parseDescrAge('Granite (U-Pb zn)')).toBeNull()
+    expect(parseDescrAge('Altérites (ou Paléozoïque ?)')).toBeNull()
+  })
+
+  it('is case and accent insensitive', () => {
+    expect(parseDescrAge('X (CRETACE SUPERIEUR)')).toMatchObject({ ageStartMa: 100.5 })
+    expect(parseDescrAge('X (jurassique)')).toMatchObject({ periode: 'Jurassique' })
+  })
+
+  it('does not return the shared table object', () => {
+    const age = parseDescrAge('X (Jurassique)')
+    expect(age).not.toBe(STRATI_TERMS['jurassique'])
+  })
+})
+
+describe('STRATI_TERMS', () => {
+  it('matches classifyNotation for every stage it knows', () => {
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    const stages = SORTED_RULES.map((r) => r.entry).filter(
+      (e) => e.etage && e.ageStartMa !== undefined
+    )
+    expect(stages.length).toBeGreaterThan(20)
+    for (const e of stages) {
+      const term = STRATI_TERMS[norm(e.etage)]
+      expect(term, e.etage).toBeDefined()
+      expect(term!.ageStartMa, e.etage).toBe(e.ageStartMa)
+      expect(term!.ageEndMa, e.etage).toBe(e.ageEndMa)
+      expect(term!.ere, e.etage).toBe(e.ere)
+      expect(term!.periode, e.etage).toBe(e.periode)
+    }
+  })
+
+  it('uses the older bound first', () => {
+    for (const [key, term] of Object.entries(STRATI_TERMS)) {
+      expect(term.ageStartMa, key).toBeGreaterThan(term.ageEndMa)
+    }
+  })
+})
