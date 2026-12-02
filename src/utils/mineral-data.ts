@@ -13,6 +13,12 @@ const MINERAL_DB: Record<string, MineralInfo> = {
     hardness: '6-6.5',
     category: 'silicate',
   },
+  'feldspath potassique': {
+    formula: 'KAlSi\u2083O\u2088',
+    crystalSystem: 'monoclinique/triclinique',
+    hardness: '6-6.5',
+    category: 'silicate',
+  },
   biotite: {
     formula: 'K(Mg,Fe)\u2083AlSi\u2083O\u2081\u2080(OH)\u2082',
     crystalSystem: 'monoclinique',
@@ -33,6 +39,12 @@ const MINERAL_DB: Record<string, MineralInfo> = {
   },
   amphibole: {
     formula: 'Ca\u2082(Mg,Fe)\u2085Si\u2088O\u2082\u2082(OH)\u2082',
+    hardness: '5-6',
+    category: 'silicate',
+  },
+  hornblende: {
+    formula: 'Ca\u2082(Mg,Fe)\u2084Al(Si\u2087Al)O\u2082\u2082(OH)\u2082',
+    crystalSystem: 'monoclinique',
     hardness: '5-6',
     category: 'silicate',
   },
@@ -265,15 +277,15 @@ const ROCK_DB: Record<string, RockInfo> = {
   granite: {
     type: 'magmatique',
     origin: 'plutonique',
-    facies: 'Granite a biotite dominant, calco-alcalin',
-    texture: 'Grenue, grain moyen, parfois porphyroide',
+    facies: 'Granite à biotite dominant, calco-alcalin',
+    texture: 'Grenue, grain moyen, parfois porphyroïde',
     image: '/images/rocks/granite.jpg',
     minerals: [
-      { name: 'feldspath', percent: '32%' },
+      { name: 'feldspath potassique', percent: '32%' },
       { name: 'plagioclase', percent: '28%' },
       { name: 'quartz', percent: '25%' },
       { name: 'biotite', percent: '12%' },
-      { name: 'amphibole', percent: '3%' },
+      { name: 'hornblende', percent: '3%' },
     ],
   },
   granodiorite: {
@@ -285,9 +297,9 @@ const ROCK_DB: Record<string, RockInfo> = {
     minerals: [
       { name: 'plagioclase', percent: '40%' },
       { name: 'quartz', percent: '25%' },
-      { name: 'feldspath', percent: '15%' },
+      { name: 'feldspath potassique', percent: '15%' },
       { name: 'biotite', percent: '12%' },
-      { name: 'amphibole', percent: '8%' },
+      { name: 'hornblende', percent: '8%' },
     ],
   },
   tonalite: {
@@ -319,11 +331,11 @@ const ROCK_DB: Record<string, RockInfo> = {
   leucogranite: {
     type: 'magmatique',
     origin: 'plutonique',
-    facies: 'Leucogranite a muscovite',
-    texture: 'Grenue a grain fin',
+    facies: 'Leucogranite à muscovite',
+    texture: 'Grenue à grain fin',
     image: '/images/rocks/leucogranite.jpg',
     minerals: [
-      { name: 'feldspath', percent: '35%' },
+      { name: 'feldspath potassique', percent: '35%' },
       { name: 'quartz', percent: '35%' },
       { name: 'muscovite', percent: '15%' },
       { name: 'plagioclase', percent: '15%' },
@@ -349,7 +361,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     texture: 'Microgrenue porphyrique',
     image: '/images/rocks/microgranite.jpg',
     minerals: [
-      { name: 'feldspath', percent: '35%' },
+      { name: 'feldspath potassique', percent: '35%' },
       { name: 'quartz', percent: '30%' },
       { name: 'plagioclase', percent: '20%' },
       { name: 'biotite', percent: '10%' },
@@ -361,7 +373,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   basalte: {
     type: 'magmatique',
     origin: 'volcanique',
-    facies: 'Basalte tholeiitique a alcalin',
+    facies: 'Basalte tholéiitique à alcalin',
     texture: 'Microlitique, parfois porphyrique',
     image: '/images/rocks/basalte.jpg',
     minerals: [
@@ -375,11 +387,11 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'magmatique',
     origin: 'volcanique',
     facies: 'Rhyolite alcaline',
-    texture: 'Vitreuse a microlitique',
+    texture: 'Vitreuse à microlitique',
     image: '/images/rocks/rhyolite.jpg',
     minerals: [
       { name: 'quartz', percent: '35%' },
-      { name: 'feldspath', percent: '35%' },
+      { name: 'feldspath potassique', percent: '35%' },
       { name: 'plagioclase', percent: '15%' },
       { name: 'biotite', percent: '10%' },
       { name: 'magnetite', percent: '5%' },
@@ -388,7 +400,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   andesite: {
     type: 'magmatique',
     origin: 'volcanique',
-    facies: 'Andesite calco-alcaline',
+    facies: 'Andésite calco-alcaline',
     texture: 'Microlitique porphyrique',
     image: '/images/rocks/andesite.jpg',
     minerals: [
@@ -419,7 +431,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     texture: 'Microlitique fluidale',
     image: '/images/rocks/phonolite.jpg',
     minerals: [
-      { name: 'feldspath', percent: '50%' },
+      { name: 'feldspath potassique', percent: '50%' },
       { name: 'plagioclase', percent: '25%' },
       { name: 'pyroxene', percent: '15%' },
       { name: 'amphibole', percent: '10%' },
@@ -433,7 +445,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     image: '/images/rocks/trachyte.jpg',
     imageStatus: 'verified',
     minerals: [
-      { name: 'feldspath', percent: '60%' },
+      { name: 'feldspath potassique', percent: '60%' },
       { name: 'plagioclase', percent: '15%' },
       { name: 'biotite', percent: '10%' },
       { name: 'pyroxene', percent: '10%' },
@@ -443,7 +455,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   spilite: {
     type: 'magmatique',
     origin: 'volcanique',
-    facies: 'Spilite (basalte altere)',
+    facies: 'Spilite (basalte altéré)',
     texture: 'Microlitique',
     image: '/images/rocks/spilite.jpg',
     minerals: [
@@ -456,7 +468,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   ophite: {
     type: 'magmatique',
     origin: 'subvolcanique',
-    facies: 'Ophite (dolerite)',
+    facies: 'Ophite (dolérite)',
     texture: 'Ophitique, grain moyen',
     image: '/images/rocks/ophite.jpg',
     imageStatus: 'verified',
@@ -476,20 +488,20 @@ const ROCK_DB: Record<string, RockInfo> = {
     minerals: [
       { name: 'plagioclase', percent: '30%' },
       { name: 'quartz', percent: '20%' },
-      { name: 'feldspath', percent: '20%' },
+      { name: 'feldspath potassique', percent: '20%' },
       { name: 'mica', percent: '10%' },
     ],
   },
   cinerite: {
     type: 'magmatique',
     origin: 'volcanique',
-    facies: 'Cinerite (tuf cendre)',
+    facies: 'Cinérite (tuf cendre)',
     texture: 'Pyroclastique fine',
     image: '/images/rocks/cinerite.jpg',
     minerals: [
       { name: 'plagioclase', percent: '30%' },
       { name: 'quartz', percent: '25%' },
-      { name: 'feldspath', percent: '20%' },
+      { name: 'feldspath potassique', percent: '20%' },
       { name: 'mica', percent: '10%' },
     ],
   },
@@ -501,8 +513,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   calcaire: {
     type: 'sedimentaire',
     origin: 'marine',
-    facies: 'Calcaire bioclastique a micritique',
-    texture: 'Micritique a sparitique',
+    facies: 'Calcaire bioclastique à micritique',
+    texture: 'Micritique à sparitique',
     image: '/images/rocks/calcaire.jpg',
     imageStatus: 'quarantined',
     minerals: [
@@ -514,8 +526,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   craie: {
     type: 'sedimentaire',
     origin: 'marine',
-    facies: 'Craie a silex',
-    texture: 'Crayeuse, tres fine',
+    facies: 'Craie à silex',
+    texture: 'Crayeuse, très fine',
     image: '/images/rocks/craie.jpg',
     minerals: [
       { name: 'calcite', percent: '97%' },
@@ -538,7 +550,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'sedimentaire',
     origin: 'marine',
     facies: 'Dolomie cristalline',
-    texture: 'Saccharoide a massive',
+    texture: 'Saccharoïde à massive',
     image: '/images/rocks/dolomie.jpg',
     minerals: [
       { name: 'dolomite', percent: '90%' },
@@ -562,8 +574,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   lumachelle: {
     type: 'sedimentaire',
     origin: 'marine',
-    facies: 'Lumachelle coquilliere',
-    texture: 'Bioclastique grossiere',
+    facies: 'Lumachelle coquillière',
+    texture: 'Bioclastique grossière',
     image: '/images/rocks/lumachelle.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -602,8 +614,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   gres: {
     type: 'sedimentaire',
     origin: 'detritique',
-    facies: 'Gres quartzeux',
-    texture: 'Granulaire, cimentee',
+    facies: 'Grès quartzeux',
+    texture: 'Granulaire, cimentée',
     imageStatus: 'quarantined',
     minerals: [
       { name: 'quartz', percent: '75%' },
@@ -651,8 +663,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   conglomerat: {
     type: 'sedimentaire',
     origin: 'detritique',
-    facies: 'Conglomerat polygynique',
-    texture: 'Grossiere, cimentee',
+    facies: 'Conglomérat polygénique',
+    texture: 'Grossière, cimentée',
     image: '/images/rocks/conglomerat.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -665,8 +677,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   poudingue: {
     type: 'sedimentaire',
     origin: 'detritique',
-    facies: 'Poudingue a galets arrondis',
-    texture: 'Grossiere, cimentee',
+    facies: 'Poudingue à galets arrondis',
+    texture: 'Grossière, cimentée',
     image: '/images/rocks/poudingue.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -680,7 +692,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'sedimentaire',
     origin: 'detritique',
     facies: 'Arkose feldspathique',
-    texture: 'Granulaire, cimentee',
+    texture: 'Granulaire, cimentée',
     image: '/images/rocks/arkose.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -694,7 +706,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'sedimentaire',
     origin: 'detritique',
     facies: 'Siltite',
-    texture: 'Fine, laminee',
+    texture: 'Fine, laminée',
     image: '/images/rocks/siltite.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -707,7 +719,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   argilite: {
     type: 'sedimentaire',
     origin: 'detritique',
-    facies: 'Argilite induree',
+    facies: 'Argilite indurée',
     texture: 'Massive, compacte',
     image: '/images/rocks/argilite.jpg',
     imageStatus: 'verified',
@@ -722,7 +734,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'sedimentaire',
     origin: 'detritique',
     facies: 'Grauwacke',
-    texture: 'Granulaire, mal triee',
+    texture: 'Granulaire, mal triée',
     image: '/images/rocks/grauwacke.jpg',
     minerals: [
       { name: 'quartz', percent: '35%' },
@@ -740,7 +752,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'sedimentaire',
     origin: 'turbiditique',
     facies: 'Flysch turbiditique',
-    texture: 'Alternances rythmiques gres-marnes (turbidites)',
+    texture: 'Alternances rythmiques grès-marnes (turbidites)',
     imageStatus: 'missing',
     minerals: [
       { name: 'quartz', percent: '35%' },
@@ -753,8 +765,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   molasse: {
     type: 'sedimentaire',
     origin: 'continentale',
-    facies: 'Molasse greso-marneuse',
-    texture: 'Detritique greso-conglomeratique, cimentee',
+    facies: 'Molasse gréso-marneuse',
+    texture: 'Détritique gréso-conglomératique, cimentée',
     imageStatus: 'missing',
     minerals: [
       { name: 'quartz', percent: '40%' },
@@ -778,8 +790,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   meuliere: {
     type: 'sedimentaire',
     origin: 'continentale',
-    facies: 'Meuliere',
-    texture: 'Caverneuse, silicifiee',
+    facies: 'Meulière',
+    texture: 'Caverneuse, silicifiée',
     imageStatus: 'missing',
     minerals: [
       { name: 'silice', percent: '85%' },
@@ -803,8 +815,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   breche: {
     type: 'sedimentaire',
     origin: 'detritique',
-    facies: 'Breche a elements anguleux',
-    texture: 'Grossiere, anguleuse',
+    facies: 'Brèche à éléments anguleux',
+    texture: 'Grossière, anguleuse',
     image: '/images/rocks/breche.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -818,7 +830,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'sedimentaire',
     origin: 'glaciaire',
     facies: 'Tillite (moraine fossile)',
-    texture: 'Heterogene, non triee',
+    texture: 'Hétérogène, non triée',
     image: '/images/rocks/tillite.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -834,7 +846,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'meuble',
     origin: 'eolienne',
     facies: 'Loess calcaire',
-    texture: 'Silteuse, homogene',
+    texture: 'Silteuse, homogène',
     image: '/images/rocks/loess.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -862,7 +874,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'meuble',
     origin: 'fluviatile',
     facies: 'Alluvions fluviatiles',
-    texture: 'Variable, stratifiee',
+    texture: 'Variable, stratifiée',
     image: '/images/rocks/alluvion.jpg',
     imageStatus: 'quarantined',
     minerals: [
@@ -876,7 +888,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'meuble',
     origin: 'gravitaire',
     facies: 'Colluvions de pente',
-    texture: 'Heterogene',
+    texture: 'Hétérogène',
     minerals: [
       { name: 'quartz', percent: '40%' },
       { name: 'argile', percent: '30%' },
@@ -887,8 +899,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   greze: {
     type: 'meuble',
     origin: 'periglaciaire',
-    facies: 'Greze litee',
-    texture: 'Stratifiee, anguleuse',
+    facies: 'Grèze litée',
+    texture: 'Stratifiée, anguleuse',
     image: '/images/rocks/greze.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -901,7 +913,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'meuble',
     origin: 'organique',
     facies: 'Tourbe',
-    texture: 'Fibreuse a amorphe',
+    texture: 'Fibreuse à amorphe',
     image: '/images/rocks/tourbe.jpg',
     imageStatus: 'quarantined',
     minerals: [
@@ -925,7 +937,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   alterite: {
     type: 'meuble',
     origin: 'residuelle',
-    facies: 'Alterite',
+    facies: 'Altérite',
     texture: 'Variable, meuble',
     image: '/images/rocks/alterite.jpg',
     minerals: [
@@ -940,8 +952,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   schiste: {
     type: 'metamorphique',
     origin: 'regional',
-    facies: 'Schiste pelitique',
-    texture: 'Schisteuse, feuilletee',
+    facies: 'Schiste pélitique',
+    texture: 'Schisteuse, feuilletée',
     image: '/images/rocks/schiste.jpg',
     minerals: [
       { name: 'quartz', percent: '40%' },
@@ -953,8 +965,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   gneiss: {
     type: 'metamorphique',
     origin: 'regional',
-    facies: 'Gneiss oeille',
-    texture: 'Gneissique, rubanee',
+    facies: 'Gneiss œillé',
+    texture: 'Gneissique, rubanée',
     image: '/images/rocks/gneiss.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -967,7 +979,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   micaschiste: {
     type: 'metamorphique',
     origin: 'regional',
-    facies: 'Micaschiste a grenat',
+    facies: 'Micaschiste à grenat',
     texture: 'Schisteuse, cristalline',
     image: '/images/rocks/micaschiste.jpg',
     imageStatus: 'verified',
@@ -995,8 +1007,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   migmatite: {
     type: 'metamorphique',
     origin: 'anatexie',
-    facies: 'Migmatite heterogene',
-    texture: 'Migmatitique, rubanee',
+    facies: 'Migmatite hétérogène',
+    texture: 'Migmatitique, rubanée',
     image: '/images/rocks/migmatite.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -1010,7 +1022,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   eclogite: {
     type: 'metamorphique',
     origin: 'haute pression',
-    facies: 'Eclogite',
+    facies: 'Éclogite',
     texture: 'Granoblastique',
     image: '/images/rocks/eclogite.jpg',
     imageStatus: 'verified',
@@ -1025,7 +1037,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'metamorphique',
     origin: 'hydrothermal',
     facies: 'Serpentinite',
-    texture: 'Massive a fibreuse',
+    texture: 'Massive à fibreuse',
     image: '/images/rocks/serpentinite.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -1039,7 +1051,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'metamorphique',
     origin: 'dynamique',
     facies: 'Mylonite',
-    texture: 'Mylonitique, laminee',
+    texture: 'Mylonitique, laminée',
     image: '/images/rocks/mylonite.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -1052,8 +1064,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   corneenne: {
     type: 'metamorphique',
     origin: 'contact',
-    facies: 'Corneenne',
-    texture: 'Cornee, compacte',
+    facies: 'Cornéenne',
+    texture: 'Cornée, compacte',
     image: '/images/rocks/corneenne.jpg',
     imageStatus: 'verified',
     minerals: [
@@ -1068,7 +1080,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     type: 'metamorphique',
     origin: 'regional',
     facies: 'Phyllade',
-    texture: 'Phylliteuse, satinee',
+    texture: 'Phylliteuse, satinée',
     image: '/images/rocks/phyllade.jpg',
     imageStatus: 'quarantined',
     minerals: [
@@ -1095,7 +1107,7 @@ const ROCK_DB: Record<string, RockInfo> = {
   ampelite: {
     type: 'metamorphique',
     origin: 'regional',
-    facies: 'Ampelite (schiste noir)',
+    facies: 'Ampélite (schiste noir)',
     texture: 'Schisteuse, noire',
     minerals: [
       { name: 'quartz', percent: '30%' },
@@ -1120,8 +1132,8 @@ const ROCK_DB: Record<string, RockInfo> = {
   pelite: {
     type: 'sedimentaire',
     origin: 'detritique',
-    facies: 'Pelite argileuse',
-    texture: 'Tres fine, compacte',
+    facies: 'Pélite argileuse',
+    texture: 'Très fine, compacte',
     image: '/images/rocks/pelite.jpg',
     minerals: [
       { name: 'argile', percent: '55%' },
@@ -1149,12 +1161,14 @@ const ROCK_ACCENT_ALIASES: Record<string, string> = {
 
 const MINERAL_BAR_COLORS: Record<string, string> = {
   feldspath: '#e57373',
+  'feldspath potassique': '#e57373',
   plagioclase: '#64b5f6',
   quartz: '#b0b0b0',
   biotite: '#81c784',
   muscovite: '#81c784',
   mica: '#81c784',
   amphibole: '#ba68c8',
+  hornblende: '#ba68c8',
   calcite: '#fff176',
   pyroxene: '#ffb74d',
   olivine: '#aed581',
@@ -1187,6 +1201,30 @@ import imageMetadata from '../../public/images/rocks/metadata.json'
 
 export function hasUsableImage(info: RockInfo | undefined): boolean {
   return !!info?.image && info.imageStatus !== 'quarantined'
+}
+
+// Display labels for logical values: the values themselves (RockInfo.type,
+// RockInfo.origin) are compared in code or used as keys, so they stay unaccented.
+const ROCK_TYPE_LABELS: Record<string, string> = {
+  metamorphique: 'métamorphique',
+  sedimentaire: 'sédimentaire',
+}
+
+const ROCK_ORIGIN_LABELS: Record<string, string> = {
+  detritique: 'détritique',
+  diagenetique: 'diagénétique',
+  eolienne: 'éolienne',
+  periglaciaire: 'périglaciaire',
+  regional: 'régional',
+  residuelle: 'résiduelle',
+}
+
+export function displayRockType(type: string): string {
+  return ROCK_TYPE_LABELS[type] ?? type
+}
+
+export function displayRockOrigin(origin: string): string {
+  return ROCK_ORIGIN_LABELS[origin] ?? origin
 }
 
 export function getRockInfo(name: string): RockInfo | undefined {

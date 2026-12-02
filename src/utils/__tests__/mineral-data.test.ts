@@ -3,6 +3,9 @@ import {
   getRockInfo,
   hasUsableImage,
   getMineralInfo,
+  getMineralBarColor,
+  displayRockType,
+  displayRockOrigin,
   FORMATION_IMAGE_OVERRIDES,
 } from '../mineral-data.ts'
 
@@ -102,5 +105,59 @@ describe('FORMATION_IMAGE_OVERRIDES', () => {
     const keys = Object.keys(FORMATION_IMAGE_OVERRIDES)
     expect(keys.indexOf('b1G')).toBeLessThan(keys.indexOf('b1'))
     expect(keys.indexOf('b2G')).toBeLessThan(keys.indexOf('b2'))
+  })
+})
+
+describe('minéraux des roches magmatiques', () => {
+  it('le granite distingue le feldspath potassique du plagioclase', () => {
+    const names = getRockInfo('granite')!.minerals.map((m) => m.name)
+    expect(names).toContain('feldspath potassique')
+    expect(names).toContain('plagioclase')
+    expect(names).not.toContain('feldspath')
+    expect(getMineralInfo('feldspath potassique')?.formula).toBe('KAlSi\u2083O\u2088')
+    expect(getMineralBarColor('feldspath potassique')).toBe(getMineralBarColor('feldspath'))
+  })
+
+  it('une roche détritique sans plagioclase garde le feldspath générique', () => {
+    const names = getRockInfo('arkose')!.minerals.map((m) => m.name)
+    expect(names).toContain('feldspath')
+  })
+
+  it("les granites calco-alcalins ont de la hornblende, pas l'amphibole générique", () => {
+    for (const rock of ['granite', 'granodiorite']) {
+      const names = getRockInfo(rock)!.minerals.map((m) => m.name)
+      expect(names, rock).toContain('hornblende')
+      expect(names, rock).not.toContain('amphibole')
+    }
+    const hornblende = getMineralInfo('hornblende')
+    expect(hornblende?.formula).toContain('Ca\u2082')
+    expect(hornblende?.formula).toContain('Al')
+    expect(getMineralBarColor('hornblende')).not.toBe('#888')
+  })
+})
+
+describe('libellés affichés accentués', () => {
+  it('accentue les faciès et textures', () => {
+    expect(getRockInfo('granite')!.facies).toBe('Granite à biotite dominant, calco-alcalin')
+    expect(getRockInfo('granite')!.texture).toBe('Grenue, grain moyen, parfois porphyroïde')
+  })
+
+  it('garde la valeur logique du type et de la clé', () => {
+    expect(getRockInfo('schiste')!.type).toBe('metamorphique')
+    expect(getRockInfo('granite')!.type).toBe('magmatique')
+    expect(getRockInfo('grès')).toBe(getRockInfo('gres'))
+  })
+
+  it('affiche les types et origines accentués sans changer les valeurs', () => {
+    expect(displayRockType('metamorphique')).toBe('métamorphique')
+    expect(displayRockType('sedimentaire')).toBe('sédimentaire')
+    expect(displayRockType('magmatique')).toBe('magmatique')
+    expect(displayRockOrigin('detritique')).toBe('détritique')
+    expect(displayRockOrigin('haute pression')).toBe('haute pression')
+  })
+
+  it('laisse passer une valeur inconnue telle quelle', () => {
+    expect(displayRockType('autre')).toBe('autre')
+    expect(displayRockOrigin('autre')).toBe('autre')
   })
 })
