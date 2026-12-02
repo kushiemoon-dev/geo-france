@@ -45,6 +45,10 @@ function queryExisting(
 
 let wmsAbort: AbortController | null = null
 
+// Incremented on every map click: the answer of a slower earlier request must
+// not open the panel over a more recent click.
+let clickSeq = 0
+
 function lngLatToEpsg3857(lng: number, lat: number): [number, number] {
   const x = (lng * 20037508.34) / 180
   const y = Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) / (Math.PI / 180)
@@ -117,6 +121,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
   })
 
   map.on('click', (e) => {
+    const seq = ++clickSeq
     const dipFeatures = queryExisting(map, e.point, getAllDipLayerIds())
     if (dipFeatures.length > 0) {
       closeDetailPanel()
@@ -143,6 +148,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
       canvas.style.cursor = 'wait'
       queryWmsFeatureInfo(e.lngLat)
         .then((props) => {
+          if (seq !== clickSeq) return
           canvas.style.cursor = 'pointer'
           if (props) {
             openDetailPanel(
@@ -155,6 +161,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
           }
         })
         .catch(() => {
+          if (seq !== clickSeq) return
           canvas.style.cursor = 'pointer'
           openDetailPanel(feature, undefined, e.lngLat)
         })
@@ -167,6 +174,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
       canvas.style.cursor = 'wait'
       queryWmsFeatureInfo(e.lngLat)
         .then((props) => {
+          if (seq !== clickSeq) return
           canvas.style.cursor = ''
           if (!props) {
             showToast('Aucune donnée géologique ici', 'info')
@@ -175,6 +183,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
           openDetailPanel({ properties: props }, undefined, e.lngLat)
         })
         .catch((err: unknown) => {
+          if (seq !== clickSeq) return
           canvas.style.cursor = ''
           if (err instanceof DOMException && err.name === 'AbortError') return
           showToast('Erreur de requete BRGM', 'warning')

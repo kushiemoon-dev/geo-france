@@ -598,3 +598,28 @@ describe('detail-panel, composition type indicative', () => {
     expect(html).not.toContain('non issues du BRGM')
   })
 })
+
+describe('detail-panel, ouvertures rapprochées', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+    vi.mocked(getEnrichedFossils).mockReset()
+  })
+
+  it("n'écrase pas la fiche récente par celle d'une ouverture plus lente", async () => {
+    let releaseSlow!: () => void
+    vi.mocked(getEnrichedFossils).mockImplementation((_sheet, notation) =>
+      notation === 'LENTE' ? new Promise((r) => (releaseSlow = () => r({}))) : Promise.resolve({})
+    )
+    const { openDetailPanel } = await import('../detail-panel.ts')
+
+    openDetailPanel({ properties: { NOTATION: 'LENTE', DESCR: 'Lente' } } as never)
+    openDetailPanel({ properties: { NOTATION: 'RAPIDE', DESCR: 'Rapide' } } as never)
+    await panelReady()
+    await vi.waitFor(() => expect(releaseSlow).toBeTypeOf('function'))
+    releaseSlow()
+    await new Promise((r) => setTimeout(r, 20))
+
+    expect(document.querySelector('.detail-panel-title')?.textContent).toBe('RAPIDE')
+  })
+})
