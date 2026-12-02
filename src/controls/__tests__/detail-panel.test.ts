@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { extractLithology, extractFossils, classifyNotation } from '../../utils/geology-data.ts'
 import { getEnrichedFossils } from '../../utils/fossils-enriched.ts'
 import { getRockInfo } from '../../utils/mineral-data.ts'
+import { SHEETS } from '../../config/notices.ts'
+import { findSheetAtPoint } from '../../utils/sheet-at-point.ts'
 
 // Default classification: fossiliferous sedimentary formation (Jurassic),
 // except notation 'b*' (Briovérien/Precambrian), 'cristallin*' (Roches cristallines),
@@ -91,22 +93,23 @@ vi.mock('../../utils/fossils-enriched.ts', async (importOriginal) => {
   }
 })
 
-vi.mock('../../utils/mineral-data.ts', () => ({
-  getMineralInfo: vi.fn(() => undefined),
-  getMineralBarColor: vi.fn(() => '#888'),
-  getRockInfo: vi.fn(() => undefined),
-  hasUsableImage: vi.fn(() => false),
-  FORMATION_IMAGE_OVERRIDES: {
-    b1Ph: { image: 'test-image.jpg' },
-    b1S: { image: 'test-image.jpg' },
-    b1: { image: 'test-image.jpg' },
-    b2: { image: 'test-image.jpg' },
-  },
-}))
-
-vi.mock('../../config/notices.ts', () => ({
-  NOTICES: { bretagne: [] },
-}))
+vi.mock('../../utils/mineral-data.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../utils/mineral-data.ts')>()
+  return {
+    getMineralInfo: vi.fn(() => undefined),
+    getMineralBarColor: vi.fn(() => '#888'),
+    getRockInfo: vi.fn(() => undefined),
+    hasUsableImage: vi.fn(() => false),
+    displayRockType: actual.displayRockType,
+    displayRockOrigin: actual.displayRockOrigin,
+    FORMATION_IMAGE_OVERRIDES: {
+      b1Ph: { image: 'test-image.jpg' },
+      b1S: { image: 'test-image.jpg' },
+      b1: { image: 'test-image.jpg' },
+      b2: { image: 'test-image.jpg' },
+    },
+  }
+})
 
 vi.mock('../../core/events.ts', () => ({
   bus: { on: vi.fn(), emit: vi.fn(), off: vi.fn() },
@@ -126,6 +129,16 @@ vi.mock('../../core/state.ts', () => ({
   },
 }))
 
+// The content renders after dynamic imports (notices catalogue, mineral data):
+// wait until the loading skeleton is replaced instead of a fixed delay.
+function panelReady(): Promise<void> {
+  return vi.waitFor(() => {
+    const panel = document.querySelector('.detail-panel')
+    expect(panel).not.toBeNull()
+    expect(panel!.querySelector('.detail-panel-loading')).toBeNull()
+  })
+}
+
 describe('detail-panel — filtrage fossiles Précambrien', () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="map"></div>'
@@ -141,13 +154,11 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
       properties: {
         NOTATION: 'b1Ph',
         DESCR: 'Siltites et argilites lustrées',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
     // Wait for the async renderDetailContent promise to resolve and update the DOM
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     expect(panel!.innerHTML).not.toContain('Fossiles')
@@ -163,12 +174,10 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
       properties: {
         NOTATION: 'cristallinÈæ',
         DESCR: 'Granodiorites cadomiennes à biotite et cordiérite',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     expect(panel!.innerHTML).not.toContain('Fossiles')
@@ -185,12 +194,10 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
       properties: {
         NOTATION: 'k1',
         DESCR: "Schistes d'Urville",
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     expect(panel!.innerHTML).not.toContain('Fossiles')
@@ -205,12 +212,10 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
       properties: {
         NOTATION: 'j3',
         DESCR: 'Calcaires oolithiques à ammonites',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     expect(panel!.innerHTML).toContain('Fossiles')
@@ -228,12 +233,10 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
       properties: {
         NOTATION: 'cambrienK1',
         DESCR: 'Grès et schistes à trilobites',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     expect(panel!.innerHTML).toContain('trilobite')
@@ -251,12 +254,10 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
       properties: {
         NOTATION: 'cretaceN1',
         DESCR: 'Calcaires urgoniens à rudistes',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     expect(panel!.innerHTML).toContain('rudiste')
@@ -278,12 +279,10 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
       properties: {
         NOTATION: 'j3',
         DESCR: 'Calcaires oolithiques à ammonites',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     const ereSlug = encodeURIComponent('Mésozoïque')
@@ -324,12 +323,10 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
       properties: {
         NOTATION: 'x1',
         DESCR: 'Formation indéterminée',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     const ereSlug = encodeURIComponent('Paléozoïque')
@@ -366,12 +363,10 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
       properties: {
         NOTATION: 'l2',
         DESCR: 'Calcaires à gryphées',
-        LEGENDE: '',
-        CARTE: '0123',
       },
     }
     openDetailPanel(feature as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await panelReady()
     const panel = document.querySelector('.detail-panel')
     expect(panel).not.toBeNull()
     const etageSlug = encodeURIComponent('Sinémurien')
@@ -379,5 +374,227 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
       `<span class="detail-row-value">Jur. inf. (Lias) – <a href="https://fr.wikipedia.org/wiki/${etageSlug}" target="_blank" rel="noopener noreferrer">Sinemurien</a></span>`
     )
     expect(panel!.innerHTML).not.toContain('>Jur. inf. (Lias)</a>')
+  })
+})
+
+const FLAMANVILLE = { lng: -1.88, lat: 49.53 }
+
+async function renderPanel(
+  properties: Record<string, unknown>,
+  lngLat?: { lng: number; lat: number }
+): Promise<string> {
+  const { openDetailPanel } = await import('../detail-panel.ts')
+  openDetailPanel({ properties } as never, undefined, lngLat)
+  await panelReady()
+  const panel = document.querySelector('.detail-panel')
+  expect(panel).not.toBeNull()
+  return panel!.innerHTML
+}
+
+describe('detail-panel, notation affichée et feuille par position', () => {
+  const sheet = findSheetAtPoint(SHEETS, FLAMANVILLE.lng, FLAMANVILLE.lat)!
+
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+    vi.mocked(getEnrichedFossils).mockClear()
+    vi.mocked(classifyNotation).mockClear()
+  })
+
+  it('affiche la notation en grec mais classe sur la notation brute', async () => {
+    const html = await renderPanel({ NOTATION: 'ã3CAF', DESCR: 'Calcaires' })
+    expect(html).toContain('γ3CAF')
+    expect(html).not.toContain('ã3CAF')
+    expect(classifyNotation).toHaveBeenCalledWith('ã3CAF')
+    expect(getEnrichedFossils).toHaveBeenCalledWith('', 'ã3CAF')
+  })
+
+  it('prend la feuille de la position cliquée, jamais de CARTE', async () => {
+    const html = await renderPanel(
+      { NOTATION: 'j3', DESCR: 'Calcaires', CARTE: '2324' },
+      FLAMANVILLE
+    )
+    expect(html).toContain(`feuille ${sheet.sheet} ↗`)
+    expect(html).toContain(`href="${sheet.url}"`)
+    expect(html).not.toContain('0324')
+    expect(html).not.toContain('2324')
+    expect(getEnrichedFossils).toHaveBeenCalledWith(sheet.sheet, 'j3')
+  })
+
+  it('ne mentionne aucune feuille sans position', async () => {
+    const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Calcaires', CARTE: '0123' })
+    expect(html).not.toContain('feuille')
+    expect(html).not.toContain('Notice de la feuille')
+  })
+
+  it('ne mentionne aucune feuille quand la position tombe hors catalogue', async () => {
+    const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Calcaires' }, { lng: 100, lat: 0 })
+    expect(html).not.toContain('feuille')
+  })
+
+  it('propose la notice PDF de la feuille, même hors de la région courante, et plus le lien InfoTerre générique', async () => {
+    // store.regionId is 'bretagne'; Flamanville is in another region.
+    expect(sheet.regions).not.toContain('bretagne')
+    const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Calcaires' }, FLAMANVILLE)
+    expect(html).toContain(`Notice de la feuille ${sheet.sheet} (PDF BRGM)`)
+    expect(html).toContain(
+      `<a href="${sheet.url}" target="_blank" rel="noopener noreferrer">Notice de la feuille`
+    )
+    expect(html).not.toContain('MainTileForward')
+    expect(html).not.toContain('InfoTerre')
+  })
+
+  it('affiche DESCR échappé sur la ligne Formation', async () => {
+    const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Argiles <b>grises</b> & sables' })
+    expect(html).toContain(
+      '<span class="detail-row-label">Formation</span><span class="detail-row-value">Argiles &lt;b&gt;grises&lt;/b&gt; &amp; sables</span>'
+    )
+    expect(html).not.toContain('<b>grises</b>')
+  })
+})
+
+describe('detail-panel, âge issu de DESCR', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+  })
+
+  it("lit l'âge dans DESCR : ère, âge absolu et mention BRGM", async () => {
+    const html = await renderPanel({
+      NOTATION: 'c1c',
+      DESCR: 'Craies à Actinocamax plenus (Crétacé supérieur-Cénomanien supérieur)',
+    })
+    expect(html).toContain('Mesozoique')
+    expect(html).toContain('Cretace')
+    expect(html).toContain('<span class="detail-row-value">100.5 – 93.9 Ma</span>')
+    expect(html).toContain('Âge (texte BRGM)')
+    expect(html).toContain('Crétacé supérieur-Cénomanien supérieur</span>')
+    expect(html).not.toContain('âge déduit de la notation BRGM')
+    // The mocked classification of 'c1c' is Jurassic: it must not leak in.
+    expect(html).not.toContain('Jurassique')
+  })
+
+  it('échappe la mention BRGM', async () => {
+    const html = await renderPanel({ NOTATION: 'c1c', DESCR: 'X (Varisque <i>à</i> pré-Varisque)' })
+    expect(html).toContain('Âge (texte BRGM)')
+    expect(html).toContain('Varisque &lt;i&gt;à&lt;/i&gt; pré-Varisque')
+    expect(html).not.toContain('<i>')
+  })
+
+  it("affiche seulement la mention BRGM quand elle n'a pas de bornes", async () => {
+    const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Granites (Varisque à pré-Varisque)' })
+    expect(html).toContain('Âge (texte BRGM)')
+    expect(html).toContain('Varisque à pré-Varisque')
+    expect(html).not.toContain('Âge absolu')
+    expect(html).not.toContain('Ère géologique')
+    expect(html).not.toContain('âge déduit de la notation BRGM')
+  })
+
+  it("retombe sur la notation en le disant quand DESCR ne donne pas d'âge", async () => {
+    const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Calcaires oolithiques' })
+    expect(html).toContain('Mesozoique')
+    expect(html).toContain('201 – 145 Ma')
+    expect(html).toContain('âge déduit de la notation BRGM')
+  })
+
+  it("écrit « non renseigné par le BRGM » sans âge ni classe d'âge", async () => {
+    const html = await renderPanel({ NOTATION: 'cristallinX', DESCR: 'Granites' })
+    expect(html).toContain('non renseigné par le BRGM')
+    expect(html).not.toContain('Âge absolu')
+  })
+})
+
+describe('detail-panel, fermeture au changement de région', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+  })
+
+  it('ferme un panneau ouvert et appelle le rappel de fermeture', async () => {
+    const { openDetailPanel, setupDetailPanel } = await import('../detail-panel.ts')
+    const onClose = vi.fn()
+    setupDetailPanel({ on: vi.fn() } as never, onClose)
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Calcaires' } } as never)
+    await panelReady()
+    const panel = document.querySelector('.detail-panel')!
+    expect(panel.classList.contains('open')).toBe(true)
+    document.dispatchEvent(new CustomEvent('regionchange', { detail: 'bretagne' }))
+    expect(panel.classList.contains('open')).toBe(false)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('ne fait rien quand le panneau est fermé ou jamais ouvert', async () => {
+    const { openDetailPanel, closeDetailPanel, setupDetailPanel } =
+      await import('../detail-panel.ts')
+    const onClose = vi.fn()
+    setupDetailPanel({ on: vi.fn() } as never, onClose)
+    expect(() =>
+      document.dispatchEvent(new CustomEvent('regionchange', { detail: 'bretagne' }))
+    ).not.toThrow()
+    expect(onClose).not.toHaveBeenCalled()
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Calcaires' } } as never)
+    await panelReady()
+    closeDetailPanel()
+    onClose.mockClear()
+    document.dispatchEvent(new CustomEvent('regionchange', { detail: 'bretagne' }))
+    expect(onClose).not.toHaveBeenCalled()
+  })
+})
+
+describe('detail-panel, composition type indicative', () => {
+  const rock = {
+    type: 'metamorphique',
+    origin: 'regional',
+    facies: 'Faciès test',
+    texture: 'Texture test',
+    minerals: [
+      { name: 'feldspath potassique', percent: '32%' },
+      { name: 'hornblende', percent: '3%' },
+    ],
+  }
+
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+    vi.mocked(extractLithology).mockReturnValue(['schiste'])
+    vi.mocked(getRockInfo).mockReturnValue(rock as never)
+  })
+
+  afterEach(() => {
+    vi.mocked(extractLithology).mockReset().mockReturnValue([])
+    vi.mocked(getRockInfo).mockReset().mockReturnValue(undefined)
+  })
+
+  it('titre la section comme indicative et hors BRGM', async () => {
+    const html = await renderPanel({ NOTATION: 'k1', DESCR: 'Schistes' })
+    expect(html).toContain('Composition type (valeurs indicatives, hors BRGM)')
+    expect(html).not.toContain('Pétrographie')
+  })
+
+  it('précise en bas de fiche que la composition ne vient pas du BRGM', async () => {
+    const html = await renderPanel({ NOTATION: 'k1', DESCR: 'Schistes' })
+    expect(html).toContain('Source : BD Charm-50 © BRGM')
+    expect(html).toContain('valeurs indicatives de référence, non issues du BRGM')
+  })
+
+  it("affiche le type et l'origine accentués, la valeur logique restant inchangée", async () => {
+    const html = await renderPanel({ NOTATION: 'k1', DESCR: 'Schistes' })
+    expect(html).toContain('Roche métamorphique')
+    expect(html).toContain('régional')
+    expect(html).toContain('Faciès')
+    expect(rock.type).toBe('metamorphique')
+  })
+
+  it('met en forme le nom du minéral', async () => {
+    const html = await renderPanel({ NOTATION: 'k1', DESCR: 'Schistes' })
+    expect(html).toContain('Feldspath potassique')
+    expect(html).toContain('Hornblende')
+  })
+
+  it("n'ajoute pas la mention de composition quand aucune roche n'est reconnue", async () => {
+    vi.mocked(getRockInfo).mockReturnValue(undefined)
+    const html = await renderPanel({ NOTATION: 'k1', DESCR: 'Schistes' })
+    expect(html).not.toContain('Composition type')
+    expect(html).not.toContain('non issues du BRGM')
   })
 })

@@ -124,9 +124,8 @@ export function setupInfoPanel(map: maplibregl.Map): void {
       highlightFormation(map, objectId)
 
       const descr = String(feature.properties['DESCR'] || feature.properties['descr'] || '')
-      const legende = String(feature.properties['LEGENDE'] || feature.properties['legende'] || '')
-      if (descr || legende) {
-        openDetailPanel(feature)
+      if (descr) {
+        openDetailPanel(feature, undefined, e.lngLat)
         return
       }
       const canvas = map.getCanvas()
@@ -135,14 +134,18 @@ export function setupInfoPanel(map: maplibregl.Map): void {
         .then((props) => {
           canvas.style.cursor = 'pointer'
           if (props) {
-            openDetailPanel({ properties: { ...feature.properties, ...props } })
+            openDetailPanel(
+              { properties: { ...feature.properties, ...props } },
+              undefined,
+              e.lngLat
+            )
           } else {
-            openDetailPanel(feature)
+            openDetailPanel(feature, undefined, e.lngLat)
           }
         })
         .catch(() => {
           canvas.style.cursor = 'pointer'
-          openDetailPanel(feature)
+          openDetailPanel(feature, undefined, e.lngLat)
         })
       return
     }
@@ -158,7 +161,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
             showToast('Aucune donnée géologique ici', 'info')
             return
           }
-          openDetailPanel({ properties: props })
+          openDetailPanel({ properties: props }, undefined, e.lngLat)
         })
         .catch((err: unknown) => {
           canvas.style.cursor = ''

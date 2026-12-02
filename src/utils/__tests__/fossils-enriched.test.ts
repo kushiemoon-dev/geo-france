@@ -14,24 +14,21 @@ const BANNED_FROM_AUTRES = [
 ]
 
 describe('getEnrichedFossils', () => {
-  it('retourne {} pour une carte vide', async () => {
+  it('retourne {} pour une clé de feuille vide', async () => {
     expect(await getEnrichedFossils('')).toEqual({})
   })
 
-  it('retourne {} pour une carte inconnue', async () => {
+  it('retourne {} pour une feuille inconnue', async () => {
     expect(await getEnrichedFossils('9999')).toEqual({})
   })
 
-  it('zero-padding : "365" == "0365"', async () => {
-    const withPad = await getEnrichedFossils('0365')
-    const withoutPad = await getEnrichedFossils('365')
-    expect(withPad).toEqual(withoutPad)
+  it('lit les groupes de la feuille 0479 par sa clé à 4 chiffres', async () => {
+    const result = await getEnrichedFossils('0479')
+    expect(result.trilobites).toBeDefined()
   })
 
-  it('zero-padding : "1" == "0001"', async () => {
-    const a = await getEnrichedFossils('1')
-    const b = await getEnrichedFossils('0001')
-    expect(a).toEqual(b)
+  it("n'applique plus aucun décalage +2000 : la clé 2479 n'est pas la feuille 0479", async () => {
+    expect(await getEnrichedFossils('2479')).toEqual({})
   })
 })
 
