@@ -68,7 +68,14 @@ describe('notices.generated.json (intégration)', () => {
 
   it('chaque entrée a les 6 champs avec les bons types', () => {
     for (const s of SHEETS) {
-      expect(Object.keys(s).sort(), `feuille ${s.sheet}`).toEqual(['bbox', 'brgmName', 'name', 'regions', 'sheet', 'url'])
+      expect(Object.keys(s).sort(), `feuille ${s.sheet}`).toEqual([
+        'bbox',
+        'brgmName',
+        'name',
+        'regions',
+        'sheet',
+        'url',
+      ])
       expect(s.sheet, `feuille ${s.sheet}`).toMatch(/^\d{4}$/)
       expect(typeof s.name, `feuille ${s.sheet}`).toBe('string')
       expect(typeof s.brgmName, `feuille ${s.sheet}`).toBe('string')
@@ -90,20 +97,24 @@ describe('notices.generated.json (intégration)', () => {
 
   it('url conforme à la forme attendue', () => {
     for (const s of SHEETS) {
-      expect(s.url, `feuille ${s.sheet}`).toBe(`http://ficheinfoterre.brgm.fr/Notices/${s.sheet}N.pdf`)
+      expect(s.url, `feuille ${s.sheet}`).toBe(
+        `http://ficheinfoterre.brgm.fr/Notices/${s.sheet}N.pdf`
+      )
     }
   })
 
   it('rattachements de référence', () => {
     for (const n of ['0132', '0157']) expect(regionsOf(n), `feuille ${n}`).toContain('grand-est')
-    for (const n of ['0060', '0078', '0101']) expect(regionsOf(n), `feuille ${n}`).toContain('normandie')
+    for (const n of ['0060', '0078', '0101'])
+      expect(regionsOf(n), `feuille ${n}`).toContain('normandie')
     expect(regionsOf('0479'), 'feuille 0479').toContain('pays-de-la-loire')
   })
 
   it('la Corse contient 1104, 1105, 1123, 1124', () => {
     expect(byNumber('1104')!.bbox[0]).toBeGreaterThan(8)
     expect((NOTICES.corse ?? []).length).toBeGreaterThan(7)
-    for (const n of ['1104', '1105', '1123', '1124']) expect(sheetsIn('corse'), `feuille ${n}`).toContain(n)
+    for (const n of ['1104', '1105', '1123', '1124'])
+      expect(sheetsIn('corse'), `feuille ${n}`).toContain(n)
   })
 
   // Motifs cherchés dans brgmName (nom BRGM en majuscules, tel quel dans le catalogue).
