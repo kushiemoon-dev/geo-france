@@ -321,13 +321,8 @@ async function processNotice(sheet, url, realNotations, attempt = 0) {
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-const noticesSrc = readFileSync(join(ROOT, 'src/config/notices.ts'), 'utf8')
-const sheetRe = /sheet:\s*'(\d{4})'[^}]*url:\s*'([^']+)'/g
-const sheets = []
-let sm
-while ((sm = sheetRe.exec(noticesSrc)) !== null) {
-  sheets.push({ sheet: sm[1], url: sm[2] })
-}
+const generated = JSON.parse(readFileSync(join(ROOT, 'src/config/notices.generated.json'), 'utf8'))
+const sheets = generated.map(({ sheet, url }) => ({ sheet, url }))
 
 console.log(`Notices: ${sheets.length}`)
 
