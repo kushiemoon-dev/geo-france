@@ -32,7 +32,7 @@ map.on('load', () => {
   setupLayerToggle(map)
   setupLegend()
   setupTopbar(map)
-  setupNoticesPanel()
+  setupNoticesPanel(map)
 
   // Prefetch fossils data during browser idle time to avoid cold-load on first panel open
   if ('requestIdleCallback' in window) {
