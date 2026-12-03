@@ -1,8 +1,6 @@
 @import './tokens.css';
 @import './reset.css';
 @import './typography.css';
-@import './components.css';
-@import './detail.css';
 @import './console.css';
 @import './drawer.css';
 @import './search.css';
@@ -10,7 +8,7 @@
 @import './sheets.css';
 @import './fiche.css';
 @import './instruments.css';
+@import './popup.css';
 @import './loading.css';
 @import './toast.css';
 @import './a11y.css';
-@import './maplibre.css';

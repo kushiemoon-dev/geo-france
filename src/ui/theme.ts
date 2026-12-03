@@ -15,12 +15,6 @@ export function setTheme(theme: Theme): void {
   bus.emit('theme:change', { theme })
 }
 
-export function toggleTheme(): Theme {
-  const next = getTheme() === 'dark' ? 'light' : 'dark'
-  setTheme(next)
-  return next
-}
-
 export function initTheme(): void {
   document.documentElement.setAttribute('data-theme', getTheme())
 }

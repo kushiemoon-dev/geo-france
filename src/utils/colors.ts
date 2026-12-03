@@ -40,5 +40,3 @@ export function buildColorExpression(): ExpressionSpecification {
     buildNotationCase(),
   ] as unknown as ExpressionSpecification
 }
-
-export const LEGEND_PERIODS = AGE_UNITS.map(({ label, color }) => ({ label, color }))

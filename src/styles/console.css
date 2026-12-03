@@ -141,6 +141,9 @@ body {
 }
 
 .instrument h2 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin-bottom: 10px;
   font-size: 12.5px;
   font-weight: 600;

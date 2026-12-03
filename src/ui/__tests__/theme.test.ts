@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { bus } from '../../core/events.ts'
-import { getTheme, setTheme, toggleTheme, initTheme } from '../theme.ts'
+import { getTheme, setTheme, initTheme } from '../theme.ts'
 
 describe('theme', () => {
   beforeEach(() => {
@@ -20,11 +20,12 @@ describe('theme', () => {
     expect(getTheme()).toBe('light')
   })
 
-  it('toggles and persists under geo-theme', () => {
-    expect(toggleTheme()).toBe('light')
+  it('persists under geo-theme and sets the attribute', () => {
+    setTheme('light')
     expect(localStorage.getItem('geo-theme')).toBe('light')
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
-    expect(toggleTheme()).toBe('dark')
+    setTheme('dark')
+    expect(getTheme()).toBe('dark')
   })
 
   it('sets a given theme and emits theme:change', () => {

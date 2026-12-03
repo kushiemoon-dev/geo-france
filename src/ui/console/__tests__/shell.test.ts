@@ -28,6 +28,9 @@ vi.mock('../formation-page.ts', () => ({
   setupFormationPage: (...a: unknown[]) => setupFormationPage(...a),
 }))
 
+const setupMapNote = vi.fn()
+vi.mock('../map-note.ts', () => ({ setupMapNote: (...a: unknown[]) => setupMapNote(...a) }))
+
 import { setupConsole, TILE_IDS } from '../shell.ts'
 
 function makeMap() {
@@ -123,6 +126,10 @@ describe('setupConsole', () => {
 
   it('wires the search field', () => {
     expect(setupSearch).toHaveBeenCalledWith(map, parts)
+  })
+
+  it('wires the map note', () => {
+    expect(setupMapNote).toHaveBeenCalledWith(map, parts)
   })
 
   it('wires the formation page', () => {
