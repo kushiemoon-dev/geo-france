@@ -18,14 +18,13 @@ vi.mock('maplibre-gl', () => ({
     }
   },
 }))
-vi.mock('../detail-panel.ts', () => ({
-  openDetailPanel: vi.fn(),
-  setupDetailPanel: vi.fn(),
-  closeDetailPanel: vi.fn(),
+vi.mock('../../ui/console/formation-page.ts', () => ({
+  openFormation: vi.fn(),
+  closeFormation: vi.fn(),
 }))
 
 import { setupInfoPanel } from '../info-panel.ts'
-import { openDetailPanel } from '../detail-panel.ts'
+import { openFormation } from '../../ui/console/formation-page.ts'
 import { store } from '../../core/state.ts'
 import { bus } from '../../core/events.ts'
 
@@ -61,7 +60,7 @@ const formation = { properties: { OBJECTID: 7, DESCR: 'Craies (Crétacé supéri
 
 describe('setupInfoPanel with regions not yet loaded', () => {
   beforeEach(() => {
-    vi.mocked(openDetailPanel).mockClear()
+    vi.mocked(openFormation).mockClear()
   })
 
   it('opens the detail panel for a formation of the only loaded region', () => {
@@ -70,7 +69,7 @@ describe('setupInfoPanel with regions not yet loaded', () => {
     })
     setupInfoPanel(map)
     expect(() => fire('click', click)).not.toThrow()
-    expect(openDetailPanel).toHaveBeenCalledWith(formation, undefined, click.lngLat)
+    expect(openFormation).toHaveBeenCalledWith(formation, click.lngLat)
   })
 
   it('does not throw on hover and shows the pointer over a formation', () => {
@@ -87,7 +86,7 @@ describe('setupInfoPanel with regions not yet loaded', () => {
     setupInfoPanel(map)
     expect(() => fire('click', click)).not.toThrow()
     expect(() => fire('mousemove', click)).not.toThrow()
-    expect(openDetailPanel).not.toHaveBeenCalled()
+    expect(openFormation).not.toHaveBeenCalled()
     expect(canvas.style.cursor).toBe('')
   })
 })
@@ -114,6 +113,17 @@ describe('formation highlight', () => {
     ])
   })
 
+  it('lifts the highlight when the formation sheet closes', () => {
+    const { map } = makeMap(['geology-highlight__grand-est'], {})
+    setupInfoPanel(map)
+    bus.emit('detail:close')
+    expect(map.setFilter).toHaveBeenCalledWith('geology-highlight__grand-est', [
+      '==',
+      ['get', 'MI_PRINX'],
+      -1,
+    ])
+  })
+
   it('does not touch highlight layers that are not in the style', () => {
     const { map, fire } = makeMap(['geology-fill__grand-est'], {
       'geology-fill__grand-est': [picked],
@@ -130,7 +140,7 @@ describe('setupInfoPanel with a slow BRGM request', () => {
   const layer = 'geology-fill__grand-est'
 
   beforeEach(() => {
-    vi.mocked(openDetailPanel).mockClear()
+    vi.mocked(openFormation).mockClear()
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -154,13 +164,13 @@ describe('setupInfoPanel with a slow BRGM request', () => {
     fire('click', click)
     hits[layer] = [formationB]
     fire('click', click)
-    expect(openDetailPanel).toHaveBeenCalledTimes(1)
+    expect(openFormation).toHaveBeenCalledTimes(1)
 
     resolveFetch({ ok: true, json: async () => ({ features: [{ properties: { DESCR: 'A' } }] }) })
     await new Promise((r) => setTimeout(r, 0))
 
-    expect(openDetailPanel).toHaveBeenCalledTimes(1)
-    expect(openDetailPanel).toHaveBeenCalledWith(formationB, undefined, click.lngLat)
+    expect(openFormation).toHaveBeenCalledTimes(1)
+    expect(openFormation).toHaveBeenCalledWith(formationB, click.lngLat)
   })
 
   it('does not open the first formation when its request fails after a newer click', async () => {
@@ -178,8 +188,8 @@ describe('setupInfoPanel with a slow BRGM request', () => {
     rejectFetch(new Error('network'))
     await new Promise((r) => setTimeout(r, 0))
 
-    expect(openDetailPanel).toHaveBeenCalledTimes(1)
-    expect(openDetailPanel).toHaveBeenCalledWith(formationB, undefined, click.lngLat)
+    expect(openFormation).toHaveBeenCalledTimes(1)
+    expect(openFormation).toHaveBeenCalledWith(formationB, click.lngLat)
   })
 
   it('does not open the formation when the region changed while the request was pending', async () => {
@@ -195,7 +205,7 @@ describe('setupInfoPanel with a slow BRGM request', () => {
     resolveFetch({ ok: true, json: async () => ({ features: [{ properties: { DESCR: 'A' } }] }) })
     await new Promise((r) => setTimeout(r, 0))
 
-    expect(openDetailPanel).not.toHaveBeenCalled()
+    expect(openFormation).not.toHaveBeenCalled()
   })
 
   it('still opens the formation when no newer click happened', async () => {
@@ -211,7 +221,7 @@ describe('setupInfoPanel with a slow BRGM request', () => {
     fire('click', click)
     await new Promise((r) => setTimeout(r, 0))
 
-    expect(openDetailPanel).toHaveBeenCalledTimes(1)
+    expect(openFormation).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -225,13 +235,13 @@ describe('setupInfoPanel on a raster territory', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     store.setState({ regionId: 'martinique', mode: 'national' })
-    vi.mocked(openDetailPanel).mockClear()
+    vi.mocked(openFormation).mockClear()
     const layer = 'geology-fill__grand-est'
     const { map, fire } = makeMap([layer], { [layer]: [formation] })
     setupInfoPanel(map)
     expect(() => fire('click', click)).not.toThrow()
     expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(openDetailPanel).not.toHaveBeenCalled()
+    expect(openFormation).not.toHaveBeenCalled()
   })
 })

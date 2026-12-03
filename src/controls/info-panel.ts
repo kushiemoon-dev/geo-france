@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl'
 import type { MapGeoJSONFeature } from 'maplibre-gl'
-import { openDetailPanel, setupDetailPanel, closeDetailPanel } from './detail-panel.ts'
+import { openFormation, closeFormation } from '../ui/console/formation-page.ts'
 import { store } from '../core/state.ts'
 import { bus } from '../core/events.ts'
 import { showToast } from '../ui/shared/toast.ts'
@@ -112,10 +112,8 @@ export function setupInfoPanel(map: maplibregl.Map): void {
     maxWidth: '320px',
   })
 
-  // Setup detail panel with close callback to clear highlight
-  setupDetailPanel(map, () => {
-    highlightFormation(map, null)
-  })
+  // Closing the formation sheet lifts the highlight of its formation.
+  bus.on('detail:close', () => highlightFormation(map, null))
 
   map.on('click', (e) => {
     // Raster territories: nothing to query, no toast
@@ -123,7 +121,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
     const seq = ++clickSeq
     const dipFeatures = queryExisting(map, e.point, getAllDipLayerIds())
     if (dipFeatures.length > 0) {
-      closeDetailPanel()
+      closeFormation()
       popup
         .setLngLat(e.lngLat)
         .setHTML(formatDipPopupContent(dipFeatures[0] as MapGeoJSONFeature))
@@ -142,7 +140,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
 
       const descr = String(feature.properties['DESCR'] || feature.properties['descr'] || '')
       if (descr) {
-        openDetailPanel(feature, undefined, e.lngLat)
+        openFormation(feature, e.lngLat)
         return
       }
       const canvas = map.getCanvas()
@@ -152,19 +150,15 @@ export function setupInfoPanel(map: maplibregl.Map): void {
           if (seq !== clickSeq) return
           canvas.style.cursor = 'pointer'
           if (props) {
-            openDetailPanel(
-              { properties: { ...feature.properties, ...props } },
-              undefined,
-              e.lngLat
-            )
+            openFormation({ properties: { ...feature.properties, ...props } }, e.lngLat)
           } else {
-            openDetailPanel(feature, undefined, e.lngLat)
+            openFormation(feature, e.lngLat)
           }
         })
         .catch(() => {
           if (seq !== clickSeq) return
           canvas.style.cursor = 'pointer'
-          openDetailPanel(feature, undefined, e.lngLat)
+          openFormation(feature, e.lngLat)
         })
       return
     }
@@ -181,7 +175,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
             showToast('Aucune donnée géologique ici', 'info')
             return
           }
-          openDetailPanel({ properties: props }, undefined, e.lngLat)
+          openFormation({ properties: props }, e.lngLat)
         })
         .catch((err: unknown) => {
           if (seq !== clickSeq) return
