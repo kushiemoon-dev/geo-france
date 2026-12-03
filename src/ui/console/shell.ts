@@ -3,6 +3,7 @@ import { h } from './dom.ts'
 import { initTabs } from './tabs.ts'
 import { startViewEmitter } from './view-emitter.ts'
 import { setupSearch } from './search.ts'
+import { setupSettingsPage } from './settings-page.ts'
 
 export const TILE_IDS = [
   'probe',
@@ -173,5 +174,6 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
     tiles,
   }
   setupSearch(map, parts)
+  setupSettingsPage(map, parts)
   return parts
 }

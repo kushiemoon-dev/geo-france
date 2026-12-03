@@ -17,6 +17,7 @@ const initialState: AppState = {
     'dip-points': true,
     'dip-labels': true,
     surcharge: true,
+    sheets: true,
   },
   detailOpen: false,
   loading: false,

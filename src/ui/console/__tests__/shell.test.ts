@@ -8,6 +8,11 @@ vi.mock('../view-emitter.ts', () => ({ startViewEmitter: (m: unknown) => startVi
 const setupSearch = vi.fn()
 vi.mock('../search.ts', () => ({ setupSearch: (...a: unknown[]) => setupSearch(...a) }))
 
+const setupSettingsPage = vi.fn()
+vi.mock('../settings-page.ts', () => ({
+  setupSettingsPage: (...a: unknown[]) => setupSettingsPage(...a),
+}))
+
 import { setupConsole, TILE_IDS } from '../shell.ts'
 
 function makeMap() {
@@ -103,6 +108,10 @@ describe('setupConsole', () => {
 
   it('wires the search field', () => {
     expect(setupSearch).toHaveBeenCalledWith(map, parts)
+  })
+
+  it('wires the settings page', () => {
+    expect(setupSettingsPage).toHaveBeenCalledWith(map, parts)
   })
 
   it('starts the single view measure on the map', () => {
