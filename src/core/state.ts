@@ -3,6 +3,8 @@ import type { AppState } from './types'
 type Listener = (state: AppState) => void
 
 const initialState: AppState = {
+  tab: 'vue',
+  isolated: null,
   mode: 'national',
   regionId: 'france',
   layers: {

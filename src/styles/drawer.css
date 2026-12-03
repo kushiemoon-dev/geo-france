@@ -1,0 +1,78 @@
+/* Right drawer: sheets, settings and the formation sheet. One page at a time. */
+.pages {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 392px;
+  max-width: 100%;
+  background: var(--geo-bg-panel);
+  border-left: 1px solid var(--geo-border);
+  transform: translateX(102%);
+  transition: transform 0.36s var(--geo-ease);
+}
+
+body:not([data-tab='vue']) .pages {
+  transform: none;
+  box-shadow: -18px 0 40px -18px rgb(0 0 0 / 0.5);
+}
+
+.page {
+  display: none;
+  height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+body[data-tab='feuilles'] [data-page='feuilles'],
+body[data-tab='reglages'] [data-page='reglages'],
+body[data-tab='fiche'] [data-page='fiche'] {
+  display: block;
+}
+
+body[data-tab='reglages'] .page-reglages {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding: 16px 14px;
+}
+
+.page-aide {
+  margin: 0;
+  padding: 10px 14px 6px;
+  color: var(--geo-text-secondary);
+}
+
+[data-page='fiche'] {
+  animation: drawer-enter 0.3s var(--geo-ease);
+}
+
+@keyframes drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (max-width: 620px) {
+  .pages {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: 64dvh;
+    border-left: 0;
+    border-top: 1px solid var(--geo-border);
+    transform: translateY(104%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pages {
+    transition: none;
+  }
+
+  [data-page='fiche'] {
+    animation: none;
+  }
+}
