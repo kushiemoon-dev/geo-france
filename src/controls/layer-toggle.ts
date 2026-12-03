@@ -14,7 +14,7 @@ const LAYER_GROUPS: LayerGroup[] = [
   {
     id: 'formations',
     label: 'Formations géologiques',
-    baseLayerIds: ['geology-fill', 'rock-pattern', 'rock-outline', 'geology-highlight'],
+    baseLayerIds: ['geology-fill', 'rock-pattern', 'geology-highlight'],
     visible: true,
   },
   {

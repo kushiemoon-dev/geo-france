@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
 import {
-  ROCK_OUTLINE_COLORS,
   ROCK_TYPES,
   ensureRockPatterns,
   makePatternImage,
@@ -70,10 +69,5 @@ describe('rockPatternExpression and outline colours', () => {
     expect(expr.slice(0, 2)).toEqual(['match', ['get', 'ROCK_TYPE']])
     for (const type of ROCK_TYPES) expect(expr).toContain(`rock-${type}`)
     expect(expr[expr.length - 1]).toBe('')
-  })
-
-  it('has one outline colour per type', () => {
-    for (const type of ROCK_TYPES) expect(ROCK_OUTLINE_COLORS[type]).toMatch(/^#[0-9A-F]{6}$/)
-    expect(ROCK_OUTLINE_COLORS.impact).toBe('#000000')
   })
 })

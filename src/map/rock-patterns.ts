@@ -10,14 +10,6 @@ export const ROCK_TYPES: readonly RockType[] = [
   'impact',
 ]
 
-export const ROCK_OUTLINE_COLORS: Readonly<Record<RockType, string>> = {
-  impact: '#000000',
-  oceanique: '#006400',
-  volcanique: '#C00000',
-  plutonique: '#7B1FA2',
-  metamorphique: '#1565C0',
-}
-
 const SIZE = 16
 const INK = [51, 51, 51, 180] as const
 
