@@ -1,0 +1,73 @@
+.page-reglages legend {
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--geo-text-secondary);
+}
+
+.page-reglages .aide {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--geo-text-secondary);
+}
+
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+
+.segment {
+  position: relative;
+  display: block;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  display: block;
+  padding: 9px 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--geo-bg-elevated);
+}
+
+.segment input:checked + span {
+  background: var(--geo-text-primary);
+  color: var(--geo-bg-panel);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--geo-accent);
+  outline-offset: 2px;
+}
+
+.segment input:disabled + span {
+  opacity: 0.4;
+}
+
+.couche {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.couche input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--geo-text-primary);
+}
+
+.couche:has(input:disabled) {
+  opacity: 0.4;
+  cursor: default;
+}
