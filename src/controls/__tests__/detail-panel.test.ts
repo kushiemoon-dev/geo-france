@@ -623,3 +623,142 @@ describe('detail-panel, ouvertures rapprochées', () => {
     expect(document.querySelector('.detail-panel-title')?.textContent).toBe('RAPIDE')
   })
 })
+
+type Handler = (e?: unknown) => void
+
+function detailMap(existing: string[]) {
+  const handlers = new Map<string, Handler>()
+  const map = {
+    getLayer: vi.fn((id: string) => (existing.includes(id) ? {} : undefined)),
+    queryRenderedFeatures: vi.fn((_p: unknown, opts: { layers: string[] }) => {
+      for (const id of opts.layers) {
+        if (!existing.includes(id)) throw new Error(`The layer '${id}' does not exist`)
+      }
+      return []
+    }),
+    on: vi.fn((evt: string, h: Handler) => handlers.set(evt, h)),
+  }
+  return { map, click: () => handlers.get('click')!({ point: { x: 1, y: 1 } }) }
+}
+
+describe('detail-panel, clic sur la carte', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+    vi.doMock('../../map/region-manager.ts', () => ({ getCurrentRegionId: () => 'bretagne' }))
+  })
+  afterEach(() => {
+    vi.doUnmock('../../map/region-manager.ts')
+  })
+
+  it('ne leve pas quand les couches de la region ne sont pas encore ajoutees', async () => {
+    const { setupDetailPanel } = await import('../detail-panel.ts')
+    const { map, click } = detailMap([])
+    const onClose = vi.fn()
+    setupDetailPanel(map as never, onClose)
+    expect(() => click()).not.toThrow()
+    expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
+  })
+
+  it('interroge seulement les couches existantes et ferme sans resultat', async () => {
+    const { openDetailPanel, setupDetailPanel } = await import('../detail-panel.ts')
+    const { map, click } = detailMap(['geology-fill__bretagne'])
+    setupDetailPanel(map as never, vi.fn())
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Calcaires' } } as never)
+    await panelReady()
+    click()
+    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(1)
+    expect(map.queryRenderedFeatures).toHaveBeenCalledWith(expect.anything(), {
+      layers: ['geology-fill__bretagne'],
+    })
+    expect(document.querySelector('.detail-panel')!.classList.contains('open')).toBe(false)
+  })
+
+  it('ignore le clic sur un territoire raster', async () => {
+    const { store } = await import('../../core/state.ts')
+    vi.mocked(store.getState).mockReturnValue({ mode: 'national', regionId: 'martinique' } as never)
+    const { setupDetailPanel } = await import('../detail-panel.ts')
+    const { map, click } = detailMap(['geology-fill__martinique'])
+    setupDetailPanel(map as never, vi.fn())
+    click()
+    expect(map.getLayer).not.toHaveBeenCalled()
+    expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
+  })
+})
+
+describe('detail-panel, territoire raster', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+  })
+
+  it('ferme la fiche ouverte quand un territoire raster est charge', async () => {
+    const { bus } = await import('../../core/events.ts')
+    const { openDetailPanel, setupDetailPanel } = await import('../detail-panel.ts')
+    const { store } = await import('../../core/state.ts')
+    const onClose = vi.fn()
+    setupDetailPanel({ on: vi.fn() } as never, onClose)
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Calcaires' } } as never)
+    await panelReady()
+    const loaded = vi
+      .mocked(bus.on)
+      .mock.calls.filter((c) => c[0] === 'region:loaded')
+      .at(-1)![1] as Handler
+    vi.mocked(store.getState).mockReturnValue({ mode: 'national', regionId: 'bretagne' } as never)
+    loaded({ regionId: 'bretagne' })
+    expect(onClose).not.toHaveBeenCalled()
+    vi.mocked(store.getState).mockReturnValue({ mode: 'national', regionId: 'martinique' } as never)
+    loaded({ regionId: 'martinique' })
+    expect(document.querySelector('.detail-panel')!.classList.contains('open')).toBe(false)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('detail-panel, touche Echap', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="map"></div>'
+    vi.resetModules()
+  })
+
+  const key = (k: string) =>
+    document
+      .querySelector('.detail-panel')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+
+  it('ferme encore la fiche apres une autre touche', async () => {
+    const { openDetailPanel, setupDetailPanel } = await import('../detail-panel.ts')
+    setupDetailPanel({ on: vi.fn() } as never, vi.fn())
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Calcaires' } } as never)
+    await panelReady()
+    key('Tab')
+    key('a')
+    expect(document.querySelector('.detail-panel')!.classList.contains('open')).toBe(true)
+    key('Escape')
+    expect(document.querySelector('.detail-panel')!.classList.contains('open')).toBe(false)
+  })
+
+  it("n'accumule pas d'ecouteur apres trois ouvertures", async () => {
+    const { openDetailPanel, setupDetailPanel } = await import('../detail-panel.ts')
+    const onClose = vi.fn()
+    setupDetailPanel({ on: vi.fn() } as never, onClose)
+    for (let i = 0; i < 3; i++) {
+      openDetailPanel({ properties: { NOTATION: `j${i}`, DESCR: 'Calcaires' } } as never)
+      await panelReady()
+    }
+    key('Escape')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('ne fait rien quand la fiche est fermee', async () => {
+    const { openDetailPanel, closeDetailPanel, setupDetailPanel } =
+      await import('../detail-panel.ts')
+    const onClose = vi.fn()
+    setupDetailPanel({ on: vi.fn() } as never, onClose)
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Calcaires' } } as never)
+    await panelReady()
+    closeDetailPanel()
+    onClose.mockClear()
+    key('Escape')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+})

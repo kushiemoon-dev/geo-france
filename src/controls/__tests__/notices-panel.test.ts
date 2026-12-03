@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { bus } from '../../core/events.ts'
+import { store } from '../../core/state.ts'
+import { RASTER_NOTICE } from '../../config/regions.ts'
 
 vi.mock('../../config/notices.ts', () => ({
   SHEETS: [
     { sheet: '0002', name: 'B <b>', brgmName: 'B', url: 'u2', regions: ['x'], bbox: [5, 5, 6, 6] },
     { sheet: '0001', name: 'A', brgmName: 'A', url: 'u1', regions: ['x'], bbox: [0, 0, 2, 2] },
-    { sheet: '0003', name: 'C', brgmName: 'C', url: 'u3', regions: ['x'], bbox: [50, 50, 60, 60] },
+    { sheet: '0003', name: 'C', brgmName: 'C', url: 'u3', regions: ['y'], bbox: [50, 50, 60, 60] },
   ],
 }))
 
@@ -44,9 +46,11 @@ describe('setupNoticesPanel', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     document.body.innerHTML = ''
+    store.setState({ regionId: 'france' })
   })
   afterEach(() => {
     vi.useRealTimers()
+    store.setState({ regionId: 'france' })
   })
 
   it('renders the sheets in the initial view, sorted', () => {
@@ -86,5 +90,41 @@ describe('setupNoticesPanel', () => {
     const a = items()[1]!.querySelector('a')!
     expect(a.querySelector('b')).toBeNull()
     expect(a.textContent).toBe('0002 - B <b>')
+  })
+
+  it('lists only the current region sheets outside the france view', () => {
+    const f = fakeMap([-1, -1, 70, 70])
+    setupNoticesPanel(f.map)
+    expect(header()).toBe('Notices (3)')
+    store.setState({ regionId: 'x' })
+    bus.emit('region:loaded', { regionId: 'x' })
+    expect(header()).toBe('Notices (2)')
+    expect(items().map((i) => i.querySelector('a')!.getAttribute('href'))).toEqual(['u1', 'u2'])
+    store.setState({ regionId: 'france' })
+    bus.emit('region:loaded', { regionId: 'france' })
+    expect(header()).toBe('Notices (3)')
+  })
+
+  it('shows the notice on a raster territory and restores the list afterwards', () => {
+    const f = fakeMap([-1, -1, 7, 7])
+    setupNoticesPanel(f.map)
+    store.setState({ regionId: 'martinique' })
+    bus.emit('region:loaded', { regionId: 'martinique' })
+    expect(document.querySelector('.notices-list')!.textContent).toBe(RASTER_NOTICE)
+    expect(items()).toHaveLength(0)
+    f.fire('moveend')
+    vi.advanceTimersByTime(200)
+    expect(document.querySelector('.notices-list')!.textContent).toBe(RASTER_NOTICE)
+    store.setState({ regionId: 'france' })
+    bus.emit('region:loaded', { regionId: 'france' })
+    expect(items()).toHaveLength(2)
+  })
+
+  it('adds the scale note for Guyane and applies at mount', () => {
+    store.setState({ regionId: 'guyane' })
+    setupNoticesPanel(fakeMap([-1, -1, 7, 7]).map)
+    expect(document.querySelector('.notices-list')!.textContent).toBe(
+      `${RASTER_NOTICE}. Échelle 1/500 000`
+    )
   })
 })

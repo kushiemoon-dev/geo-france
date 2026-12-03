@@ -1,6 +1,8 @@
 import type * as maplibregl from 'maplibre-gl'
 import { SHEETS, type Notice } from '../config/notices.ts'
 import { bus } from '../core/events.ts'
+import { store } from '../core/state.ts'
+import { isRasterRegion, rasterNoticeText } from '../config/regions.ts'
 import { debounce } from '../utils/debounce.ts'
 import { escapeHtml } from '../utils/html.ts'
 import { filterSheetsInView } from '../utils/sheets-in-view.ts'
@@ -28,6 +30,15 @@ function renderNotices(container: HTMLElement, notices: readonly Notice[]): void
   list.replaceChildren(fragment)
 }
 
+function renderRasterNotice(container: HTMLElement, regionId: string): void {
+  const header = container.querySelector('.notices-header') as HTMLElement
+  header.textContent = 'Notices'
+  const note = document.createElement('p')
+  note.textContent = rasterNoticeText(regionId)
+  const list = container.querySelector('.notices-list') as HTMLElement
+  list.replaceChildren(note)
+}
+
 export function setupNoticesPanel(map: maplibregl.Map): void {
   const container = document.createElement('div')
   container.className = 'notices-panel'
@@ -43,9 +54,16 @@ export function setupNoticesPanel(map: maplibregl.Map): void {
   document.body.appendChild(container)
 
   const update = (): void => {
+    const { regionId } = store.getState()
+    if (isRasterRegion(regionId)) {
+      renderRasterNotice(container, regionId)
+      return
+    }
     const b = map.getBounds()
     const view = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()] as const
-    renderNotices(container, filterSheetsInView(SHEETS, view))
+    // The france view lists every sheet in view; a region lists only its own
+    const only = regionId === 'france' ? undefined : regionId
+    renderNotices(container, filterSheetsInView(SHEETS, view, only))
   }
 
   update()

@@ -6,6 +6,28 @@ export interface RegionConfig {
   bounds: LngLatBoundsLike
   center: LngLatLike
   zoom: number
+  /** Raster-only territory: BRGM printed geological map served by WMS */
+  wms?: {
+    layers: string
+    minzoom: number
+    maxzoom?: number
+    scaleNote?: string
+  }
+}
+
+const WMS_TILE_PX = 512
+const WMS_PIXEL_M = 0.00028
+const EQUATOR_LENGTH_M = 40075016.69
+
+/** Tile zoom range for which the server draws between minScale (finest) and maxScale (coarsest). */
+export function zoomRangeForScales(
+  minScale: number,
+  maxScale: number,
+  px: number = WMS_TILE_PX
+): { minzoom: number; maxzoom: number } {
+  const zoomFor = (scale: number): number =>
+    Math.log2(EQUATOR_LENGTH_M / (scale * px * WMS_PIXEL_M))
+  return { minzoom: Math.ceil(zoomFor(maxScale)), maxzoom: Math.floor(zoomFor(minScale)) }
 }
 
 export const REGIONS: readonly RegionConfig[] = [
@@ -149,6 +171,65 @@ export const REGIONS: readonly RegionConfig[] = [
     center: [5.9, 44.0],
     zoom: 7,
   },
+  {
+    id: 'guadeloupe',
+    name: 'Guadeloupe',
+    bounds: [
+      [-61.82, 15.85],
+      [-61.0, 16.52],
+    ],
+    center: [-61.41, 16.18],
+    zoom: 10.1,
+    wms: { layers: 'GEOL_GUAD_ANNE', ...zoomRangeForScales(9000, 251000) },
+  },
+  {
+    id: 'martinique',
+    name: 'Martinique',
+    bounds: [
+      [-61.25, 14.38],
+      [-60.8, 14.89],
+    ],
+    center: [-61.02, 14.64],
+    zoom: 10.1,
+    wms: { layers: 'GEOL_MART', ...zoomRangeForScales(9000, 251000) },
+  },
+  {
+    id: 'guyane',
+    name: 'Guyane',
+    bounds: [
+      [-54.6, 2.1],
+      [-51.6, 5.8],
+    ],
+    center: [-53.1, 3.95],
+    zoom: 8.1,
+    wms: {
+      layers: 'GEOL_GUYTest',
+      ...zoomRangeForScales(99000, 1000000),
+      scaleNote: 'Échelle 1/500 000',
+    },
+  },
+  {
+    id: 'reunion',
+    name: 'La Réunion',
+    bounds: [
+      [55.2, -21.4],
+      [55.85, -20.85],
+    ],
+    center: [55.53, -21.12],
+    zoom: 9.1,
+    wms: { layers: 'GEOL_REU_100K,GEOL_REU_50K', ...zoomRangeForScales(9000, 501000) },
+  },
+  {
+    id: 'mayotte',
+    name: 'Mayotte',
+    bounds: [
+      [45.0, -13.02],
+      [45.32, -12.63],
+    ],
+    center: [45.16, -12.83],
+    zoom: 11.1,
+    wms: { layers: 'GEOL_MYT_30K', ...zoomRangeForScales(9000, 101000) },
+  },
 ]
 
 export const FRANCE_CENTER: LngLatLike = [2.2, 46.6]
@@ -156,4 +237,20 @@ export const DEFAULT_REGION = 'france'
 
 export function getRegion(id: string): RegionConfig | undefined {
   return REGIONS.find((r) => r.id === id)
+}
+
+export const DATA_REGIONS: readonly RegionConfig[] = REGIONS.filter(
+  (r) => r.id !== 'france' && !r.wms
+)
+
+export const RASTER_NOTICE = 'Carte BRGM en image, formations non interrogeables'
+
+export function isRasterRegion(id: string): boolean {
+  return getRegion(id)?.wms !== undefined
+}
+
+/** Notice shown by the controls disabled on a raster territory, with its scale note if any. */
+export function rasterNoticeText(id: string): string {
+  const scaleNote = getRegion(id)?.wms?.scaleNote
+  return scaleNote ? `${RASTER_NOTICE}. ${scaleNote}` : RASTER_NOTICE
 }

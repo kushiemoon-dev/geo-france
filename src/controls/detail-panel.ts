@@ -22,7 +22,8 @@ import type { GeologyEntry } from '../utils/geology-data.ts'
 import type { RockInfo } from '../utils/mineral-data.ts'
 import { bus } from '../core/events.ts'
 import { store } from '../core/state.ts'
-import { getCurrentRegionId, DATA_REGIONS } from '../map/region-manager.ts'
+import { getCurrentRegionId } from '../map/region-manager.ts'
+import { DATA_REGIONS, isRasterRegion } from '../config/regions.ts'
 import { escapeHtml } from '../utils/html.ts'
 
 // Memoised lazy loaders: modules are fetched only when the panel first opens
@@ -407,6 +408,13 @@ function getOrCreatePanel(): HTMLElement {
   panelEl.setAttribute('role', 'dialog')
   panelEl.setAttribute('aria-modal', 'true')
   panelEl.setAttribute('aria-labelledby', 'detail-panel-title')
+  // One permanent listener: it must survive Tab and every re-render.
+  panelEl.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && panelEl?.classList.contains('open')) {
+      e.stopPropagation()
+      closeDetailPanel()
+    }
+  })
   document.getElementById('map')!.appendChild(panelEl)
   return panelEl
 }
@@ -441,17 +449,6 @@ export function openDetailPanel(
   if (removeTrapFocus) removeTrapFocus()
   removeTrapFocus = trapFocus(panel)
 
-  panel.addEventListener(
-    'keydown',
-    (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        closeDetailPanel()
-      }
-    },
-    { once: true }
-  )
-
   renderDetailContent(feature, lngLat).then((html) => {
     // Only update if the panel is still open and no newer open replaced this one
     if (seq === openSeq && panel.classList.contains('open')) {
@@ -462,16 +459,6 @@ export function openDetailPanel(
       }
       if (removeTrapFocus) removeTrapFocus()
       removeTrapFocus = trapFocus(panel)
-      panel.addEventListener(
-        'keydown',
-        (e: KeyboardEvent) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation()
-            closeDetailPanel()
-          }
-        },
-        { once: true }
-      )
     }
   })
 }
@@ -500,6 +487,7 @@ export function setupDetailPanel(map: maplibregl.Map, onClose: () => void): void
   // In local mode, the WMS click handler in info-panel manages the panel
   map.on('click', (e) => {
     if (store.getState().mode === 'local') return
+    if (isRasterRegion(store.getState().regionId)) return
     const currentRegion = getCurrentRegionId()
     const activeRegionIds =
       currentRegion === 'france'
@@ -507,10 +495,12 @@ export function setupDetailPanel(map: maplibregl.Map, onClose: () => void): void
         : currentRegion
           ? [currentRegion]
           : []
-    const fillLayerIds = activeRegionIds.map((rid) => `geology-fill__${rid}`)
-    const dipLayerIds = activeRegionIds.map((rid) => `dip-points__${rid}`)
-    const features = map.queryRenderedFeatures(e.point, { layers: fillLayerIds })
-    const dipFeatures = map.queryRenderedFeatures(e.point, { layers: dipLayerIds })
+    const existing = (prefix: string): string[] =>
+      activeRegionIds.map((rid) => `${prefix}__${rid}`).filter((id) => map.getLayer(id))
+    const query = (layers: string[]) =>
+      layers.length > 0 ? map.queryRenderedFeatures(e.point, { layers }) : []
+    const features = query(existing('geology-fill'))
+    const dipFeatures = query(existing('dip-points'))
     if (features.length === 0 && dipFeatures.length === 0) {
       closeDetailPanel()
     }
@@ -518,6 +508,13 @@ export function setupDetailPanel(map: maplibregl.Map, onClose: () => void): void
 
   bus.on('mode:change', () => {
     closeDetailPanel()
+  })
+
+  // Raster territories have no queryable formation: drop any open sheet.
+  bus.on('region:loaded', () => {
+    if (isRasterRegion(store.getState().regionId) && panelEl?.classList.contains('open')) {
+      closeDetailPanel()
+    }
   })
 
   // A region change moves the map: the open formation is no longer in view.

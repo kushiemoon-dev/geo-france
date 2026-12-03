@@ -2,9 +2,10 @@ import * as maplibregl from 'maplibre-gl'
 import type { MapGeoJSONFeature } from 'maplibre-gl'
 import { openDetailPanel, setupDetailPanel, closeDetailPanel } from './detail-panel.ts'
 import { store } from '../core/state.ts'
+import { bus } from '../core/events.ts'
 import { showToast } from '../ui/shared/toast.ts'
 import { LOCAL_MIN_ZOOM } from '../map/map-mode.ts'
-import { DATA_REGIONS } from '../map/region-manager.ts'
+import { DATA_REGIONS, isRasterRegion } from '../config/regions.ts'
 import { escapeHtml } from '../utils/html.ts'
 
 function getHighlightLayerId(): string {
@@ -109,6 +110,11 @@ function formatDipPopupContent(feature: MapGeoJSONFeature): string {
 }
 
 export function setupInfoPanel(map: maplibregl.Map): void {
+  // A pending BRGM answer must not open a panel once the region changed.
+  bus.on('region:loaded', () => {
+    clickSeq++
+  })
+
   const popup = new maplibregl.Popup({
     closeButton: true,
     closeOnClick: true,
@@ -121,6 +127,8 @@ export function setupInfoPanel(map: maplibregl.Map): void {
   })
 
   map.on('click', (e) => {
+    // Raster territories: nothing to query, no toast
+    if (isRasterRegion(store.getState().regionId)) return
     const seq = ++clickSeq
     const dipFeatures = queryExisting(map, e.point, getAllDipLayerIds())
     if (dipFeatures.length > 0) {

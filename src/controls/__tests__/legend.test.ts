@@ -4,6 +4,7 @@ import type * as maplibregl from 'maplibre-gl'
 import { setupLegend } from '../legend.ts'
 import { bus } from '../../core/events.ts'
 import { store } from '../../core/state.ts'
+import { RASTER_NOTICE } from '../../config/regions.ts'
 
 type Handler = (e?: unknown) => void
 
@@ -126,5 +127,75 @@ describe('setupLegend', () => {
     bus.emit('mode:change', { mode: 'national' })
     expect(document.querySelector('h3')?.textContent).toBe('Périodes géologiques')
     expect((document.querySelector('.legend-local') as HTMLElement).style.display).toBe('none')
+  })
+})
+
+describe('setupLegend on a raster territory', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    document.body.innerHTML = ''
+    store.setState({ mode: 'national', regionId: 'france' })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    store.setState({ regionId: 'france' })
+  })
+
+  const panelText = () => document.querySelector('.legend-panel')!.textContent
+  const visible = (sel: string) =>
+    (document.querySelector<HTMLElement>(sel)!.style.display ?? '') !== 'none'
+
+  it('shows the exact notice instead of the legends, then restores them', () => {
+    const { map } = makeMap([])
+    setupLegend(map)
+    store.setState({ regionId: 'martinique' })
+    bus.emit('region:loaded', { regionId: 'martinique' })
+    expect(document.querySelector('.legend-raster')!.textContent).toBe(RASTER_NOTICE)
+    expect(visible('.legend-raster')).toBe(true)
+    expect(visible('.legend-national')).toBe(false)
+    expect(visible('.legend-local')).toBe(false)
+    store.setState({ regionId: 'bretagne' })
+    bus.emit('region:loaded', { regionId: 'bretagne' })
+    expect(visible('.legend-raster')).toBe(false)
+    expect(visible('.legend-national')).toBe(true)
+    expect(panelText()).toContain('Périodes géologiques')
+  })
+
+  it('adds the scale note for Guyane', () => {
+    const { map } = makeMap([])
+    setupLegend(map)
+    store.setState({ regionId: 'guyane' })
+    bus.emit('region:loaded', { regionId: 'guyane' })
+    expect(document.querySelector('.legend-raster')!.textContent).toBe(
+      `${RASTER_NOTICE}. Échelle 1/500 000`
+    )
+  })
+
+  it('applies at mount when the raster region is already current', () => {
+    store.setState({ regionId: 'mayotte' })
+    setupLegend(makeMap([]).map)
+    expect(document.querySelector('.legend-raster')!.textContent).toBe(RASTER_NOTICE)
+    expect(visible('.legend-national')).toBe(false)
+  })
+
+  it('keeps the notice when the mode changes, and never queries features', () => {
+    const { map, queryRenderedFeatures, fire } = makeMap([f('p', 'Alluvions')])
+    setupLegend(map)
+    store.setState({ regionId: 'reunion' })
+    bus.emit('region:loaded', { regionId: 'reunion' })
+    bus.emit('mode:change', { mode: 'local' })
+    expect(visible('.legend-local')).toBe(false)
+    fire('moveend')
+    vi.advanceTimersByTime(250)
+    expect(queryRenderedFeatures).not.toHaveBeenCalled()
+  })
+
+  it('ignores sourcedata of the overseas raster source', () => {
+    const { map, queryRenderedFeatures, fire } = makeMap([f('p', 'Alluvions')])
+    setupLegend(map)
+    store.setState({ mode: 'local' })
+    fire('sourcedata', { sourceId: 'brgm-overseas', isSourceLoaded: true })
+    vi.advanceTimersByTime(250)
+    expect(queryRenderedFeatures).not.toHaveBeenCalled()
   })
 })

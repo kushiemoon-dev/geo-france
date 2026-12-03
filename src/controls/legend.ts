@@ -2,7 +2,7 @@ import type * as maplibregl from 'maplibre-gl'
 import { LEGEND_PERIODS } from '../utils/colors.ts'
 import { bus } from '../core/events.ts'
 import { store } from '../core/state.ts'
-import { DATA_REGIONS } from '../map/region-manager.ts'
+import { DATA_REGIONS, isRasterRegion, rasterNoticeText } from '../config/regions.ts'
 import { debounce } from '../utils/debounce.ts'
 import {
   buildLegendEntries,
@@ -86,8 +86,35 @@ export function setupLegend(map: maplibregl.Map): void {
   localContent.append(localList, emptyMsg)
   container.appendChild(localContent)
 
+  // Raster territories: no formations to list, only the notice
+  const rasterContent = document.createElement('p')
+  rasterContent.className = 'legend-raster'
+  rasterContent.style.display = 'none'
+  container.appendChild(rasterContent)
+
+  let rasterActive = false
+
+  const showMode = (mode: string): void => {
+    const local = mode === 'local'
+    title.textContent = local ? 'Legende BRGM 1/50k' : 'Périodes géologiques'
+    nationalContent.style.display = local ? 'none' : ''
+    localContent.style.display = local ? '' : 'none'
+  }
+
+  const applyRegion = (regionId: string): void => {
+    rasterActive = isRasterRegion(regionId)
+    rasterContent.style.display = rasterActive ? '' : 'none'
+    if (rasterActive) {
+      rasterContent.textContent = rasterNoticeText(regionId)
+      nationalContent.style.display = 'none'
+      localContent.style.display = 'none'
+    } else {
+      showMode(store.getState().mode)
+    }
+  }
+
   const refresh = (): void => {
-    if (store.getState().mode !== 'local') return
+    if (rasterActive || store.getState().mode !== 'local') return
     const { shown, hidden } = capEntries(buildLegendEntries(collectFeatures(map)), MAX_LEGEND_ROWS)
     const rows: HTMLElement[] = shown.map(renderEntry)
     if (hidden > 0) {
@@ -103,22 +130,18 @@ export function setupLegend(map: maplibregl.Map): void {
   const scheduleRefresh = debounce(refresh, REFRESH_DELAY_MS)
   map.on('moveend', scheduleRefresh)
   map.on('sourcedata', (e) => {
-    if (e.sourceId !== 'brgm-wms' && e.isSourceLoaded) scheduleRefresh()
+    if (e.sourceId !== 'brgm-wms' && e.sourceId !== 'brgm-overseas' && e.isSourceLoaded)
+      scheduleRefresh()
   })
   bus.on('region:loaded', scheduleRefresh)
 
   bus.on('mode:change', ({ mode }) => {
-    if (mode === 'local') {
-      title.textContent = 'Legende BRGM 1/50k'
-      nationalContent.style.display = 'none'
-      localContent.style.display = ''
-      refresh()
-    } else {
-      title.textContent = 'Périodes géologiques'
-      nationalContent.style.display = ''
-      localContent.style.display = 'none'
-    }
+    if (rasterActive) return
+    showMode(mode)
+    if (mode === 'local') refresh()
   })
+  bus.on('region:loaded', () => applyRegion(store.getState().regionId))
 
   document.body.appendChild(container)
+  applyRegion(store.getState().regionId)
 }

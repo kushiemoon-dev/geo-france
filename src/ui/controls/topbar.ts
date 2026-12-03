@@ -2,7 +2,7 @@ import type * as maplibregl from 'maplibre-gl'
 import { setMapMode } from '../../map/map-mode.ts'
 import { bus } from '../../core/events.ts'
 import { store } from '../../core/state.ts'
-import { REGIONS } from '../../config/regions.ts'
+import { REGIONS, RASTER_NOTICE, isRasterRegion } from '../../config/regions.ts'
 import { loadRegion } from '../../map/region-manager.ts'
 import type { MapMode } from '../../core/types.ts'
 import { getTheme, toggleTheme } from '../theme.ts'
@@ -39,15 +39,22 @@ function createRegionSelect(map: maplibregl.Map): HTMLElement {
   select.className = 'geo-select topbar-region'
   select.setAttribute('aria-label', 'Région géologique')
 
+  const overseas = document.createElement('optgroup')
+  overseas.label = 'Outre-mer'
   for (const region of REGIONS) {
     const option = document.createElement('option')
     option.value = region.id
     option.textContent = region.name
-    if (region.id === store.getState().regionId) {
-      option.selected = true
-    }
-    select.appendChild(option)
+    const parent = region.wms ? overseas : select
+    parent.appendChild(option)
   }
+  select.appendChild(overseas)
+
+  const sync = (regionId: string): void => {
+    select.value = regionId
+  }
+  sync(store.getState().regionId)
+  bus.on('region:loaded', ({ regionId }) => sync(regionId))
 
   select.addEventListener('change', () => {
     loadRegion(map, select.value)
@@ -73,6 +80,16 @@ function createModeToggle(map: maplibregl.Map): HTMLElement {
 
   btnNational.addEventListener('click', () => setMapMode(map, 'national'))
   btnLocal.addEventListener('click', () => setMapMode(map, 'local'))
+
+  const syncAvailability = (regionId: string): void => {
+    const raster = isRasterRegion(regionId)
+    for (const btn of [btnNational, btnLocal]) {
+      btn.disabled = raster
+      btn.title = raster ? RASTER_NOTICE : ''
+    }
+  }
+  syncAvailability(store.getState().regionId)
+  bus.on('region:loaded', ({ regionId }) => syncAvailability(regionId))
 
   bus.on('mode:change', ({ mode }: { mode: MapMode }) => {
     btnNational.className = mode === 'national' ? 'geo-toggle-item active' : 'geo-toggle-item'

@@ -57,3 +57,19 @@ describe('filterSheetsInView', () => {
     expect(result).toHaveLength(1)
   })
 })
+
+describe('filterSheetsInView by region', () => {
+  const mixed = [
+    sheet('0001', [1, 1, 2, 2], ['a']),
+    sheet('0002', [3, 3, 4, 4], ['b']),
+    sheet('0003', [5, 5, 6, 6], ['a', 'b']),
+  ]
+
+  it('keeps only the sheets of the given region', () => {
+    expect(filterSheetsInView(mixed, view, 'a').map((s) => s.sheet)).toEqual(['0001', '0003'])
+  })
+
+  it('keeps every sheet in view when no region is given', () => {
+    expect(filterSheetsInView(mixed, view)).toHaveLength(3)
+  })
+})
