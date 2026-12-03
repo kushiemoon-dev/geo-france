@@ -58,5 +58,7 @@ export function preserveFocus(root: HTMLElement, dataKey: string, rebuild: () =>
   if (wanted === undefined) return
   root
     .querySelectorAll<HTMLElement>(`[data-${dataKey}]`)
-    .forEach((button) => button.dataset[dataKey] === wanted && button.focus())
+    .forEach(
+      (button) => button.dataset[dataKey] === wanted && button.focus({ preventScroll: true })
+    )
 }

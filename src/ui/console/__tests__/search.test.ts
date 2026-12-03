@@ -242,6 +242,15 @@ describe('setupSearch', () => {
       expect(goToSheet).toHaveBeenCalledWith(map, expect.objectContaining({ sheet: '0277' }))
     })
 
+    it('highlights an option without scrolling the page (scrollIntoView would move hidden containers)', () => {
+      const scrollIntoView = vi.fn()
+      HTMLElement.prototype.scrollIntoView = scrollIntoView
+      input.dispatchEvent(new Event('focus'))
+      key('ArrowDown')
+      key('ArrowDown')
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+
     it('closes with Escape', () => {
       input.dispatchEvent(new Event('focus'))
       key('Escape')

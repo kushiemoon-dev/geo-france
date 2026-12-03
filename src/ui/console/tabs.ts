@@ -20,7 +20,7 @@ function focusDrawer(tab: Tab): void {
   if (!page) return
   const target = tab === 'fiche' ? page : (page.querySelector<HTMLElement>(FOCUSABLE) ?? page)
   if (!target.hasAttribute('tabindex') && target === page) target.setAttribute('tabindex', '-1')
-  target.focus()
+  target.focus({ preventScroll: true })
 }
 
 /** Shows one tab: "vue" closes the drawer, the others open it on their page. */
@@ -36,7 +36,7 @@ export function showTab(tab: Tab): void {
   bus.emit('tab:change', { tab })
 
   if (tab === 'vue') {
-    opener?.focus()
+    opener?.focus({ preventScroll: true })
     opener = null
   } else {
     focusDrawer(tab)

@@ -8,11 +8,15 @@
 
 html {
   height: 100%;
+  overflow: clip;
 }
 
+/* Fixed to the viewport and unscrollable, even by script: nothing may push the
+   page (focus, scrollIntoView) and hide the top bar or the instrument panel. */
 body {
-  height: 100dvh;
-  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
   font: 14px/1.45 var(--geo-font);
   background: var(--geo-bg-primary);
   color: var(--geo-text-primary);

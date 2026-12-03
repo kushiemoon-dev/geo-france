@@ -92,6 +92,17 @@ describe('tabs', () => {
     expect(document.activeElement).toBe(ui.sheets)
   })
 
+  it('moves focus without scrolling: the closed drawer sits off screen and must not drag the page', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    ui.sheets.focus()
+    focus.mockClear()
+    showTab('feuilles')
+    showTab('vue')
+    expect(focus).toHaveBeenCalled()
+    expect(focus.mock.calls.every((c) => (c[0] as FocusOptions)?.preventScroll === true)).toBe(true)
+    focus.mockRestore()
+  })
+
   it('skips disabled controls when moving focus into the drawer', () => {
     document.getElementById('in-reglages')!.setAttribute('disabled', '')
     ui.drawer
