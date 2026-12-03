@@ -1,6 +1,6 @@
 import type * as maplibregl from 'maplibre-gl'
 import { DATA_REGIONS, getRegion, isRasterRegion, type RegionConfig } from '../config/regions.ts'
-import { createLayersForRegion, getRegionLayerIds } from './styles.ts'
+import { createLayersForRegion, getRegionLayerIds, FILL_OPACITY } from './styles.ts'
 import { ensureModeAfterRegionLoad, setMapMode } from './map-mode.ts'
 import { showOverseas, hideOverseas } from './overseas.ts'
 import { ensureRockPatterns } from './rock-patterns.ts'
@@ -79,10 +79,21 @@ function setRegionVisibility(
   regionId: string,
   visibility: 'visible' | 'none'
 ): void {
+  // A region that becomes visible honours what the user switched off in the settings.
+  const { layers, mode } = store.getState()
   for (const layerId of getRegionLayerIds(regionId)) {
-    if (map.getLayer(layerId)) {
-      map.setLayoutProperty(layerId, 'visibility', visibility)
+    if (!map.getLayer(layerId)) continue
+    const base = layerId.split('__')[0]!
+    const switchedOff = visibility === 'visible' && layers[base] === false
+    if (base === 'geology-fill' && visibility === 'visible') {
+      // Fills are hidden through their opacity; in printed mode it stays at 0.
+      if (mode === 'national') {
+        map.setPaintProperty(layerId, 'fill-opacity', switchedOff ? 0 : FILL_OPACITY)
+      }
+      map.setLayoutProperty(layerId, 'visibility', 'visible')
+      continue
     }
+    map.setLayoutProperty(layerId, 'visibility', switchedOff ? 'none' : visibility)
   }
 }
 

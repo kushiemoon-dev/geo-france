@@ -8,7 +8,14 @@ import type { ViewContent } from '../../../utils/view-content.ts'
 import { h } from '../dom.ts'
 import type { TileParts } from '../shell.ts'
 import { unavailableNote } from './availability.ts'
-import { previewIsolation, restoreIsolation, sameTarget, toggleIsolation } from './isolation.ts'
+import {
+  preserveFocus,
+  previewIsolation,
+  restoreIsolation,
+  sameTarget,
+  syncPressed,
+  toggleIsolation,
+} from './isolation.ts'
 import { tweenNumber } from './tween.ts'
 
 const UNDATED_COLOR = '#b3b3b3'
@@ -45,10 +52,8 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
   const count = h('b', {}, '0')
   const word = h('span', {}, ' périodes')
   tile.title.replaceChildren('Âges dans la vue, ', count, word)
-  let last: ViewContent | null = null
 
-  const render = (view: ViewContent): void => {
-    last = view
+  const build = (view: ViewContent): void => {
     tweenNumber(count, view.units.length)
     word.textContent = view.units.length === 1 ? ' période' : ' périodes'
     const hasUndated = view.undated > MIN_UNDATED_SHARE
@@ -98,8 +103,9 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
     const button = unitButton(e)
     if (!button) return
     toggleIsolation(map, targetOf(button))
-    if (last) render(last)
+    // In place: rebuilding would drop the focus of the button just activated.
+    syncPressed(tile.body, 'AGE_UNIT', 'unit')
   })
 
-  bus.on('view:change', render)
+  bus.on('view:change', (view) => preserveFocus(tile.body, 'unit', () => build(view)))
 }

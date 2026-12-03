@@ -47,7 +47,14 @@ export function createMap(container: string): maplibregl.Map {
     zoom: DEFAULT_ZOOM,
     minZoom: 5,
     maxZoom: 16,
+    maxPitch: 0,
   })
+
+  // North-up only: the console has no compass button to undo a rotation, and the
+  // scale and the sheet outlines assume it.
+  map.dragRotate.disable()
+  map.touchZoomRotate.disableRotation()
+  map.keyboard.disableRotation()
 
   return map
 }

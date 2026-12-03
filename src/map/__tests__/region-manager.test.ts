@@ -4,6 +4,7 @@ import { version } from '../../../package.json'
 // --- Mocks ---
 
 vi.mock('../styles.ts', () => ({
+  FILL_OPACITY: 0.8,
   createLayersForRegion: vi.fn((regionId: string) => [
     {
       id: `geology-fill-${regionId}`,
@@ -40,7 +41,7 @@ vi.mock('../../ui/shared/toast.ts', () => ({
 }))
 
 vi.mock('../../core/state.ts', () => ({
-  store: { setState: vi.fn() },
+  store: { setState: vi.fn(), getState: () => ({ layers: {}, mode: 'national' }) },
 }))
 
 vi.mock('../../core/events.ts', () => ({

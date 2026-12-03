@@ -79,6 +79,25 @@ describe('formations instrument (interactive map)', () => {
     expect(buttons()[0]!.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('keeps keyboard focus on a formation after clicking it and after the next measure', () => {
+    document.body.append(tile.root)
+    bus.emit(
+      'view:change',
+      view([formation('h2bS', 'Schistes', 0.7), formation('Cz', 'Colluvions', 0.3)])
+    )
+    const button = buttons()[1]!
+    button.focus()
+    button.click()
+    expect(document.activeElement).toBe(button)
+    bus.emit(
+      'view:change',
+      view([formation('h2bS', 'Schistes', 0.7), formation('Cz', 'Colluvions', 0.3)])
+    )
+    expect(document.activeElement).toBe(buttons()[1])
+    expect(buttons()[1]!.dataset.notation).toBe('Cz')
+    tile.root.remove()
+  })
+
   it('says so when nothing is in view', () => {
     bus.emit('view:change', view([]))
     expect(tile.body.textContent).toBe('Aucune formation dans la vue.')

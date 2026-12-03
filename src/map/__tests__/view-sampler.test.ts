@@ -167,6 +167,31 @@ describe('faultLinesInView', () => {
     expect(lines).toHaveLength(3)
   })
 
+  it('counts a fault once when tile borders return it in several pieces of the same geometry', () => {
+    const line = {
+      type: 'LineString',
+      coordinates: [
+        [0, 0],
+        [0, 1],
+      ],
+    }
+    const map = makeMap(['faults-major__bretagne'], () => [
+      { properties: {}, geometry: line },
+      { properties: {}, geometry: { ...line } },
+      {
+        properties: {},
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [0, 0],
+            [1, 1],
+          ],
+        },
+      },
+    ])
+    expect(faultLinesInView(asMap(map))).toHaveLength(2)
+  })
+
   it('returns nothing without fault layers', () => {
     expect(faultLinesInView(asMap(makeMap([], () => [])))).toEqual([])
   })

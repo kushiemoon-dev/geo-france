@@ -1,9 +1,10 @@
 import type * as maplibregl from 'maplibre-gl'
-import { REGIONS } from '../../config/regions.ts'
+import { REGIONS, type RegionConfig } from '../../config/regions.ts'
+import { store } from '../../core/state.ts'
 import { SHEETS, type Sheet } from '../../config/notices.ts'
 import { loadRegion } from '../../map/region-manager.ts'
 import { goToPlace, goToSheet } from '../../map/navigate.ts'
-import { searchPlaces, searchSheets, type Place } from '../../utils/place-search.ts'
+import { searchPlaces, searchRegions, searchSheets, type Place } from '../../utils/place-search.ts'
 import { h } from './dom.ts'
 import { showTab } from './tabs.ts'
 import type { ConsoleParts } from './shell.ts'
@@ -24,11 +25,20 @@ interface Group {
   items: Item[]
 }
 
+const regionItem = (map: maplibregl.Map, r: RegionConfig): Item => ({
+  label: r.name,
+  run: () => {
+    // The current region is not reloaded: picking it again reframes it.
+    if (r.id === store.getState().regionId) {
+      map.fitBounds(r.bounds, { padding: 40, duration: 1000 })
+    } else {
+      void loadRegion(map, r.id)
+    }
+  },
+})
+
 const regionItems = (map: maplibregl.Map, overseas: boolean): Item[] =>
-  REGIONS.filter((r) => (r.wms !== undefined) === overseas).map((r) => ({
-    label: r.name,
-    run: () => void loadRegion(map, r.id),
-  }))
+  REGIONS.filter((r) => (r.wms !== undefined) === overseas).map((r) => regionItem(map, r))
 
 const sheetItem = (map: maplibregl.Map, sheet: Sheet): Item => ({
   label: sheet.name,
@@ -98,6 +108,9 @@ export function setupSearch(
     seq++
     clearTimeout(timer)
     controller?.abort()
+    // A closed list has nothing to pick: Enter must not act on invisible results.
+    items = []
+    cursor = -1
     results.hidden = true
     input.setAttribute('aria-expanded', 'false')
   }
@@ -108,7 +121,12 @@ export function setupSearch(
       { title: 'Outre-mer', items: regionItems(map, true) },
     ])
 
-  const fetchPlaces = async (query: string, sheets: Item[], mine: number): Promise<void> => {
+  const fetchPlaces = async (
+    query: string,
+    regions: Item[],
+    sheets: Item[],
+    mine: number
+  ): Promise<void> => {
     controller = new AbortController()
     let places: Place[] = []
     try {
@@ -119,6 +137,7 @@ export function setupSearch(
     if (mine !== seq) return
     show(
       [
+        { title: 'Régions', items: regions },
         { title: 'Lieux', items: places.map((p) => placeItem(map, p)) },
         { title: SHEETS_TITLE, items: sheets },
       ],
@@ -132,9 +151,16 @@ export function setupSearch(
     const query = input.value.trim()
     const mine = ++seq
     if (query.length < 2) return showRegions()
+    const regions = searchRegions(REGIONS, query).map((r) => regionItem(map, r))
     const sheets = searchSheets(SHEETS, query, MAX_RESULTS).map((s) => sheetItem(map, s))
-    show([{ title: SHEETS_TITLE, items: sheets }], 'Recherche des lieux…')
-    timer = setTimeout(() => void fetchPlaces(query, sheets, mine), PLACES_DELAY_MS)
+    show(
+      [
+        { title: 'Régions', items: regions },
+        { title: SHEETS_TITLE, items: sheets },
+      ],
+      'Recherche des lieux…'
+    )
+    timer = setTimeout(() => void fetchPlaces(query, regions, sheets, mine), PLACES_DELAY_MS)
   }
 
   const pick = (index: number): void => {
@@ -163,7 +189,8 @@ export function setupSearch(
   input.addEventListener('blur', close)
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      e.preventDefault()
+      // Only claim the key when it closes the list: otherwise it closes the drawer.
+      if (!results.hidden) e.preventDefault()
       close()
     } else if (e.key === 'Enter') {
       pick(Math.max(cursor, 0))

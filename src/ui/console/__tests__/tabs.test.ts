@@ -92,6 +92,15 @@ describe('tabs', () => {
     expect(document.activeElement).toBe(ui.sheets)
   })
 
+  it('skips disabled controls when moving focus into the drawer', () => {
+    document.getElementById('in-reglages')!.setAttribute('disabled', '')
+    ui.drawer
+      .querySelector('[data-page="reglages"]')!
+      .insertAdjacentHTML('beforeend', '<input id="second">')
+    showTab('reglages')
+    expect(document.activeElement?.id).toBe('second')
+  })
+
   it('focuses the sheet article itself when the formation sheet opens', () => {
     showTab('fiche')
     expect(document.activeElement).toBe(ui.drawer.querySelector('[data-page="fiche"]'))

@@ -54,6 +54,17 @@ describe('isolate', () => {
     expect(ids).toEqual(['geology-fill__bretagne', 'geology-fill__grand-est'])
   })
 
+  it('keeps the formations hidden when the user turned them off', () => {
+    store.setState({ layers: { 'geology-fill': false } })
+    const map = makeMap(['geology-fill__bretagne', 'rock-pattern__bretagne'])
+    isolate(asMap(map), null)
+    expect(map.setPaintProperty).toHaveBeenCalledWith('geology-fill__bretagne', 'fill-opacity', 0)
+    map.setPaintProperty.mockClear()
+    isolate(asMap(map), target)
+    expect(map.setPaintProperty).not.toHaveBeenCalled()
+    store.setState({ layers: { 'geology-fill': true } })
+  })
+
   it('does nothing in local mode', () => {
     store.setState({ mode: 'local' })
     const map = makeMap(['geology-fill__bretagne'])

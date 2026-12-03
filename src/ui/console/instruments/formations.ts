@@ -17,7 +17,14 @@ import { isRasterRegion } from '../../../config/regions.ts'
 import { h } from '../dom.ts'
 import type { TileParts } from '../shell.ts'
 import { unavailableNote } from './availability.ts'
-import { previewIsolation, restoreIsolation, sameTarget, toggleIsolation } from './isolation.ts'
+import {
+  preserveFocus,
+  previewIsolation,
+  restoreIsolation,
+  sameTarget,
+  syncPressed,
+  toggleIsolation,
+} from './isolation.ts'
 import { tweenNumber } from './tween.ts'
 
 const TOP_FORMATIONS = 5
@@ -44,7 +51,6 @@ function legendRow(entry: LegendEntry): HTMLElement {
  */
 export function setupFormations(map: maplibregl.Map, tile: TileParts): void {
   const count = h('b', {}, '0')
-  let last: ViewContent | null = null
 
   const renderPrinted = (): void => {
     tile.title.textContent = 'Légende de la feuille'
@@ -98,8 +104,7 @@ export function setupFormations(map: maplibregl.Map, tile: TileParts): void {
     )
   }
 
-  const render = (view: ViewContent): void => {
-    last = view
+  const build = (view: ViewContent): void => {
     if (store.getState().mode === 'local' && !isRasterRegion(store.getState().regionId)) {
       renderPrinted()
     } else {
@@ -119,8 +124,9 @@ export function setupFormations(map: maplibregl.Map, tile: TileParts): void {
     const button = formationButton(e)
     if (!button) return
     toggleIsolation(map, targetOf(button))
-    if (last) render(last)
+    // In place: rebuilding would drop the focus of the button just activated.
+    syncPressed(tile.body, 'NOTATION', 'notation')
   })
 
-  bus.on('view:change', render)
+  bus.on('view:change', (view) => preserveFocus(tile.body, 'notation', () => build(view)))
 }

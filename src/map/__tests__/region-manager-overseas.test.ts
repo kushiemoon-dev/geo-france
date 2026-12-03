@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('../styles.ts', () => ({
+  FILL_OPACITY: 0.8,
   createLayersForRegion: vi.fn((id: string) => [
     { id: `geology-fill-${id}`, type: 'fill', source: `geology-${id}`, paint: {} },
   ]),
@@ -13,7 +14,7 @@ vi.mock('../map-mode.ts', () => ({
 }))
 vi.mock('../../ui/shared/loading.ts', () => ({ showMapLoading: vi.fn(), hideMapLoading: vi.fn() }))
 vi.mock('../../ui/shared/toast.ts', () => ({ showToast: vi.fn() }))
-const state = { mode: 'national', regionId: 'france' }
+const state = { mode: 'national', regionId: 'france', layers: {} as Record<string, boolean> }
 vi.mock('../../core/state.ts', () => ({
   store: {
     getState: () => state,

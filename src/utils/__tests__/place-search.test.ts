@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Sheet } from '../../config/notices.ts'
-import { searchSheets, parsePlaces, searchPlaces } from '../place-search.ts'
+import { searchSheets, searchRegions, parsePlaces, searchPlaces } from '../place-search.ts'
 
 const sheet = (n: string, name: string): Sheet =>
   ({ sheet: n, name, brgmName: name, url: '', regions: ['bretagne'], bbox: [0, 0, 1, 1] }) as Sheet
@@ -29,6 +29,32 @@ describe('searchSheets', () => {
 
   it('caps the number of results', () => {
     expect(searchSheets(SHEETS, 'pl', 1)).toHaveLength(1)
+  })
+})
+
+describe('searchRegions', () => {
+  const regions = [
+    { id: 'bretagne', name: 'Bretagne' },
+    { id: 'ile-de-france', name: 'Île-de-France' },
+    { id: 'reunion', name: 'La Réunion' },
+    { id: 'pays-de-la-loire', name: 'Pays de la Loire' },
+  ]
+
+  it('needs two characters', () => {
+    expect(searchRegions(regions, 'b')).toEqual([])
+  })
+
+  it('matches names ignoring accents, case and hyphens, names starting with the query first', () => {
+    expect(searchRegions(regions, 'ILE DE').map((r) => r.id)).toEqual(['ile-de-france'])
+    expect(searchRegions(regions, 'reunion').map((r) => r.id)).toEqual(['reunion'])
+    expect(searchRegions(regions, 'de').map((r) => r.id)).toEqual([
+      'ile-de-france',
+      'pays-de-la-loire',
+    ])
+  })
+
+  it('returns nothing for an unknown name', () => {
+    expect(searchRegions(regions, 'zzz')).toEqual([])
   })
 })
 

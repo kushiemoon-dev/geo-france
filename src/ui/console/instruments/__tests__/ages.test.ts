@@ -100,6 +100,19 @@ describe('ages instrument', () => {
     expect(isolate).toHaveBeenLastCalledWith(map, null)
   })
 
+  it('keeps keyboard focus on a row after clicking it and after the next measure', () => {
+    document.body.append(tile.root)
+    bus.emit('view:change', view())
+    const button = rows()[1]!
+    button.focus()
+    button.click()
+    expect(document.activeElement).toBe(button)
+    bus.emit('view:change', view())
+    expect(document.activeElement).toBe(rows()[1])
+    expect(rows()[1]!.dataset.unit).toBe('carbonifere')
+    tile.root.remove()
+  })
+
   it('keeps an isolation on click and marks it pressed', () => {
     bus.emit('view:change', view())
     rows()[1]!.click()

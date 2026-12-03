@@ -135,6 +135,49 @@ describe('setupSearch', () => {
     })
   })
 
+  describe('regions while typing', () => {
+    it('finds a region by name, accents and case ignored, listed before sheets', () => {
+      type('reunion')
+      expect(titles()[0]).toBe('Régions')
+      expect(options()[0]).toBe('La Réunion')
+      type('ILE DE')
+      expect(options()).toContain('Île-de-France')
+    })
+
+    it('finds overseas territories and Corsica, and says nothing for a lone letter', () => {
+      type('corse')
+      expect(options()).toContain('Corse')
+      type('guade')
+      expect(options()).toContain('Guadeloupe')
+      type('c')
+      expect(titles()).toEqual(['Régions', 'Outre-mer'])
+    })
+
+    it('loads the picked region', () => {
+      type('bretagne')
+      results.querySelector<HTMLElement>('[role=option]')!.click()
+      expect(loadRegion).toHaveBeenCalledWith(map, 'bretagne')
+    })
+
+    it('reframes the region when it is already the current one', () => {
+      store.setState({ regionId: 'bretagne' })
+      const fitBounds = vi.fn()
+      const m = { fitBounds } as unknown as maplibregl.Map
+      document.body.innerHTML = '<input id="q2"><div id="r2" hidden></div>'
+      const input2 = document.getElementById('q2') as HTMLInputElement
+      const results2 = document.getElementById('r2')!
+      setupSearch(m, { searchInput: input2, searchResults: results2 })
+      input2.value = 'bretagne'
+      input2.dispatchEvent(new Event('input'))
+      results2.querySelector<HTMLElement>('[role=option]')!.click()
+      expect(fitBounds).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ padding: 40 })
+      )
+      expect(loadRegion).not.toHaveBeenCalled()
+    })
+  })
+
   describe('picking', () => {
     it('frames a picked sheet and closes any open formation sheet', async () => {
       store.setState({ tab: 'fiche' })
@@ -203,6 +246,21 @@ describe('setupSearch', () => {
       input.dispatchEvent(new Event('focus'))
       key('Escape')
       expect(results.hidden).toBe(true)
+    })
+
+    it('does nothing on Enter once the list was closed with Escape', () => {
+      type('carhaix')
+      key('Escape')
+      key('Enter')
+      expect(goToSheet).not.toHaveBeenCalled()
+      expect(loadRegion).not.toHaveBeenCalled()
+    })
+
+    it('lets Escape through to close the drawer when the list is already closed', () => {
+      key('Escape')
+      const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      input.dispatchEvent(e)
+      expect(e.defaultPrevented).toBe(false)
     })
   })
 })

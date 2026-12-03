@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
 
@@ -12,6 +13,8 @@ import {
   toggleIsolation,
   sameTarget,
   setupIsolationReset,
+  syncPressed,
+  preserveFocus,
 } from '../isolation.ts'
 
 const map = {} as maplibregl.Map
@@ -59,6 +62,53 @@ describe('isolation', () => {
     toggleIsolation(map, carb)
     toggleIsolation(map, quat)
     expect(store.getState().isolated).toEqual(quat)
+  })
+
+  it('leaves the map alone on a region or mode change when nothing is isolated', () => {
+    setupIsolationReset(map)
+    isolate.mockClear()
+    store.setState({ isolated: null })
+    bus.emit('region:loaded', { regionId: 'bretagne' })
+    bus.emit('mode:change', { mode: 'national' })
+    expect(isolate).not.toHaveBeenCalled()
+  })
+
+  it('syncs the pressed state of the buttons in place, without rebuilding them', () => {
+    document.body.innerHTML =
+      '<ul class="l"><li><button data-unit="carbonifere"></button></li><li><button data-unit="quaternaire"></button></li></ul>'
+    const list = document.querySelector<HTMLElement>('.l')!
+    const first = list.querySelector('button')!
+    store.setState({ isolated: carb })
+    syncPressed(list, 'AGE_UNIT', 'unit')
+    expect(first.getAttribute('aria-pressed')).toBe('true')
+    expect(list.querySelectorAll('[aria-pressed=false]')).toHaveLength(1)
+    expect(list.classList.contains('isole')).toBe(true)
+    store.setState({ isolated: null })
+    syncPressed(list, 'AGE_UNIT', 'unit')
+    expect(first.getAttribute('aria-pressed')).toBe('false')
+    expect(list.classList.contains('isole')).toBe(false)
+    expect(list.querySelector('button')).toBe(first)
+  })
+
+  it('refocuses the matching button after the list is rebuilt', () => {
+    document.body.innerHTML =
+      '<div id="b"><button data-unit="a"></button><button data-unit="b"></button></div>'
+    const root = document.getElementById('b')!
+    root.querySelectorAll('button')[1]!.focus()
+    preserveFocus(root, 'unit', () => {
+      root.innerHTML = '<button data-unit="a"></button><button data-unit="b"></button>'
+    })
+    expect(document.activeElement).toBe(root.querySelectorAll('button')[1])
+  })
+
+  it('does not steal focus from elsewhere when rebuilding', () => {
+    document.body.innerHTML = '<input id="q"><div id="b"><button data-unit="a"></button></div>'
+    const root = document.getElementById('b')!
+    document.getElementById('q')!.focus()
+    preserveFocus(root, 'unit', () => {
+      root.innerHTML = '<button data-unit="a"></button>'
+    })
+    expect(document.activeElement).toBe(document.getElementById('q'))
   })
 
   it('lifts any isolation when the region or the mode changes', () => {
