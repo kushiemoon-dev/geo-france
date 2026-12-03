@@ -43,7 +43,8 @@ describe('setupConsole', () => {
 
   beforeEach(() => {
     document.body.removeAttribute('data-tab')
-    document.body.innerHTML = '<main id="map"></main>'
+    document.body.innerHTML =
+      '<main id="map"><div class="maplibregl-canvas-container"></div></main>'
     map = makeMap()
     startViewEmitter.mockClear()
     parts = setupConsole(map as unknown as maplibregl.Map)
@@ -57,12 +58,23 @@ describe('setupConsole', () => {
     expect(mapEl.querySelector('#note-carte')).not.toBeNull()
   })
 
+  it('puts the top bar before the map canvas in the tab order', () => {
+    const mapEl = document.getElementById('map')!
+    const canvas = mapEl.querySelector('.maplibregl-canvas-container')!
+    for (const overlay of ['header.haut', '.zoom', 'aside.pages']) {
+      const position = mapEl.querySelector(overlay)!.compareDocumentPosition(canvas)
+      expect(position & Node.DOCUMENT_POSITION_FOLLOWING, overlay).toBeTruthy()
+    }
+  })
+
   it('builds the search combobox with its listbox', () => {
     const input = document.getElementById('q') as HTMLInputElement
     expect(input.getAttribute('role')).toBe('combobox')
     expect(input.getAttribute('aria-expanded')).toBe('false')
     expect(input.getAttribute('aria-controls')).toBe('resultats')
     expect(document.getElementById('resultats')?.getAttribute('role')).toBe('listbox')
+    // A scrollable list would otherwise take focus in Chromium, then vanish when the field blurs.
+    expect(document.getElementById('resultats')?.getAttribute('tabindex')).toBe('-1')
     expect(document.querySelector('label[for="q"]')?.textContent).toMatch(/Chercher/)
   })
 

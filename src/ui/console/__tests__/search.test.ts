@@ -172,6 +172,15 @@ describe('setupSearch', () => {
     })
   })
 
+  describe('focus', () => {
+    it('keeps the options out of the tab order: focus stays on the field (combobox pattern)', () => {
+      input.dispatchEvent(new Event('focus'))
+      const options = [...results.querySelectorAll('[role=option]')]
+      expect(options.length).toBeGreaterThan(0)
+      expect(options.every((o) => o.getAttribute('tabindex') === '-1')).toBe(true)
+    })
+  })
+
   describe('keyboard', () => {
     it('moves with the arrows, wrapping around, and tracks the active option', () => {
       input.dispatchEvent(new Event('focus'))
