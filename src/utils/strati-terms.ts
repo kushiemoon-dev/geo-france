@@ -50,6 +50,7 @@ export const STRATI_TERMS: Readonly<Record<string, StratiTerm>> = {
   'cambrien inferieur': t(538.8, 509, PALEO, 'Cambrien'),
   'cambrien moyen': t(509, 497, PALEO, 'Cambrien'),
   'cambrien superieur': t(497, 485.4, PALEO, 'Cambrien'),
+  cambro: t(538.8, 485.4, PALEO, 'Cambrien'),
   ordovicien: t(485.4, 443.8, PALEO, 'Ordovicien'),
   'ordovicien inferieur': t(485.4, 470, PALEO, 'Ordovicien'),
   'ordovicien moyen': t(470, 458.4, PALEO, 'Ordovicien'),
@@ -158,6 +159,10 @@ export const STRATI_TERMS: Readonly<Record<string, StratiTerm>> = {
   tortonien: t(11.63, 7.25, CENO, 'Neogene'),
   messinien: t(7.25, 5.33, CENO, 'Neogene'),
   pliocene: t(5.33, 2.58, CENO, 'Neogene'),
+  // Prefixes of compound intervals (Mio-Pliocene, Plio-Quaternaire, Wurm a Holocene)
+  mio: t(23.03, 5.33, CENO, 'Neogene'),
+  plio: t(5.33, 2.58, CENO, 'Neogene'),
+  wurm: t(0.115, 0.0117, CENO, 'Quaternaire'),
   zancleen: t(5.33, 3.6, CENO, 'Neogene'),
   piacenzien: t(3.6, 2.58, CENO, 'Neogene'),
   quaternaire: t(2.58, 0, CENO, 'Quaternaire'),

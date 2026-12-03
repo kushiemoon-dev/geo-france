@@ -99,7 +99,7 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
 
   it('handles the "Cambro-Ordovicien" compound word', () => {
     const age = parseDescrAge('Grès (Cambro-Ordovicien)')
-    expect(age).toMatchObject({ periode: 'Ordovicien' })
+    expect(age).toMatchObject({ ageStartMa: 538.8, ageEndMa: 443.8 })
   })
 
   it('handles a "?" and an abbreviated qualifier', () => {
@@ -155,6 +155,27 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
     expect(parseDescrAge('X (jurassique)')).toMatchObject({ periode: 'Jurassique' })
   })
 
+  it('reads the first dated mention, not a later one', () => {
+    expect(parseDescrAge('Schistes (Cambrien) recoupés par filons (Oligocène)')).toMatchObject({
+      label: 'Cambrien',
+      periode: 'Cambrien',
+    })
+  })
+
+  it('skips a first parenthesis without age and reads the next one', () => {
+    expect(parseDescrAge('Granite (à biotite) (Carbonifère)')).toMatchObject({
+      label: 'Carbonifère',
+      periode: 'Carbonifere',
+    })
+  })
+
+  it('treats ";" as a separator and keeps the most precise term', () => {
+    expect(parseDescrAge('Alluvions (Quaternaire; Holocène)')).toMatchObject({
+      ageStartMa: 0.0117,
+      ageEndMa: 0,
+    })
+  })
+
   it('does not return the shared table object', () => {
     const age = parseDescrAge('X (Jurassique)')
     expect(age).not.toBe(STRATI_TERMS['jurassique'])
@@ -182,5 +203,17 @@ describe('STRATI_TERMS', () => {
     for (const [key, term] of Object.entries(STRATI_TERMS)) {
       expect(term.ageStartMa, key).toBeGreaterThan(term.ageEndMa)
     }
+  })
+})
+
+describe('parseDescrAge, prefixed intervals', () => {
+  it.each([
+    ['Sables (Mio-Pliocène)', 23.03, 2.58],
+    ['Argiles (Cambro-ordovicien)', 538.8, 443.8],
+    ['Dépôts (Würm à Holocène)', 0.115, 0],
+  ])('%s covers both ends', (descr, start, end) => {
+    const age = parseDescrAge(descr)
+    expect(age?.ageStartMa).toBeCloseTo(start, 2)
+    expect(age?.ageEndMa).toBeCloseTo(end, 2)
   })
 })

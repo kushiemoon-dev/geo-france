@@ -50,7 +50,7 @@ function mergeTerms(terms: readonly Term[]): Term {
 function parseMention(label: string): DescrAge | null {
   const normalized = normalize(label)
   if (normalized.startsWith('ou ')) return null
-  const tokens = normalized.split(/\s*-\s*|\s+(?:a|et|ou)\s+|\s*[,:]\s*/)
+  const tokens = normalized.split(/\s*-\s*|\s+(?:a|et|ou)\s+|\s*[,:;]\s*/)
   const terms = tokens.map(lookup).filter((t): t is Term => t !== undefined)
   if (terms.length > 0) {
     if (terms.length > 1 && /\s+ou\s+/.test(normalized)) return { label }
@@ -59,11 +59,10 @@ function parseMention(label: string): DescrAge | null {
   return LABEL_ONLY_PATTERN.test(normalized) ? { label } : null
 }
 
+// First mention with bounds wins; a label-only mention (radiometric date,
+// orogeny) is kept as fallback when no mention gives bounds.
 export function parseDescrAge(descr: string): DescrAge | null {
-  const mentions = [...descr.matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!.trim()).reverse()
-  for (const mention of mentions) {
-    const age = parseMention(mention)
-    if (age) return age
-  }
-  return null
+  const mentions = [...descr.matchAll(/\(([^()]+)\)/g)].map((m) => m[1]!.trim())
+  const ages = mentions.map(parseMention).filter((a): a is DescrAge => a !== null)
+  return ages.find((a) => a.ageStartMa !== undefined) ?? ages[0] ?? null
 }
