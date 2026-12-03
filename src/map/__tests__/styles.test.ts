@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
+  ROCK_TYPE_STYLE,
+  buildRockLayer,
   createLayersForRegion,
+  getRegionLayerIds,
   faultsMajorLayer,
   faultsMinorLayer,
   surchargeLayer,
@@ -66,5 +69,39 @@ describe('createLayersForRegion', () => {
     for (const layer of layers) {
       expect((layer as LayerSpecification & { source: string }).source).toBe('geology-bretagne')
     }
+  })
+})
+
+describe('rock type layers', () => {
+  it('default to the pattern style', () => {
+    expect(ROCK_TYPE_STYLE).toBe('pattern')
+  })
+
+  it('builds a pattern fill that only keeps features with a ROCK_TYPE', () => {
+    const layer = buildRockLayer('pattern') as Record<string, unknown>
+    expect(layer.id).toBe('rock-pattern')
+    expect(layer.type).toBe('fill')
+    expect(layer['source-layer']).toBe('S_FGEOL')
+    expect(layer.filter).toEqual(['has', 'ROCK_TYPE'])
+    const paint = layer.paint as Record<string, unknown>
+    expect((paint['fill-pattern'] as unknown[])[0]).toBe('match')
+    expect(paint['fill-opacity']).toBe(0.5)
+  })
+
+  it('builds an outline line coloured by ROCK_TYPE', () => {
+    const layer = buildRockLayer('outline') as Record<string, unknown>
+    expect(layer.id).toBe('rock-outline')
+    expect(layer.type).toBe('line')
+    expect(layer.filter).toEqual(['has', 'ROCK_TYPE'])
+    const paint = layer.paint as Record<string, unknown>
+    expect(paint['line-width']).toBe(1.5)
+    expect(JSON.stringify(paint['line-color'])).toContain('#7B1FA2')
+  })
+
+  it('adds the configured layer right after geology-fill, once', () => {
+    const ids = createLayersForRegion('bretagne').map((l) => l.id)
+    expect(ids.indexOf('rock-pattern__bretagne')).toBe(ids.indexOf('geology-fill__bretagne') + 1)
+    expect(ids.filter((id) => id.startsWith('rock-'))).toHaveLength(1)
+    expect(getRegionLayerIds('bretagne')).toContain('rock-pattern__bretagne')
   })
 })

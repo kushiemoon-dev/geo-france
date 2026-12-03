@@ -53,8 +53,13 @@ function makeMap() {
   const sources = new Map<string, object>()
   const layers = new Map<string, object>()
   const listeners = new Map<string, ((e: object) => void)[]>()
+  const images = new Set<string>()
 
   return {
+    hasImage: vi.fn((id: string) => images.has(id)),
+    addImage: vi.fn((id: string) => {
+      images.add(id)
+    }),
     addSource: vi.fn((id: string, spec: object) => {
       sources.set(id, spec)
     }),
@@ -117,6 +122,19 @@ describe('region-manager', () => {
           url: `pmtiles:///data/bretagne.pmtiles?v=${version}`,
         })
       )
+    })
+
+    it('registers the rock patterns once, before the first layer', async () => {
+      const { initRegions, _resetInitializedRegions } = await import('../region-manager.ts')
+      _resetInitializedRegions()
+      const map = makeMap()
+
+      initRegions(map as never, 'france')
+
+      expect(map.addImage).toHaveBeenCalledTimes(5)
+      const lastImage = Math.max(...map.addImage.mock.invocationCallOrder)
+      const firstLayer = Math.min(...map.addLayer.mock.invocationCallOrder)
+      expect(lastImage).toBeLessThan(firstLayer)
     })
 
     it("Cas 2b — idempotent: appeler deux fois n'ajoute pas de doublon", async () => {

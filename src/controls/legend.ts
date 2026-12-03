@@ -3,6 +3,7 @@ import { LEGEND_PERIODS } from '../utils/colors.ts'
 import { bus } from '../core/events.ts'
 import { store } from '../core/state.ts'
 import { DATA_REGIONS, isRasterRegion, rasterNoticeText } from '../config/regions.ts'
+import { ROCK_TYPE_INFO } from '../utils/rock-type.ts'
 import { debounce } from '../utils/debounce.ts'
 import {
   buildLegendEntries,
@@ -32,6 +33,24 @@ function renderEntry(entry: LegendEntry): HTMLElement {
 
   item.append(swatch, notation, label)
   return item
+}
+
+function renderRockTypes(): HTMLElement {
+  const block = document.createElement('div')
+  block.className = 'legend-rock-types'
+  const heading = document.createElement('h4')
+  heading.textContent = 'Type de roche'
+  block.appendChild(heading)
+  for (const { label, pattern } of Object.values(ROCK_TYPE_INFO)) {
+    const item = document.createElement('div')
+    item.className = 'legend-item'
+    const text = document.createElement('span')
+    text.className = 'legend-label'
+    text.textContent = `${label} : ${pattern}`
+    item.appendChild(text)
+    block.appendChild(item)
+  }
+  return block
 }
 
 function collectFeatures(map: maplibregl.Map) {
@@ -69,6 +88,7 @@ export function setupLegend(map: maplibregl.Map): void {
     nationalContent.appendChild(item)
   }
 
+  nationalContent.appendChild(renderRockTypes())
   container.appendChild(nationalContent)
 
   // Local legend: formations visible in the viewport

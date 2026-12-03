@@ -111,3 +111,16 @@ describe('classifyNotation', () => {
     expect(entry).toBeDefined()
   })
 })
+
+describe('classifyNotation, ° and ³', () => {
+  it('puts the marine part ° out of the Quaternary, without age', () => {
+    const entry = classifyNotation('°')
+    expect(entry.periode).toBe('Domaine marin/hydro')
+    expect(entry.ageStartMa).toBeUndefined()
+  })
+
+  it('keeps ³ and ³z in the Quaternary', () => {
+    expect(classifyNotation('³z').periode).toBe('Quaternaire')
+    expect(classifyNotation('³').ageStartMa).toBe(2.58)
+  })
+})

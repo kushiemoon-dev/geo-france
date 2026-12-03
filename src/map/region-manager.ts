@@ -3,6 +3,7 @@ import { DATA_REGIONS, getRegion, isRasterRegion, type RegionConfig } from '../c
 import { createLayersForRegion, getRegionLayerIds } from './styles.ts'
 import { ensureModeAfterRegionLoad, setMapMode } from './map-mode.ts'
 import { showOverseas, hideOverseas } from './overseas.ts'
+import { ensureRockPatterns } from './rock-patterns.ts'
 import { showMapLoading, hideMapLoading } from '../ui/shared/loading.ts'
 import { showToast } from '../ui/shared/toast.ts'
 import { store } from '../core/state.ts'
@@ -29,6 +30,7 @@ function addRegionToMap(map: maplibregl.Map, regionId: string): void {
       url: `pmtiles:///data/${regionId}.pmtiles?v=${APP_VERSION}`,
     })
   }
+  ensureRockPatterns(map)
   for (const layer of createLayersForRegion(regionId)) {
     if (!map.getLayer(layer.id)) {
       map.addLayer(layer)

@@ -1,4 +1,5 @@
 import { classifyNotation } from './geology-data.ts'
+import { formationAge } from './age-units.ts'
 import { displayNotation } from './notation-display.ts'
 
 export interface LegendEntry {
@@ -30,11 +31,16 @@ export function cmykToHex(c: unknown, m: unknown, j: unknown, n: unknown): strin
   return `#${channel(cc)}${channel(mm)}${channel(jj)}`
 }
 
-// Single place where the age of a formation is derived, so it can be replaced
-// without touching the rest of the legend.
-function ageStartMaOf(notation: string): number | null {
-  return classifyNotation(notation).ageStartMa ?? null
+// Single place where the age of a formation is derived. The age unit sorts the
+// formation; without one, the finer stage of the notation keeps its order.
+function ageStartMaOf(notation: string, descr: string): number | null {
+  return (
+    formationAge(notation, descr).unit?.startMa ?? classifyNotation(notation).ageStartMa ?? null
+  )
 }
+
+// Water and glaciers are not formations: BRGM lists them as entities.
+const HYDRO_NOTATION = /^(?:hydro|glb)/i
 
 function compareEntries(
   a: LegendEntry & { raw: string },
@@ -55,7 +61,7 @@ export function buildLegendEntries(
   for (const { properties: p } of features) {
     const raw = typeof p.NOTATION === 'string' ? p.NOTATION : ''
     const label = typeof p.DESCR === 'string' ? p.DESCR : ''
-    if (!raw && !label) continue
+    if ((!raw && !label) || HYDRO_NOTATION.test(raw)) continue
     const key = `${raw}\u0000${label}`
     if (seen.has(key)) continue
     seen.set(key, {
@@ -64,7 +70,7 @@ export function buildLegendEntries(
       notation: displayNotation(raw),
       label,
       color: cmykToHex(p.C_FOND, p.M_FOND, p.J_FOND, p.N_FOND),
-      ageStartMa: ageStartMaOf(raw),
+      ageStartMa: ageStartMaOf(raw, label),
     })
   }
   return [...seen.values()].sort(compareEntries).map(({ raw: _raw, ...entry }) => entry)

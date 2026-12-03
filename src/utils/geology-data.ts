@@ -670,7 +670,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
 
   // Quaternaire (multi-prefix)
   {
-    prefixes: ['Hydro', 'HYDRO', 'GLB'],
+    prefixes: ['Hydro', 'HYDRO', 'GLB', '°'],
     entry: {
       ere: '',
       periode: 'Domaine marin/hydro',
@@ -1084,7 +1084,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
     },
   },
   {
-    prefixes: ['°', '³'],
+    prefixes: ['³'],
     entry: {
       ere: 'Cenozoique',
       periode: 'Quaternaire',

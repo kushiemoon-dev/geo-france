@@ -55,7 +55,7 @@ describe('getEnrichedFossils — by_notation (B2, ré-attribution par formation)
     vi.resetModules()
   })
 
-  it("retombe sur groups (sheet-level) quand la notation demandée n'a pas de by_notation", async () => {
+  it("ne retombe plus sur groups quand la notation demandée n'a pas de by_notation", async () => {
     vi.resetModules()
     vi.doMock('../../config/fossils-enriched.json', () => ({
       default: {
@@ -71,7 +71,7 @@ describe('getEnrichedFossils — by_notation (B2, ré-attribution par formation)
     }))
     const { getEnrichedFossils: getEnrichedFossilsMocked } = await import('../fossils-enriched.ts')
     const result = await getEnrichedFossilsMocked('0039', 'zzz-unknown-notation')
-    expect(result.ammonites).toEqual(['ammonite'])
+    expect(result).toEqual({})
     vi.doUnmock('../../config/fossils-enriched.json')
     vi.resetModules()
   })
