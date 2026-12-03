@@ -35,7 +35,7 @@ src/
   map/             setup.ts, region-manager.ts, map-mode.ts, styles.ts (couches par région)
                    sheets-layer.ts (découpage des feuilles), highlight.ts (isolement)
                    view-sampler.ts (mesure de la vue), view-sheets.ts, navigate.ts
-                   layer-groups.ts, active-layers.ts, basemap-theme.ts
+                   layer-groups.ts, active-layers.ts
   styles/          tokens.css (thèmes), console.css, drawer.css, instruments.css, fiche.css, …
   ui/console/      shell.ts (ossature), tabs.ts, view-emitter.ts, search.ts
                    settings-page.ts, sheets-page.ts, formation-page.ts, map-note.ts
@@ -81,8 +81,9 @@ et appelle les modules de chaque zone.
   `feuilles`, `reglages`, `fiche`. Rouvrir l'onglet actif ou Échap referme, le focus revient à l'élément d'origine.
 - **Recherche** (`search.ts`) : régions si le champ est vide, feuilles locales tout de suite, lieux de l'IGN
   (Géoplateforme, sans clé) après une pause. `map/navigate.ts` charge la bonne région avant de cadrer.
-- **Thèmes** : `tokens.css` (sombre par défaut, clair en option), clé `geo-theme`, événement `theme:change` qui
-  règle aussi le fond de carte (`map/basemap-theme.ts`).
+- **Thèmes** : `tokens.css` (sombre par défaut, clair en option), clé `geo-theme`, événement `theme:change`. Le
+  thème ne touche que l'interface : la carte (fond OSM en couleurs, formations à 0,65, contours et failles fixes)
+  est la même dans les deux.
 
 ## Fiche d'une formation — flux complet
 

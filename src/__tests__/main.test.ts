@@ -9,14 +9,13 @@ const resizeMap = vi.fn()
 
 vi.mock('maplibre-gl/dist/maplibre-gl.css', () => ({}))
 vi.mock('../styles/index.css', () => ({}))
-vi.mock('../ui/theme.ts', () => ({ initTheme: vi.fn(), getTheme: () => 'dark' }))
+vi.mock('../ui/theme.ts', () => ({ initTheme: vi.fn() }))
 vi.mock('../ui/console/shell.ts', () => ({
   setupConsole: (...a: unknown[]) => setupConsole(...a),
 }))
 vi.mock('../map/sheets-layer.ts', () => ({
   addSheetsLayers: (...a: unknown[]) => addSheetsLayers(...a),
 }))
-vi.mock('../map/basemap-theme.ts', () => ({ applyBasemapTheme: vi.fn() }))
 vi.mock('../telemetry.ts', () => ({ initSentry: vi.fn(), initPlausible: vi.fn() }))
 vi.mock('../map/setup.ts', () => ({
   createMap: () => ({ on: (_e: string, cb: () => void) => cb(), resize: () => resizeMap() }),
