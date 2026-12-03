@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.6.0 (2026-12-03)
 
 ### New features
 - New "Console" interface: the map fills the page, an instrument panel below it measures what is on screen (ages, rock types, dominant formations, dip and fault roses, scale and printed sheet), and a right drawer holds the sheets, the settings and the formation sheet. The floating Layers, Periods, Notices and detail panels are gone.
