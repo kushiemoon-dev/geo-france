@@ -2,6 +2,7 @@ import type * as maplibregl from 'maplibre-gl'
 import { bus } from '../core/events.ts'
 import { store } from '../core/state.ts'
 import { DATA_REGIONS, isRasterRegion } from '../config/regions.ts'
+import { FILL_OPACITY } from '../map/styles.ts'
 
 interface LayerGroup {
   readonly id: string
@@ -50,7 +51,7 @@ function toggleLayerGroup(map: maplibregl.Map, group: LayerGroup): void {
       if (map.getLayer(layerId)) {
         if (baseId === 'geology-fill') {
           // Use fill-opacity (not layout visibility) to match hideVectorLayers + restoreVectorLayers
-          map.setPaintProperty(layerId, 'fill-opacity', group.visible ? 0.65 : 0)
+          map.setPaintProperty(layerId, 'fill-opacity', group.visible ? FILL_OPACITY : 0)
           // Also sync layout visibility so any prior mode round-trip doesn't leave it hidden
           map.setLayoutProperty(layerId, 'visibility', 'visible')
         } else {

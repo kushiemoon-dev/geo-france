@@ -2,6 +2,10 @@ import type { LayerSpecification } from 'maplibre-gl'
 import { buildColorExpression } from '../utils/colors.ts'
 import { rockPatternExpression } from './rock-patterns.ts'
 
+export const FILL_OPACITY = 0.8
+export const HIGHLIGHT_COLOR = '#B5281C'
+const FAULT_WIDTH = ['interpolate', ['linear'], ['zoom'], 6, 0.35, 10, 1.1, 14, 2.4] as never
+
 const geologyFillLayer: LayerSpecification = {
   id: 'geology-fill',
   type: 'fill',
@@ -9,7 +13,7 @@ const geologyFillLayer: LayerSpecification = {
   'source-layer': 'S_FGEOL',
   paint: {
     'fill-color': buildColorExpression() as never,
-    'fill-opacity': 0.65,
+    'fill-opacity': FILL_OPACITY,
   },
 }
 
@@ -32,8 +36,8 @@ const geologyOutlineLayer: LayerSpecification = {
   'source-layer': 'L_FGEOL',
   paint: {
     'line-color': '#333333',
-    'line-width': 0.5,
-    'line-opacity': 0.6,
+    'line-width': 0.4,
+    'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.05, 9, 0.22, 12, 0.6] as never,
   },
 }
 
@@ -44,8 +48,8 @@ export const faultsMajorLayer: LayerSpecification = {
   'source-layer': 'L_STRUCT',
   filter: ['==', ['get', 'CODE'], 1],
   paint: {
-    'line-color': '#CC0000',
-    'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 3],
+    'line-color': HIGHLIGHT_COLOR,
+    'line-width': FAULT_WIDTH,
     'line-opacity': 0.8,
     'line-dasharray': [4, 2],
   },
@@ -59,8 +63,8 @@ export const faultsMinorLayer: LayerSpecification = {
   filter: ['==', ['get', 'CODE'], 2],
   minzoom: 8,
   paint: {
-    'line-color': '#CC0000',
-    'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 3],
+    'line-color': HIGHLIGHT_COLOR,
+    'line-width': FAULT_WIDTH,
     'line-opacity': 0.8,
     'line-dasharray': [4, 2],
   },
@@ -122,17 +126,18 @@ const dipLabelsLayer: LayerSpecification = {
   minzoom: 8,
 }
 
+// Tiles carry MI_PRINX, not OBJECTID: filter on it. -1 matches nothing.
 const geologyHighlightLayer: LayerSpecification = {
   id: 'geology-highlight',
   type: 'line',
   source: 'geology',
   'source-layer': 'S_FGEOL',
   paint: {
-    'line-color': '#FFFFFF',
-    'line-width': 3,
+    'line-color': HIGHLIGHT_COLOR,
+    'line-width': 2.5,
     'line-opacity': 0.9,
   },
-  filter: ['==', 'OBJECTID', ''],
+  filter: ['==', ['get', 'MI_PRINX'], -1],
 }
 
 const formationLabelsLayer: LayerSpecification = {

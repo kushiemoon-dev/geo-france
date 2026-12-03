@@ -5,6 +5,7 @@ import {
   faultsMajorLayer,
   faultsMinorLayer,
   surchargeLayer,
+  FILL_OPACITY,
 } from '../styles.ts'
 import type { LayerSpecification } from 'maplibre-gl'
 
@@ -67,6 +68,53 @@ describe('createLayersForRegion', () => {
     for (const layer of layers) {
       expect((layer as LayerSpecification & { source: string }).source).toBe('geology-bretagne')
     }
+  })
+})
+
+const paintOf = (id: string): Record<string, unknown> =>
+  (createLayersForRegion('bretagne').find((l) => l.id === id) as unknown as Record<string, unknown>)
+    .paint as Record<string, unknown>
+
+describe('console rendering', () => {
+  it('draws formations at the shared fill opacity', () => {
+    expect(FILL_OPACITY).toBe(0.8)
+    expect(paintOf('geology-fill__bretagne')['fill-opacity']).toBe(FILL_OPACITY)
+  })
+
+  it('fades thin contours with the zoom instead of hiding them below a minzoom', () => {
+    const outline = createLayersForRegion('bretagne').find(
+      (l) => l.id === 'geology-outline__bretagne'
+    ) as unknown as Record<string, unknown>
+    expect(outline.minzoom).toBeUndefined()
+    const paint = outline.paint as Record<string, unknown>
+    expect(paint['line-width']).toBe(0.4)
+    expect(paint['line-opacity']).toEqual([
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      6,
+      0.05,
+      9,
+      0.22,
+      12,
+      0.6,
+    ])
+  })
+
+  it('scales fault widths with the zoom', () => {
+    const width = ['interpolate', ['linear'], ['zoom'], 6, 0.35, 10, 1.1, 14, 2.4]
+    expect(paintOf('faults-major__bretagne')['line-width']).toEqual(width)
+    expect(paintOf('faults-minor__bretagne')['line-width']).toEqual(width)
+  })
+
+  it('highlights by MI_PRINX (tiles have no OBJECTID), nothing selected at first', () => {
+    const layer = createLayersForRegion('bretagne').find(
+      (l) => l.id === 'geology-highlight__bretagne'
+    ) as unknown as Record<string, unknown>
+    expect(layer.filter).toEqual(['==', ['get', 'MI_PRINX'], -1])
+    const paint = layer.paint as Record<string, unknown>
+    expect(paint['line-color']).toBe('#B5281C')
+    expect(paint['line-width']).toBe(2.5)
   })
 })
 

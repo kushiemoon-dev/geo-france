@@ -92,6 +92,38 @@ describe('setupInfoPanel with regions not yet loaded', () => {
   })
 })
 
+describe('formation highlight', () => {
+  const picked = { properties: { MI_PRINX: 4242, DESCR: 'Craies (Crétacé supérieur)' } }
+
+  it('filters every loaded highlight layer on MI_PRINX of the clicked formation', () => {
+    const { map, fire } = makeMap(
+      ['geology-fill__grand-est', 'geology-highlight__grand-est', 'geology-highlight__bretagne'],
+      { 'geology-fill__grand-est': [picked] }
+    )
+    setupInfoPanel(map)
+    fire('click', click)
+    expect(map.setFilter).toHaveBeenCalledWith('geology-highlight__grand-est', [
+      '==',
+      ['get', 'MI_PRINX'],
+      4242,
+    ])
+    expect(map.setFilter).toHaveBeenCalledWith('geology-highlight__bretagne', [
+      '==',
+      ['get', 'MI_PRINX'],
+      4242,
+    ])
+  })
+
+  it('does not touch highlight layers that are not in the style', () => {
+    const { map, fire } = makeMap(['geology-fill__grand-est'], {
+      'geology-fill__grand-est': [picked],
+    })
+    setupInfoPanel(map)
+    expect(() => fire('click', click)).not.toThrow()
+    expect(map.setFilter).not.toHaveBeenCalled()
+  })
+})
+
 describe('setupInfoPanel with a slow BRGM request', () => {
   const formationA = { properties: { OBJECTID: 1 } }
   const formationB = { properties: { OBJECTID: 2, DESCR: 'Craies (Crétacé supérieur)' } }

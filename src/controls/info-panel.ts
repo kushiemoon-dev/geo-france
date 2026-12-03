@@ -8,20 +8,11 @@ import { LOCAL_MIN_ZOOM } from '../map/map-mode.ts'
 import { DATA_REGIONS, isRasterRegion } from '../config/regions.ts'
 import { escapeHtml } from '../utils/html.ts'
 
-function getHighlightLayerId(): string {
-  const { regionId } = store.getState()
-  const activeId =
-    regionId && regionId !== 'france' ? regionId : (DATA_REGIONS[0]?.id ?? 'bretagne')
-  return `geology-highlight__${activeId}`
-}
-
-function highlightFormation(map: maplibregl.Map, objectId: string | number | null): void {
-  const layerId = getHighlightLayerId()
-  if (!map.getLayer(layerId)) return
-  if (objectId === null) {
-    map.setFilter(layerId, ['==', 'OBJECTID', ''])
-  } else {
-    map.setFilter(layerId, ['==', 'OBJECTID', objectId])
+// Tiles carry MI_PRINX (no OBJECTID). -1 matches nothing.
+function highlightFormation(map: maplibregl.Map, id: string | number | null): void {
+  for (const { id: regionId } of DATA_REGIONS) {
+    const layerId = `geology-highlight__${regionId}`
+    if (map.getLayer(layerId)) map.setFilter(layerId, ['==', ['get', 'MI_PRINX'], id ?? -1])
   }
 }
 
@@ -144,8 +135,10 @@ export function setupInfoPanel(map: maplibregl.Map): void {
     if (fillFeatures.length > 0) {
       popup.remove()
       const feature = fillFeatures[0] as MapGeoJSONFeature
-      const objectId = feature.properties['OBJECTID'] || feature.properties['objectid'] || null
-      highlightFormation(map, objectId)
+      highlightFormation(
+        map,
+        (feature.properties['MI_PRINX'] as string | number | undefined) ?? null
+      )
 
       const descr = String(feature.properties['DESCR'] || feature.properties['descr'] || '')
       if (descr) {

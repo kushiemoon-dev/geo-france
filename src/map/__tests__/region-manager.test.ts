@@ -137,6 +137,33 @@ describe('region-manager', () => {
       expect(lastImage).toBeLessThan(firstLayer)
     })
 
+    it('inserts region layers below the sheet grid once it exists', async () => {
+      const { initRegions, _resetInitializedRegions } = await import('../region-manager.ts')
+      _resetInitializedRegions()
+      const map = makeMap()
+      map._layers.set('sheets-line', {})
+
+      initRegions(map as never, 'bretagne')
+
+      expect(map.addLayer).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'geology-fill-bretagne' }),
+        'sheets-line'
+      )
+    })
+
+    it('appends region layers when there is no sheet grid', async () => {
+      const { initRegions, _resetInitializedRegions } = await import('../region-manager.ts')
+      _resetInitializedRegions()
+      const map = makeMap()
+
+      initRegions(map as never, 'bretagne')
+
+      expect(map.addLayer).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'geology-fill-bretagne' }),
+        undefined
+      )
+    })
+
     it("Cas 2b — idempotent: appeler deux fois n'ajoute pas de doublon", async () => {
       const { initRegions, _resetInitializedRegions } = await import('../region-manager.ts')
       _resetInitializedRegions()
