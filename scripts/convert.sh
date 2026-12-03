@@ -168,6 +168,19 @@ for layer in "${LAYERS[@]}"; do
   fi
 done
 
+# ---- Step 4b: Annotate S_FGEOL with AGE_UNIT and ROCK_TYPE ----
+# Delete S_FGEOL_annotated.geojson to recompute it after a change of the rules.
+FGEOL_MERGED="$WORK_DIR/S_FGEOL_merged.geojson"
+FGEOL_ANNOTATED="$WORK_DIR/S_FGEOL_annotated.geojson"
+if [ -f "$FGEOL_MERGED" ]; then
+  echo "=== Step 4b: Annotating S_FGEOL (age unit, rock type) ==="
+  if [ -f "$FGEOL_ANNOTATED" ]; then
+    echo "  [skip] $FGEOL_ANNOTATED exists"
+  else
+    node "$SCRIPT_DIR/annotate-geology.mjs" "$FGEOL_MERGED" "$FGEOL_ANNOTATED"
+  fi
+fi
+
 if [ "${SKIP_TILES:-}" = "1" ]; then
   echo "=== Skipping PMTiles (SKIP_TILES=1) ==="
   exit 0
@@ -180,6 +193,9 @@ pmtiles_out="$OUTPUT_DIR/${REGION}.pmtiles"
 tippecanoe_args=()
 for layer in "${LAYERS[@]}"; do
   merged="$WORK_DIR/${layer}_merged.geojson"
+  if [ "$layer" = "S_FGEOL" ] && [ -f "$FGEOL_ANNOTATED" ]; then
+    merged="$FGEOL_ANNOTATED"
+  fi
   if [ -f "$merged" ]; then
     tippecanoe_args+=("--named-layer=${layer}:${merged}")
   fi
