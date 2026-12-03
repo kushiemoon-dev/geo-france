@@ -64,3 +64,39 @@ au transfert initial, uniquement au premier accès aux données fossiles/minéra
 
 - Baseline : docs/perf/baseline-2026-05-18.json
 - Après optims : docs/perf/after-2026-05-18.json
+
+## Interface Console (2026-12-03)
+
+Mesures sur la branche de la refonte, Chromium sans fenêtre et sans GPU (rendu logiciel, donc plus lent
+qu'un poste réel), serveur de développement Vite, fenêtre 1280 par 800.
+
+### Mesure de la vue (`sampleView`, 15 passes, médiane)
+
+| Vue | Grille | Médiane | p90 | Cible |
+|---|---|---|---|---|
+| Bretagne, zoom 7,2 | 24 par 16 | 30,6 ms | 35,6 ms | 50 ms |
+| France entière, zoom 5 | 24 par 16 | 260,0 ms | 301,9 ms | 120 ms |
+| France entière, zoom 5 | 16 par 10 | 127,3 ms | 140,7 ms | 120 ms |
+
+La cible n'était pas tenue en France entière : au-delà de trois régions actives, la mesure passe à une grille de
+16 par 10 (test dans `view-sampler.test.ts`). Il reste 7 ms au-dessus de la cible sur ce rendu logiciel ; la mesure
+part 180 ms après la fin d'un mouvement, hors du chemin d'interaction.
+
+### Poids du chargement (`vite build`)
+
+| | `main` | Branche | Écart |
+|---|---|---|---|
+| `index-*.js` | 294,1 Ko (65,0 Ko gzip) | 312,9 Ko (73,8 Ko gzip) | +18,8 Ko (+8,8 Ko gzip) |
+| `index-*.css` | 21,5 Ko (4,2 Ko gzip) | 20,7 Ko (5,2 Ko gzip) | -0,8 Ko (+1,0 Ko gzip) |
+| Précache du service worker | 3 825 Kio | 4 191 Kio | +366 Kio |
+
+Le surcoût du précache vient surtout de la police Inter (variable, 344 Kio), préchargée et mise en cache. Les
+PMTiles et leur chargement ne changent pas. `scripts/measure-national-load.mjs` n'a pas été relancé.
+
+### Anomalies du cadrage
+
+- **Mode feuilles imprimées sans géologie après 14 s (Bretagne, Pontivy)** : non reproduite. Feuilles imprimées
+  activées sur la feuille de Pontivy, la carte du BRGM et la légende de la feuille s'affichent. Le service WMS du
+  BRGM est une dépendance externe dont la latence varie ; aucun défaut de code constaté, donc aucun correctif.
+- **« GeoFrance » invisible en thème clair** : sans objet avec la nouvelle barre. La marque est lisible dans les deux
+  thèmes (captures à 1280, 900 et 420 px) et les contrastes des jetons sont vérifiés par test.
