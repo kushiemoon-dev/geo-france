@@ -3,13 +3,11 @@ import { bus } from '../core/events.ts'
 import { store } from '../core/state.ts'
 import { showToast } from '../ui/shared/toast.ts'
 import type { MapMode } from '../core/types.ts'
-import { REGIONS } from '../config/regions.ts'
+import { DATA_REGIONS } from '../config/regions.ts'
 import { getRegionLayerIds } from './styles.ts'
 
-const DATA_REGIONS_CACHE = REGIONS.filter((r) => r.id !== 'france')
-
 function getAllRegionLayerIds(): string[] {
-  return DATA_REGIONS_CACHE.flatMap((r) => getRegionLayerIds(r.id))
+  return DATA_REGIONS.flatMap((r) => getRegionLayerIds(r.id))
 }
 
 const WMS_SOURCE_ID = 'brgm-wms'
@@ -54,7 +52,7 @@ function showWmsLayer(map: maplibregl.Map): void {
   }
 
   const { regionId } = store.getState()
-  const activeRegion = regionId !== 'france' ? regionId : DATA_REGIONS_CACHE[0]?.id
+  const activeRegion = regionId !== 'france' ? regionId : DATA_REGIONS[0]?.id
   const fillLayerId = activeRegion ? `geology-fill__${activeRegion}` : undefined
   const beforeId = fillLayerId && map.getLayer(fillLayerId) ? fillLayerId : undefined
   map.addLayer(
@@ -89,10 +87,10 @@ function restoreVectorLayers(map: maplibregl.Map): void {
   const { layers, regionId } = store.getState()
   const activeRegionIds =
     regionId === 'france'
-      ? DATA_REGIONS_CACHE.map((r) => r.id)
+      ? DATA_REGIONS.map((r) => r.id)
       : regionId
         ? [regionId]
-        : [DATA_REGIONS_CACHE[0]?.id ?? '']
+        : [DATA_REGIONS[0]?.id ?? '']
 
   for (const layerId of getAllRegionLayerIds()) {
     if (!map.getLayer(layerId)) continue

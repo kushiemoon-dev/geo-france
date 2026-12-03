@@ -26,6 +26,8 @@ vi.mock('../detail-panel.ts', () => ({
 
 import { setupInfoPanel } from '../info-panel.ts'
 import { openDetailPanel } from '../detail-panel.ts'
+import { store } from '../../core/state.ts'
+import { bus } from '../../core/events.ts'
 
 type Handler = (e: unknown) => void
 
@@ -148,6 +150,22 @@ describe('setupInfoPanel with a slow BRGM request', () => {
     expect(openDetailPanel).toHaveBeenCalledWith(formationB, undefined, click.lngLat)
   })
 
+  it('does not open the formation when the region changed while the request was pending', async () => {
+    let resolveFetch!: (r: unknown) => void
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise((r) => (resolveFetch = r)))
+    )
+    const { fire } = setup()
+
+    fire('click', click)
+    bus.emit('region:loaded', { regionId: 'martinique' })
+    resolveFetch({ ok: true, json: async () => ({ features: [{ properties: { DESCR: 'A' } }] }) })
+    await new Promise((r) => setTimeout(r, 0))
+
+    expect(openDetailPanel).not.toHaveBeenCalled()
+  })
+
   it('still opens the formation when no newer click happened', async () => {
     vi.stubGlobal(
       'fetch',
@@ -162,5 +180,26 @@ describe('setupInfoPanel with a slow BRGM request', () => {
     await new Promise((r) => setTimeout(r, 0))
 
     expect(openDetailPanel).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('setupInfoPanel on a raster territory', () => {
+  afterEach(() => {
+    store.setState({ regionId: 'france', mode: 'national' })
+    vi.unstubAllGlobals()
+  })
+
+  it('does not query features nor BRGM on click', () => {
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    store.setState({ regionId: 'martinique', mode: 'national' })
+    vi.mocked(openDetailPanel).mockClear()
+    const layer = 'geology-fill__grand-est'
+    const { map, fire } = makeMap([layer], { [layer]: [formation] })
+    setupInfoPanel(map)
+    expect(() => fire('click', click)).not.toThrow()
+    expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(openDetailPanel).not.toHaveBeenCalled()
   })
 })

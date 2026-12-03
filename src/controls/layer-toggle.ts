@@ -1,7 +1,7 @@
 import type * as maplibregl from 'maplibre-gl'
 import { bus } from '../core/events.ts'
 import { store } from '../core/state.ts'
-import { DATA_REGIONS } from '../map/region-manager.ts'
+import { DATA_REGIONS, isRasterRegion } from '../config/regions.ts'
 
 interface LayerGroup {
   readonly id: string
@@ -93,12 +93,15 @@ export function setupLayerToggle(map: maplibregl.Map): void {
     container.appendChild(label)
   }
 
-  const updateVisibility = (mode: string): void => {
-    container.style.display = mode === 'national' ? 'block' : 'none'
+  // Hidden in local mode and on raster territories (nothing to toggle there)
+  const updateVisibility = (): void => {
+    const { mode, regionId } = store.getState()
+    container.style.display = mode === 'national' && !isRasterRegion(regionId) ? 'block' : 'none'
   }
 
-  updateVisibility(store.getState().mode)
-  bus.on('mode:change', ({ mode }) => updateVisibility(mode))
+  updateVisibility()
+  bus.on('mode:change', updateVisibility)
+  bus.on('region:loaded', updateVisibility)
 
   document.body.appendChild(container)
 }
