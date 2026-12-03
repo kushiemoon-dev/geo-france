@@ -35,6 +35,8 @@ function makeMap() {
     removeLayer: vi.fn((id: string) => layers.delete(id)),
     setLayoutProperty: vi.fn(),
     setPaintProperty: vi.fn(),
+    hasImage: vi.fn(() => false),
+    addImage: vi.fn(),
     isSourceLoaded: vi.fn(() => true),
     fitBounds: vi.fn(),
     jumpTo: vi.fn(),
