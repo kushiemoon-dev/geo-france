@@ -6,16 +6,20 @@ import { gridPoints, summariseSamples, type ViewContent } from '../utils/view-co
 import type { LineCoords } from '../utils/rose.ts'
 import { activeLayers, isVectorMode } from './active-layers.ts'
 
-const GRID_COLS = 24
-const GRID_ROWS = 16
+const FINE_GRID = { cols: 24, rows: 16 }
+// The France view stacks 13 regions: each query costs far more, so sample coarser
+// (measured 260 ms for the fine grid against a 120 ms budget).
+const COARSE_GRID = { cols: 16, rows: 10 }
+const MAX_REGIONS_FINE = 3
 
-// ponytail: 24 x 16 point grid, a few percent of precision is enough for a legend.
+// ponytail: a point grid, a few percent of precision is enough for a legend.
 // Switch to an area computation if exact proportions are ever needed.
 export function sampleView(map: maplibregl.Map): ViewContent {
   const layers = isVectorMode() ? activeLayers(map, ['geology-fill']) : []
   if (layers.length === 0) return summariseSamples([])
   const { width, height } = map.getCanvas().getBoundingClientRect()
-  const samples = gridPoints(width, height, GRID_COLS, GRID_ROWS).map(
+  const { cols, rows } = layers.length > MAX_REGIONS_FINE ? COARSE_GRID : FINE_GRID
+  const samples = gridPoints(width, height, cols, rows).map(
     (point) => map.queryRenderedFeatures(point, { layers })[0]?.properties ?? null
   )
   return summariseSamples(samples)

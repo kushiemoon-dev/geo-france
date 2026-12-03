@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
 import { store } from '../../core/state.ts'
+import { DATA_REGIONS } from '../../config/regions.ts'
 import {
   sampleView,
   peekAt,
@@ -38,6 +39,23 @@ describe('sampleView', () => {
     })
     expect(view.covered).toBe(1)
     expect(view.units[0]!.unit.key).toBe('carbonifere')
+  })
+
+  it('uses a coarser 16 x 10 grid when more than three regions are active', () => {
+    store.setState({ regionId: 'france' })
+    const ids = DATA_REGIONS.map((r) => `geology-fill__${r.id}`)
+    const map = makeMap(ids, () => [{ properties: carb }])
+    const view = sampleView(asMap(map))
+    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(16 * 10)
+    expect(view.covered).toBe(1)
+  })
+
+  it('keeps the fine grid with up to three active regions', () => {
+    store.setState({ regionId: 'france' })
+    const ids = DATA_REGIONS.slice(0, 3).map((r) => `geology-fill__${r.id}`)
+    const map = makeMap(ids, () => [{ properties: carb }])
+    sampleView(asMap(map))
+    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(24 * 16)
   })
 
   it('returns an empty view when no fill layer exists', () => {
