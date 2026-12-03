@@ -16,7 +16,7 @@ export interface GeologyEntry {
 
 const FALLBACK: GeologyEntry = {
   ere: '',
-  periode: 'Indetermine',
+  periode: 'Indéterminé',
   systeme: '',
   etage: '',
   color: '#CCCCCC',
@@ -28,7 +28,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['LMz-T', 'LMz'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
       etage: '',
@@ -37,13 +37,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 174.7,
       wikiSlug: 'Lias_(stratigraphie)',
       summary:
-        'Lias, base du Jurassique. Marnes, calcaires argileux et schistes bitumineux deposes en milieu marin peu profond.',
+        'Lias, base du Jurassique. Marnes, calcaires argileux et schistes bitumineux déposés en milieu marin peu profond.',
     },
   },
   {
     prefixes: ['MzM'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: '',
       systeme: '',
       etage: '',
@@ -51,13 +51,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 251.9,
       ageEndMa: 66.0,
       wikiSlug: 'Mésozoïque',
-      summary: "Ere Mesozoique (251-66 Ma). Roches metamorphiques d'age mesozoique.",
+      summary: "Ère Mésozoïque (251-66 Ma). Roches métamorphiques d'âge mésozoïque.",
     },
   },
   {
     prefixes: ['MzS'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: '',
       systeme: '',
       etage: '',
@@ -65,13 +65,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 251.9,
       ageEndMa: 66.0,
       wikiSlug: 'Mésozoïque',
-      summary: "Ere Mesozoique (251-66 Ma). Roches sedimentaires d'age mesozoique indifferencie.",
+      summary: "Ère Mésozoïque (251-66 Ma). Roches sédimentaires d'âge mésozoïque indifférencié.",
     },
   },
   {
     prefixes: ['MzR'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: '',
       systeme: '',
       etage: '',
@@ -79,13 +79,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 251.9,
       ageEndMa: 66.0,
       wikiSlug: 'Mésozoïque',
-      summary: "Ere Mesozoique (251-66 Ma). Roches magmatiques d'age mesozoique.",
+      summary: "Ère Mésozoïque (251-66 Ma). Roches magmatiques d'âge mésozoïque.",
     },
   },
   {
     prefixes: ['Mz'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: '',
       systeme: '',
       etage: '',
@@ -93,13 +93,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 251.9,
       ageEndMa: 66.0,
       wikiSlug: 'Mésozoïque',
-      summary: 'Ere Mesozoique (251-66 Ma). Terrains mesozoiques indifferencies.',
+      summary: 'Ère Mésozoïque (251-66 Ma). Terrains mésozoïques indifférenciés.',
     },
   },
   {
     prefixes: ['TLB'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Trias-Lias',
       systeme: '',
       etage: '',
@@ -108,13 +108,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 174.7,
       wikiSlug: 'Trias_(période)',
       summary:
-        'Transition Trias-Lias. Formations de la limite entre Trias superieur et Jurassique inferieur.',
+        'Transition Trias-Lias. Formations de la limite entre Trias supérieur et Jurassique inférieur.',
     },
   },
   {
     prefixes: ['Lã1', 'Lã5', 'Lã'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
       etage: '',
@@ -123,7 +123,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 174.7,
       wikiSlug: 'Lias_(stratigraphie)',
       summary:
-        'Lias, base du Jurassique. Marnes, calcaires argileux et schistes bitumineux deposes en milieu marin peu profond.',
+        'Lias, base du Jurassique. Marnes, calcaires argileux et schistes bitumineux déposés en milieu marin peu profond.',
     },
   },
 
@@ -131,76 +131,76 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['Mp-u', 'Mp'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Miocene moy.-sup.',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Miocène moy.-sup.',
       etage: '',
       color: '#FFFF00',
       ageStartMa: 15.99,
       ageEndMa: 5.33,
       wikiSlug: 'Miocène',
       summary:
-        'Miocene moyen a superieur. Periode de rechauffement climatique avec depot de calcaires lacustres, molasses et sables.',
+        'Miocène moyen à supérieur. Période de réchauffement climatique avec dépôt de calcaires lacustres, molasses et sables.',
     },
   },
   {
     prefixes: ['Mu'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Miocene sup.',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Miocène sup.',
       etage: '',
       color: '#FFFF00',
       ageStartMa: 11.63,
       ageEndMa: 5.33,
       wikiSlug: 'Miocène_supérieur',
       summary:
-        'Miocene superieur (Tortonien-Messinien). Regression marine et debut de la crise de salinite messinienne en Mediterranee.',
+        'Miocène supérieur (Tortonien-Messinien). Régression marine et début de la crise de salinité messinienne en Méditerranée.',
     },
   },
   {
     prefixes: ['Mv'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Miocene moy.',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Miocène moy.',
       etage: '',
       color: '#FFFF00',
       ageStartMa: 15.99,
       ageEndMa: 11.63,
       wikiSlug: 'Miocène_moyen',
       summary:
-        'Miocene moyen (Langhien-Serravallien). Optimum climatique du Miocene avec faunes marines diversifiees.',
+        'Miocène moyen (Langhien-Serravallien). Optimum climatique du Miocène avec faunes marines diversifiées.',
     },
   },
   {
     prefixes: ['Mx'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Miocene inf.',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Miocène inf.',
       etage: '',
       color: '#FFFF00',
       ageStartMa: 23.03,
       ageEndMa: 15.99,
       wikiSlug: 'Miocène_inférieur',
       summary:
-        'Miocene inferieur (Aquitanien-Burdigalien). Transgression marine et depot de faluns riches en mollusques.',
+        'Miocène inférieur (Aquitanien-Burdigalien). Transgression marine et dépôt de faluns riches en mollusques.',
     },
   },
   {
     prefixes: ['M'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Miocene',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Miocène',
       etage: '',
       color: '#FFFF00',
       ageStartMa: 23.03,
       ageEndMa: 5.33,
       wikiSlug: 'Miocène',
       summary:
-        'Miocene (23-5 Ma). Epoque de diversification des mammiferes et de formation des chaines alpines.',
+        'Miocène (23-5 Ma). Époque de diversification des mammifères et de formation des chaînes alpines.',
     },
   },
 
@@ -208,7 +208,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['Q'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -217,7 +217,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
       summary:
-        'Quaternaire (2.58 Ma - actuel). Alternance de periodes glaciaires et interglaciaires, formations superficielles et alluviales.',
+        'Quaternaire (2.58 Ma - actuel). Alternance de périodes glaciaires et interglaciaires, formations superficielles et alluviales.',
     },
   },
 
@@ -225,31 +225,31 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['n4'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace inf.',
-      etage: 'Barremien',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé inf.',
+      etage: 'Barrémien',
       color: '#7ECD74',
       ageStartMa: 125.77,
       ageEndMa: 121.4,
       wikiSlug: 'Barrémien',
       summary:
-        'Barremien. Etage du Cretace inferieur marque par des calcaires urgoniens recifaux et des marnes a ammonites.',
+        'Barrémien. Étage du Crétacé inférieur marqué par des calcaires urgoniens récifaux et des marnes à ammonites.',
     },
   },
   {
     prefixes: ['n2'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace inf.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé inf.',
       etage: 'Valanginien',
       color: '#7ECD74',
       ageStartMa: 139.8,
       ageEndMa: 132.6,
       wikiSlug: 'Valanginien',
       summary:
-        "Valanginien. Etage du Cretace inferieur avec calcaires, marnes et faunes d'ammonites diversifiees.",
+        "Valanginien. Étage du Crétacé inférieur avec calcaires, marnes et faunes d'ammonites diversifiées.",
     },
   },
 
@@ -258,12 +258,12 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
     prefixes: ['a1'],
     entry: {
       ere: '',
-      periode: 'Alterites',
+      periode: 'Altérites',
       systeme: '',
       etage: '',
       color: '#E8D0A0',
       summary:
-        "Alterites et formations residuelles. Produits d'alteration in situ des roches sous-jacentes.",
+        "Altérites et formations résiduelles. Produits d'altération in situ des roches sous-jacentes.",
     },
   },
   {
@@ -275,7 +275,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       etage: '',
       color: '#E36DAA',
       summary:
-        'Roches cristallines alterees. Socle metamorphique ou magmatique avec alteration superficielle.',
+        'Roches cristallines altérées. Socle métamorphique ou magmatique avec altération superficielle.',
     },
   },
 
@@ -283,76 +283,76 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['e7'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Eocene sup.',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Éocène sup.',
       etage: 'Priabonien',
       color: '#FDB46C',
       ageStartMa: 37.71,
       ageEndMa: 33.9,
       wikiSlug: 'Priabonien',
       summary:
-        "Priabonien. Dernier etage de l'Eocene, marque par un refroidissement global et le debut de la glaciation antarctique.",
+        "Priabonien. Dernier étage de l'Éocène, marqué par un refroidissement global et le début de la glaciation antarctique.",
     },
   },
   {
     prefixes: ['e6'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Eocene moy.',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Éocène moy.',
       etage: 'Bartonien',
       color: '#FDB46C',
       ageStartMa: 41.2,
       ageEndMa: 37.71,
       wikiSlug: 'Bartonien',
       summary:
-        "Bartonien. Etage de l'Eocene moyen avec calcaires lacustres et gypse dans le Bassin parisien.",
+        "Bartonien. Étage de l'Éocène moyen avec calcaires lacustres et gypse dans le Bassin parisien.",
     },
   },
   {
     prefixes: ['e5'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Eocene moy.',
-      etage: 'Lutetien',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Éocène moy.',
+      etage: 'Lutétien',
       color: '#FDB46C',
       ageStartMa: 47.8,
       ageEndMa: 41.2,
       wikiSlug: 'Lutétien',
       summary:
-        'Lutetien. Etage defini a Paris (Lutece), calcaire grossier exploite comme pierre de construction.',
+        'Lutétien. Étage défini à Paris (Lutèce), calcaire grossier exploité comme pierre de construction.',
     },
   },
   {
     prefixes: ['e3', 'e4'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Eocene inf.',
-      etage: 'Ypresien',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Éocène inf.',
+      etage: 'Yprésien',
       color: '#FDB46C',
       ageStartMa: 56.0,
       ageEndMa: 47.8,
       wikiSlug: 'Yprésien',
       summary:
-        "Ypresien. Eocene inferieur marque par l'optimum thermique du Paleocene-Eocene et des argiles a lignites.",
+        "Yprésien. Éocène inférieur marqué par l'optimum thermique du Paléocène-Éocène et des argiles à lignites.",
     },
   },
   {
     prefixes: ['e1', 'e2'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Eocene',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Éocène',
       etage: '',
       color: '#FDB46C',
       ageStartMa: 56.0,
       ageEndMa: 33.9,
       wikiSlug: 'Éocène',
       summary:
-        'Eocene (56-34 Ma). Epoque de climat chaud avec faunes tropicales en France et formation du calcaire de Paris.',
+        'Éocène (56-34 Ma). Époque de climat chaud avec faunes tropicales en France et formation du calcaire de Paris.',
     },
   },
 
@@ -360,91 +360,91 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['c6'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace sup.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé sup.',
       etage: 'Maastrichtien',
       color: '#BFE48A',
       ageStartMa: 72.17,
       ageEndMa: 66.0,
       wikiSlug: 'Maastrichtien',
       summary:
-        "Maastrichtien. Dernier etage du Cretace, termine par l'extinction massive K-Pg. Craie et calcaires crayeux.",
+        "Maastrichtien. Dernier étage du Crétacé, terminé par l'extinction massive K-Pg. Craie et calcaires crayeux.",
     },
   },
   {
     prefixes: ['c5'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace sup.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé sup.',
       etage: 'Campanien',
       color: '#E2F2B0',
       ageStartMa: 83.6,
       ageEndMa: 72.17,
       wikiSlug: 'Campanien',
       summary:
-        'Campanien. Craie blanche a silex, riche en foraminiferes et echinodermes. Haut niveau marin global.',
+        'Campanien. Craie blanche à silex, riche en foraminifères et échinodermes. Haut niveau marin global.',
     },
   },
   {
     prefixes: ['c4'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace sup.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé sup.',
       etage: 'Santonien',
       color: '#E2F2B0',
       ageStartMa: 86.3,
       ageEndMa: 83.6,
       wikiSlug: 'Santonien',
       summary:
-        'Santonien. Etage defini a Saintes (Charente-Maritime). Craie et calcaires de plate-forme.',
+        'Santonien. Étage défini à Saintes (Charente-Maritime). Craie et calcaires de plate-forme.',
     },
   },
   {
     prefixes: ['c3'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace sup.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé sup.',
       etage: 'Coniacien',
       color: '#BFE48A',
       ageStartMa: 89.8,
       ageEndMa: 86.3,
       wikiSlug: 'Coniacien',
       summary:
-        'Coniacien. Etage defini a Cognac. Craie a inocerames et formations crayeuses de plate-forme.',
+        'Coniacien. Étage défini à Cognac. Craie à inocérames et formations crayeuses de plate-forme.',
     },
   },
   {
     prefixes: ['c2'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace sup.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé sup.',
       etage: 'Turonien',
       color: '#A6D468',
       ageStartMa: 93.9,
       ageEndMa: 89.8,
       wikiSlug: 'Turonien',
       summary:
-        'Turonien. Etage defini en Touraine. Tuffeau blanc, calcaires crayeux et craie a silex.',
+        'Turonien. Étage défini en Touraine. Tuffeau blanc, calcaires crayeux et craie à silex.',
     },
   },
   {
     prefixes: ['c1'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace sup.',
-      etage: 'Cenomanien',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé sup.',
+      etage: 'Cénomanien',
       color: '#A6D468',
       ageStartMa: 100.5,
       ageEndMa: 93.9,
       wikiSlug: 'Cénomanien',
       summary:
-        'Cenomanien. Etage defini au Mans (Cenomanum). Sables, gres glauconieux et calcaires. Transgression marine majeure.',
+        'Cénomanien. Étage défini au Mans (Cenomanum). Sables, grès glauconieux et calcaires. Transgression marine majeure.',
     },
   },
 
@@ -452,47 +452,47 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['n6'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace inf.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé inf.',
       etage: 'Albien',
       color: '#7ECD74',
       ageStartMa: 113.0,
       ageEndMa: 100.5,
       wikiSlug: 'Albien',
       summary:
-        "Albien. Argiles et sables (sables verts). Important aquifere du Bassin parisien (nappe de l'Albien).",
+        "Albien. Argiles et sables (sables verts). Important aquifère du Bassin parisien (nappe de l'Albien).",
     },
   },
   {
     prefixes: ['n5'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace inf.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé inf.',
       etage: 'Aptien',
       color: '#7ECD74',
       ageStartMa: 121.4,
       ageEndMa: 113.0,
       wikiSlug: 'Aptien',
       summary:
-        "Aptien. Etage defini a Apt (Vaucluse). Marnes, calcaires et gres avec faune d'ammonites et rudistes.",
+        "Aptien. Étage défini à Apt (Vaucluse). Marnes, calcaires et grès avec faune d'ammonites et rudistes.",
     },
   },
   // Undifferentiated Lower Cretaceous (n1, n3, bare n...), after n2/n4/n5/n6 sub-stages
   {
     prefixes: ['n'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
-      systeme: 'Cretace inf.',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
+      systeme: 'Crétacé inf.',
       etage: '',
       color: '#7ECD74',
       ageStartMa: 145.0,
       ageEndMa: 100.5,
       wikiSlug: 'Crétacé_inférieur',
       summary:
-        'Cretace inferieur (145-100 Ma) indifferencie. Calcaires, marnes et gres de plate-forme.',
+        'Crétacé inférieur (145-100 Ma) indifférencié. Calcaires, marnes et grès de plate-forme.',
     },
   },
 
@@ -500,7 +500,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['j7'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. sup.',
       etage: 'Tithonien',
@@ -509,29 +509,29 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 145.0,
       wikiSlug: 'Tithonien',
       summary:
-        "Tithonien. Dernier etage du Jurassique. Calcaires lithographiques et faunes d'ammonites diversifiees.",
+        "Tithonien. Dernier étage du Jurassique. Calcaires lithographiques et faunes d'ammonites diversifiées.",
     },
   },
   // Uppercase 'J6' is a local notation equivalent to 'j6' (Kimmeridgian) on some sheets
   {
     prefixes: ['j6', 'J6'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. sup.',
-      etage: 'Kimmeridgien',
+      etage: 'Kimméridgien',
       color: '#B3D4FF',
       ageStartMa: 157.3,
       ageEndMa: 152.1,
       wikiSlug: 'Kimméridgien',
       summary:
-        'Kimmeridgien. Calcaires et marnes de plate-forme. Roche-mere petrolifere importante (schistes bitumineux).',
+        'Kimméridgien. Calcaires et marnes de plate-forme. Roche-mère pétrolifère importante (schistes bitumineux).',
     },
   },
   {
     prefixes: ['j5'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. sup.',
       etage: 'Oxfordien',
@@ -540,7 +540,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 157.3,
       wikiSlug: 'Oxfordien',
       summary:
-        'Oxfordien. Calcaires recifaux et marnes. Etage riche en coraux, spongiaires et ammonites.',
+        'Oxfordien. Calcaires récifaux et marnes. Étage riche en coraux, spongiaires et ammonites.',
     },
   },
 
@@ -548,7 +548,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['j4'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. moy.',
       etage: 'Callovien',
@@ -563,7 +563,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['j3'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. moy.',
       etage: 'Bajocien',
@@ -572,7 +572,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 166.1,
       wikiSlug: 'Bajocien',
       summary:
-        'Bajocien. Etage defini a Bayeux. Calcaires oolithiques et marnes. Riche en ammonites et brachiopodes.',
+        'Bajocien. Étage défini à Bayeux. Calcaires oolithiques et marnes. Riche en ammonites et brachiopodes.',
     },
   },
 
@@ -580,22 +580,22 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['j2'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf.',
-      etage: 'Sinemurien',
+      etage: 'Sinémurien',
       color: '#34B2E8',
       ageStartMa: 199.5,
       ageEndMa: 195.3,
       wikiSlug: 'Sinémurien',
       summary:
-        'Sinemurien. Etage defini a Semur-en-Auxois. Calcaires a gryphees et marnes a ammonites.',
+        'Sinémurien. Étage défini à Semur-en-Auxois. Calcaires à gryphées et marnes à ammonites.',
     },
   },
   {
     prefixes: ['j1'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf.',
       etage: 'Hettangien',
@@ -604,7 +604,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 199.5,
       wikiSlug: 'Hettangien',
       summary:
-        'Hettangien. Premier etage du Jurassique, defini a Hettange (Moselle). Calcaires et dolomies.',
+        'Hettangien. Premier étage du Jurassique, défini à Hettange (Moselle). Calcaires et dolomies.',
     },
   },
 
@@ -612,7 +612,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['l4'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
       etage: 'Toarcien',
@@ -621,13 +621,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 174.7,
       wikiSlug: 'Toarcien',
       summary:
-        'Toarcien. Etage defini a Thouars. Schistes cartons bitumineux et marnes a ammonites. Crise oceanique anoxique.',
+        'Toarcien. Étage défini à Thouars. Schistes cartons bitumineux et marnes à ammonites. Crise océanique anoxique.',
     },
   },
   {
     prefixes: ['l3'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
       etage: 'Pliensbachien',
@@ -636,27 +636,27 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 184.2,
       wikiSlug: 'Pliensbachien',
       summary:
-        "Pliensbachien. Calcaires argileux et marnes. Riche faune d'ammonites et de belemnites.",
+        "Pliensbachien. Calcaires argileux et marnes. Riche faune d'ammonites et de bélemnites.",
     },
   },
   {
     prefixes: ['l2'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
-      etage: 'Sinemurien',
+      etage: 'Sinémurien',
       color: '#34B2E8',
       ageStartMa: 199.5,
       ageEndMa: 195.3,
       wikiSlug: 'Sinémurien',
-      summary: 'Sinemurien. Calcaires a gryphees et marnes a ammonites.',
+      summary: 'Sinémurien. Calcaires à gryphées et marnes à ammonites.',
     },
   },
   {
     prefixes: ['l1'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
       etage: 'Hettangien',
@@ -664,7 +664,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 201.4,
       ageEndMa: 199.5,
       wikiSlug: 'Hettangien',
-      summary: 'Hettangien. Premier etage du Jurassique. Calcaires et dolomies de transgression.',
+      summary: 'Hettangien. Premier étage du Jurassique. Calcaires et dolomies de transgression.',
     },
   },
 
@@ -678,13 +678,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       etage: '',
       color: '#C8E8FF',
       summary:
-        "Domaine marin et hydrographique. Zones immergees ou formations liees aux cours d'eau.",
+        "Domaine marin et hydrographique. Zones immergées ou formations liées aux cours d'eau.",
     },
   },
   {
     prefixes: ['SGH'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -692,7 +692,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Formations superficielles et depots glaciaires ou periglaciaires.',
+      summary: 'Quaternaire. Formations superficielles et dépôts glaciaires ou périglaciaires.',
     },
   },
   {
@@ -703,13 +703,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       systeme: '',
       etage: '',
       color: '#C8E8FF',
-      summary: 'Domaine marin et littoral. Formations cotieres et sediments marins actuels.',
+      summary: 'Domaine marin et littoral. Formations côtières et sédiments marins actuels.',
     },
   },
   {
     prefixes: ['SC'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -717,13 +717,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Formations superficielles, colluvions et depots de pente.',
+      summary: 'Quaternaire. Formations superficielles, colluvions et dépôts de pente.',
     },
   },
   {
     prefixes: ['CF'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -731,13 +731,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Cones de dejection et formations alluviales torrentielles.',
+      summary: 'Quaternaire. Cônes de déjection et formations alluviales torrentielles.',
     },
   },
   {
     prefixes: ['LP'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -751,7 +751,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['OE'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -759,13 +759,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Formations eoliennes, loess et sables eoliens.',
+      summary: 'Quaternaire. Formations éoliennes, loess et sables éoliens.',
     },
   },
   {
     prefixes: ['Tz'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -779,7 +779,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['Fz', 'Fy', 'Fx', 'Fw', 'Fv', 'Fu'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -787,13 +787,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Alluvions fluviatiles de differents niveaux de terrasses.',
+      summary: 'Quaternaire. Alluvions fluviatiles de différents niveaux de terrasses.',
     },
   },
   {
     prefixes: ['B-'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: 'Formations superficielles',
       etage: '',
@@ -801,7 +801,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Formations superficielles quaternaires. Depots meubles recouvrant le substratum.',
+      summary: 'Formations superficielles quaternaires. Dépôts meubles recouvrant le substratum.',
     },
   },
 
@@ -809,16 +809,16 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['e'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Eocene',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Éocène',
       etage: '',
       color: '#FDB46C',
       ageStartMa: 56.0,
       ageEndMa: 33.9,
       wikiSlug: 'Éocène',
       summary:
-        'Eocene (56-34 Ma). Climat subtropical en France, calcaires lacustres et formations detritiques.',
+        'Éocène (56-34 Ma). Climat subtropical en France, calcaires lacustres et formations détritiques.',
     },
   },
 
@@ -826,8 +826,8 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['c'],
     entry: {
-      ere: 'Mesozoique',
-      periode: 'Cretace',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
       systeme: '',
       etage: '',
       color: '#A6D468',
@@ -835,7 +835,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 66.0,
       wikiSlug: 'Crétacé',
       summary:
-        "Cretace (145-66 Ma). Derniere periode du Mesozoique, terminee par l'extinction K-Pg. Craie, calcaires et gres.",
+        "Crétacé (145-66 Ma). Dernière période du Mésozoïque, terminée par l'extinction K-Pg. Craie, calcaires et grès.",
     },
   },
 
@@ -843,7 +843,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['j', 'l'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: '',
       etage: '',
@@ -860,52 +860,52 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['p'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Pliocene',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Pliocène',
       etage: '',
       color: '#FFFF99',
       ageStartMa: 5.33,
       ageEndMa: 2.58,
       wikiSlug: 'Pliocène',
       summary:
-        'Pliocene (5.3-2.6 Ma). Refroidissement progressif et mise en place des paysages actuels. Sables, argiles et formations lacustres.',
+        'Pliocène (5.3-2.6 Ma). Refroidissement progressif et mise en place des paysages actuels. Sables, argiles et formations lacustres.',
     },
   },
   {
     prefixes: ['m'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Neogene',
-      systeme: 'Miocene',
+      ere: 'Cénozoïque',
+      periode: 'Néogène',
+      systeme: 'Miocène',
       etage: '',
       color: '#FFFF00',
       ageStartMa: 23.03,
       ageEndMa: 5.33,
       wikiSlug: 'Miocène',
       summary:
-        'Miocene (23-5 Ma). Diversification des mammiferes, formation des Alpes. Molasses, calcaires lacustres et faluns.',
+        'Miocène (23-5 Ma). Diversification des mammifères, formation des Alpes. Molasses, calcaires lacustres et faluns.',
     },
   },
   {
     prefixes: ['g'],
     entry: {
-      ere: 'Cenozoique',
-      periode: 'Paleogene',
-      systeme: 'Oligocene',
+      ere: 'Cénozoïque',
+      periode: 'Paléogène',
+      systeme: 'Oligocène',
       etage: '',
       color: '#FDC07A',
       ageStartMa: 33.9,
       ageEndMa: 23.03,
       wikiSlug: 'Oligocène',
       summary:
-        "Oligocene (34-23 Ma). Rifting europeen, formation des fosses d'effondrement. Calcaires lacustres et marnes.",
+        "Oligocène (34-23 Ma). Rifting européen, formation des fosses d'effondrement. Calcaires lacustres et marnes.",
     },
   },
   {
     prefixes: ['t'],
     entry: {
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Trias',
       systeme: '',
       etage: '',
@@ -914,13 +914,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 201.4,
       wikiSlug: 'Trias',
       summary:
-        'Trias (252-201 Ma). Premiere periode du Mesozoique. Gres, evaporites et dolomies en milieu continental a marin peu profond.',
+        'Trias (252-201 Ma). Première période du Mésozoïque. Grès, évaporites et dolomies en milieu continental à marin peu profond.',
     },
   },
   {
     prefixes: ['r'],
     entry: {
-      ere: 'Paleozoique',
+      ere: 'Paléozoïque',
       periode: 'Permien',
       systeme: '',
       etage: '',
@@ -929,14 +929,14 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 251.9,
       wikiSlug: 'Permien',
       summary:
-        'Permien (299-252 Ma). Derniere periode du Paleozoique, terminee par la plus grande extinction de masse. Gres rouges et evaporites.',
+        'Permien (299-252 Ma). Dernière période du Paléozoïque, terminée par la plus grande extinction de masse. Grès rouges et évaporites.',
     },
   },
   {
     prefixes: ['h'],
     entry: {
-      ere: 'Paleozoique',
-      periode: 'Carbonifere',
+      ere: 'Paléozoïque',
+      periode: 'Carbonifère',
       systeme: '',
       etage: '',
       color: '#67A599',
@@ -944,14 +944,14 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 298.9,
       wikiSlug: 'Carbonifère',
       summary:
-        'Carbonifere (359-299 Ma). Grandes forets houilleres et formation du charbon. Schistes, gres et calcaires.',
+        'Carbonifère (359-299 Ma). Grandes forêts houillères et formation du charbon. Schistes, grès et calcaires.',
     },
   },
   {
     prefixes: ['d'],
     entry: {
-      ere: 'Paleozoique',
-      periode: 'Devonien',
+      ere: 'Paléozoïque',
+      periode: 'Dévonien',
       systeme: '',
       etage: '',
       color: '#CB8C37',
@@ -959,13 +959,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 358.9,
       wikiSlug: 'Dévonien',
       summary:
-        'Devonien (419-359 Ma). Age des poissons. Calcaires recifaux, schistes et gres. Orogene hercynien debutant.',
+        'Dévonien (419-359 Ma). Âge des poissons. Calcaires récifaux, schistes et grès. Orogène hercynien débutant.',
     },
   },
   {
     prefixes: ['s'],
     entry: {
-      ere: 'Paleozoique',
+      ere: 'Paléozoïque',
       periode: 'Silurien',
       systeme: '',
       etage: '',
@@ -974,13 +974,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 419.2,
       wikiSlug: 'Silurien',
       summary:
-        'Silurien (444-419 Ma). Premieres plantes terrestres. Schistes a graptolites et calcaires recifaux.',
+        'Silurien (444-419 Ma). Premières plantes terrestres. Schistes à graptolites et calcaires récifaux.',
     },
   },
   {
     prefixes: ['o'],
     entry: {
-      ere: 'Paleozoique',
+      ere: 'Paléozoïque',
       periode: 'Ordovicien',
       systeme: '',
       etage: '',
@@ -989,13 +989,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 443.8,
       wikiSlug: 'Ordovicien',
       summary:
-        'Ordovicien (485-444 Ma). Grande diversification marine. Schistes, gres armoricain et glaciation fini-ordovicienne.',
+        'Ordovicien (485-444 Ma). Grande diversification marine. Schistes, grès armoricain et glaciation fini-ordovicienne.',
     },
   },
   {
     prefixes: ['k'],
     entry: {
-      ere: 'Paleozoique',
+      ere: 'Paléozoïque',
       periode: 'Cambrien',
       systeme: '',
       etage: '',
@@ -1004,14 +1004,14 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 485.4,
       wikiSlug: 'Cambrien',
       summary:
-        'Cambrien (539-485 Ma). Explosion cambrienne de la vie marine. Gres, schistes et calcaires a trilobites.',
+        'Cambrien (539-485 Ma). Explosion cambrienne de la vie marine. Grès, schistes et calcaires à trilobites.',
     },
   },
   {
     prefixes: ['b'],
     entry: {
-      ere: 'Precambrien',
-      periode: 'Brioverien',
+      ere: 'Précambrien',
+      periode: 'Briovérien',
       systeme: '',
       etage: '',
       color: '#F4B8D4',
@@ -1019,7 +1019,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageEndMa: 538.8,
       wikiSlug: 'Briovérien',
       summary:
-        'Brioverien (Neoproterozoique). Formations sedimentaires et volcaniques du Massif armoricain. Schistes et grauwackes.',
+        'Briovérien (Néoprotérozoïque). Formations sédimentaires et volcaniques du Massif armoricain. Schistes et grauwackes.',
     },
   },
 
@@ -1059,7 +1059,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       etage: '',
       color: '#E36DAA',
       summary:
-        'Roches cristallines. Granites, gneiss, micaschistes et autres roches du socle metamorphique et magmatique.',
+        'Roches cristallines. Granites, gneiss, micaschistes et autres roches du socle métamorphique et magmatique.',
     },
   },
 
@@ -1072,7 +1072,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
   {
     prefixes: ['q', 'F', 'C', 'D', 'E', 'K', 'S', 'U', 'X', 'R', 'G', 'J', 'T', 'H'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -1080,13 +1080,13 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Formations superficielles, alluvions et depots recents.',
+      summary: 'Quaternaire. Formations superficielles, alluvions et dépôts récents.',
     },
   },
   {
     prefixes: ['³'],
     entry: {
-      ere: 'Cenozoique',
+      ere: 'Cénozoïque',
       periode: 'Quaternaire',
       systeme: '',
       etage: '',
@@ -1094,7 +1094,7 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
       ageStartMa: 2.58,
       ageEndMa: 0,
       wikiSlug: 'Quaternaire',
-      summary: 'Quaternaire. Formations superficielles et depots recents.',
+      summary: 'Quaternaire. Formations superficielles et dépôts récents.',
     },
   },
 
@@ -1103,11 +1103,11 @@ const PREFIX_RULES: ReadonlyArray<{ prefixes: readonly string[]; entry: GeologyE
     prefixes: ['¡'],
     entry: {
       ere: '',
-      periode: 'Alterites',
+      periode: 'Altérites',
       systeme: '',
       etage: '',
       color: '#E8D0A0',
-      summary: "Alterites. Manteau d'alteration et formations residuelles.",
+      summary: "Altérites. Manteau d'altération et formations résiduelles.",
     },
   },
 ]
@@ -1378,22 +1378,22 @@ export const METAMORPHISM_WIKI_SLUGS: Record<string, string> = {
 }
 
 export const ERE_WIKI_SLUGS: Record<string, string> = {
-  Mesozoique: 'Mésozoïque',
-  Cenozoique: 'Cénozoïque',
-  Paleozoique: 'Paléozoïque',
-  Precambrien: 'Précambrien',
+  Mésozoïque: 'Mésozoïque',
+  Cénozoïque: 'Cénozoïque',
+  Paléozoïque: 'Paléozoïque',
+  Précambrien: 'Précambrien',
 }
 
 export const PERIODE_WIKI_SLUGS: Record<string, string> = {
-  Brioverien: 'Briovérien',
+  Briovérien: 'Briovérien',
   Cambrien: 'Cambrien',
-  Carbonifere: 'Carbonifère',
-  Cretace: 'Crétacé',
-  Devonien: 'Dévonien',
+  Carbonifère: 'Carbonifère',
+  Crétacé: 'Crétacé',
+  Dévonien: 'Dévonien',
   Jurassique: 'Jurassique',
-  Neogene: 'Néogène',
+  Néogène: 'Néogène',
   Ordovicien: 'Ordovicien',
-  Paleogene: 'Paléogène',
+  Paléogène: 'Paléogène',
   Permien: 'Permien',
   Quaternaire: 'Quaternaire',
   Silurien: 'Silurien',
@@ -1404,24 +1404,24 @@ export const ETAGE_WIKI_SLUGS: Record<string, string> = {
   Albien: 'Albien',
   Aptien: 'Aptien',
   Bajocien: 'Bajocien',
-  Barremien: 'Barrémien',
+  Barrémien: 'Barrémien',
   Bartonien: 'Bartonien',
   Callovien: 'Callovien',
   Campanien: 'Campanien',
-  Cenomanien: 'Cénomanien',
+  Cénomanien: 'Cénomanien',
   Coniacien: 'Coniacien',
   Hettangien: 'Hettangien',
-  Kimmeridgien: 'Kimméridgien',
-  Lutetien: 'Lutétien',
+  Kimméridgien: 'Kimméridgien',
+  Lutétien: 'Lutétien',
   Maastrichtien: 'Maastrichtien',
   Oxfordien: 'Oxfordien',
   Pliensbachien: 'Pliensbachien',
   Priabonien: 'Priabonien',
   Santonien: 'Santonien',
-  Sinemurien: 'Sinémurien',
+  Sinémurien: 'Sinémurien',
   Tithonien: 'Tithonien',
   Toarcien: 'Toarcien',
   Turonien: 'Turonien',
   Valanginien: 'Valanginien',
-  Ypresien: 'Yprésien',
+  Yprésien: 'Yprésien',
 }

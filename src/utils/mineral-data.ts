@@ -378,9 +378,9 @@ const ROCK_DB: Record<string, RockInfo> = {
     image: '/images/rocks/basalte.jpg',
     minerals: [
       { name: 'plagioclase', percent: '50%' },
-      { name: 'pyroxene', percent: '30%' },
+      { name: 'pyroxène', percent: '30%' },
       { name: 'olivine', percent: '15%' },
-      { name: 'magnetite', percent: '5%' },
+      { name: 'magnétite', percent: '5%' },
     ],
   },
   rhyolite: {
@@ -394,7 +394,7 @@ const ROCK_DB: Record<string, RockInfo> = {
       { name: 'feldspath potassique', percent: '35%' },
       { name: 'plagioclase', percent: '15%' },
       { name: 'biotite', percent: '10%' },
-      { name: 'magnetite', percent: '5%' },
+      { name: 'magnétite', percent: '5%' },
     ],
   },
   andesite: {
@@ -405,9 +405,9 @@ const ROCK_DB: Record<string, RockInfo> = {
     image: '/images/rocks/andesite.jpg',
     minerals: [
       { name: 'plagioclase', percent: '55%' },
-      { name: 'pyroxene', percent: '20%' },
+      { name: 'pyroxène', percent: '20%' },
       { name: 'amphibole', percent: '15%' },
-      { name: 'magnetite', percent: '10%' },
+      { name: 'magnétite', percent: '10%' },
     ],
   },
   dacite: {
@@ -421,7 +421,7 @@ const ROCK_DB: Record<string, RockInfo> = {
       { name: 'quartz', percent: '20%' },
       { name: 'biotite', percent: '15%' },
       { name: 'amphibole', percent: '12%' },
-      { name: 'magnetite', percent: '8%' },
+      { name: 'magnétite', percent: '8%' },
     ],
   },
   phonolite: {
@@ -433,7 +433,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     minerals: [
       { name: 'feldspath potassique', percent: '50%' },
       { name: 'plagioclase', percent: '25%' },
-      { name: 'pyroxene', percent: '15%' },
+      { name: 'pyroxène', percent: '15%' },
       { name: 'amphibole', percent: '10%' },
     ],
   },
@@ -448,8 +448,8 @@ const ROCK_DB: Record<string, RockInfo> = {
       { name: 'feldspath potassique', percent: '60%' },
       { name: 'plagioclase', percent: '15%' },
       { name: 'biotite', percent: '10%' },
-      { name: 'pyroxene', percent: '10%' },
-      { name: 'magnetite', percent: '5%' },
+      { name: 'pyroxène', percent: '10%' },
+      { name: 'magnétite', percent: '5%' },
     ],
   },
   spilite: {
@@ -462,7 +462,7 @@ const ROCK_DB: Record<string, RockInfo> = {
       { name: 'plagioclase', percent: '50%' },
       { name: 'chlorite', percent: '25%' },
       { name: 'calcite', percent: '15%' },
-      { name: 'magnetite', percent: '10%' },
+      { name: 'magnétite', percent: '10%' },
     ],
   },
   ophite: {
@@ -474,9 +474,9 @@ const ROCK_DB: Record<string, RockInfo> = {
     imageStatus: 'verified',
     minerals: [
       { name: 'plagioclase', percent: '50%' },
-      { name: 'pyroxene', percent: '35%' },
+      { name: 'pyroxène', percent: '35%' },
       { name: 'olivine', percent: '10%' },
-      { name: 'magnetite', percent: '5%' },
+      { name: 'magnétite', percent: '5%' },
     ],
   },
   tuf: {
@@ -809,7 +809,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     minerals: [
       { name: 'silice', percent: '90%' },
       { name: 'argile', percent: '8%' },
-      { name: 'hematite', percent: '2%' },
+      { name: 'hématite', percent: '2%' },
     ],
   },
   breche: {
@@ -1028,7 +1028,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     imageStatus: 'verified',
     minerals: [
       { name: 'grenat', percent: '45%' },
-      { name: 'pyroxene', percent: '45%' },
+      { name: 'pyroxène', percent: '45%' },
       { name: 'quartz', percent: '5%' },
       { name: 'amphibole', percent: '5%' },
     ],
@@ -1042,9 +1042,9 @@ const ROCK_DB: Record<string, RockInfo> = {
     imageStatus: 'verified',
     minerals: [
       { name: 'chlorite', percent: '60%' },
-      { name: 'magnetite', percent: '15%' },
+      { name: 'magnétite', percent: '15%' },
       { name: 'olivine', percent: '15%' },
-      { name: 'pyroxene', percent: '10%' },
+      { name: 'pyroxène', percent: '10%' },
     ],
   },
   mylonite: {
@@ -1073,7 +1073,7 @@ const ROCK_DB: Record<string, RockInfo> = {
       { name: 'feldspath', percent: '25%' },
       { name: 'biotite', percent: '20%' },
       { name: 'andalousite', percent: '15%' },
-      { name: 'cordierite', percent: '10%' },
+      { name: 'cordiérite', percent: '10%' },
     ],
   },
   phyllade: {

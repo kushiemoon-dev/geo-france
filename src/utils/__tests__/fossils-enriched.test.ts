@@ -185,10 +185,10 @@ describe('T4 — règles précambrien / magmatique', () => {
     expect(result).toContain('stratovolcan')
   })
 
-  it('classifyNotation retourne Precambrien pour le préfixe b', () => {
-    expect(classifyNotation('b').ere).toBe('Precambrien')
-    expect(classifyNotation('b2S').ere).toBe('Precambrien')
-    expect(classifyNotation('bkûH').ere).toBe('Precambrien')
+  it('classifyNotation retourne Précambrien pour le préfixe b', () => {
+    expect(classifyNotation('b').ere).toBe('Précambrien')
+    expect(classifyNotation('b2S').ere).toBe('Précambrien')
+    expect(classifyNotation('bkûH').ere).toBe('Précambrien')
   })
 
   it('classifyNotation retourne Roches cristallines pour les symboles magmatiques', () => {
@@ -202,7 +202,7 @@ describe('T4 — règles précambrien / magmatique', () => {
     // the script should clear them. This test validates that classifyNotation is consistent.
     const precambrienNotations = ['b', 'b1', 'b2', 'b2S', 'b2G']
     const allPrecambrien = precambrienNotations.every(
-      (n) => classifyNotation(n).ere === 'Precambrien'
+      (n) => classifyNotation(n).ere === 'Précambrien'
     )
     expect(allPrecambrien).toBe(true)
   })

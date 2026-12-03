@@ -194,7 +194,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
           if (seq !== clickSeq) return
           canvas.style.cursor = ''
           if (err instanceof DOMException && err.name === 'AbortError') return
-          showToast('Erreur de requete BRGM', 'warning')
+          showToast('Erreur de requête BRGM', 'warning')
         })
     }
   })

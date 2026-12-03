@@ -11,8 +11,8 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
       label: 'Crétacé supérieur-Cénomanien supérieur',
       ageStartMa: 100.5,
       ageEndMa: 93.9,
-      ere: 'Mesozoique',
-      periode: 'Cretace',
+      ere: 'Mésozoïque',
+      periode: 'Crétacé',
     })
   })
 
@@ -26,7 +26,7 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
 
   it('reads a system alone', () => {
     const age = parseDescrAge('Argiles lacustres à Helix chaixi (Pliocène)')
-    expect(age).toMatchObject({ ageStartMa: 5.33, ageEndMa: 2.58, periode: 'Neogene' })
+    expect(age).toMatchObject({ ageStartMa: 5.33, ageEndMa: 2.58, periode: 'Néogène' })
   })
 
   it('reads the parenthesis even when glued to the text', () => {
@@ -36,18 +36,18 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
 
   it('reads a mention followed by a qualifier like "probable"', () => {
     const age = parseDescrAge('Alluvions fines (holocènes) recouvrant (Weichsélien probable)')
-    expect(age).toMatchObject({ label: 'Weichsélien probable', ere: 'Cenozoique' })
+    expect(age).toMatchObject({ label: 'Weichsélien probable', ere: 'Cénozoïque' })
     expect(age?.ageEndMa).toBe(0.0117)
   })
 
   it('reads a Precambrian stage and uses an empty periode when none exists', () => {
     const age = parseDescrAge('Leptynites. Néoprotérozoïque III (Ediacarien)')
-    expect(age).toMatchObject({ ere: 'Precambrien', periode: '', ageStartMa: 635, ageEndMa: 538.8 })
+    expect(age).toMatchObject({ ere: 'Précambrien', periode: '', ageStartMa: 635, ageEndMa: 538.8 })
   })
 
   it('keeps the whole stage for a Briovérien sub-division', () => {
     const age = parseDescrAge('Schistes noirs - Briovérien sup. (Briovérien supérieur)')
-    expect(age).toMatchObject({ periode: 'Brioverien', ageStartMa: 670, ageEndMa: 538.8 })
+    expect(age).toMatchObject({ periode: 'Briovérien', ageStartMa: 670, ageEndMa: 538.8 })
   })
 
   it('reads a series of the Paleoproterozoic', () => {
@@ -59,7 +59,7 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
 
   it('reads a historical term with quotes', () => {
     const age = parseDescrAge('Filons de quartzite ("Dinantien")')
-    expect(age).toMatchObject({ ere: 'Paleozoique', periode: 'Carbonifere' })
+    expect(age).toMatchObject({ ere: 'Paléozoïque', periode: 'Carbonifère' })
   })
 
   it('covers both ends of a range of two stages', () => {
@@ -115,7 +115,7 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
       ageStartMa: STRATI_TERMS['viseen']!.ageStartMa,
       ageEndMa: STRATI_TERMS['namurien']!.ageEndMa,
     })
-    expect(parseDescrAge('Granites (7-9 Ma : Miocène)')).toMatchObject({ periode: 'Neogene' })
+    expect(parseDescrAge('Granites (7-9 Ma : Miocène)')).toMatchObject({ periode: 'Néogène' })
   })
 
   it('ignores an alternative hypothesis introduced by "ou"', () => {
@@ -165,7 +165,7 @@ describe('parseDescrAge, real BD Charm-50 descriptions', () => {
   it('skips a first parenthesis without age and reads the next one', () => {
     expect(parseDescrAge('Granite (à biotite) (Carbonifère)')).toMatchObject({
       label: 'Carbonifère',
-      periode: 'Carbonifere',
+      periode: 'Carbonifère',
     })
   })
 
