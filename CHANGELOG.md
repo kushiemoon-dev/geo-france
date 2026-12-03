@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### New features
+- New "Console" interface: the map fills the page, an instrument panel below it measures what is on screen (ages, rock types, dominant formations, dip and fault roses, scale and printed sheet), and a right drawer holds the sheets, the settings and the formation sheet. The floating Layers, Periods, Notices and detail panels are gone.
+- Hovering an age or a formation in the panel isolates it on the map, a click keeps it. The panel under the cursor reads the formation, its age and its colour.
+- A search field replaces the region menu: regions and territories when it is empty, sheets as you type, towns and places from the IGN.
+- The formation sheet is titled by the readable name of the formation (code, age and sheet beneath), with a ruler showing where its age sits in its period.
+- Dark theme by default, light theme available, Inter font self-hosted, a sheet grid over the map with the sheet under the centre outlined, and a mobile layout with a bottom sheet.
+
+### Fixes
+- The outline of the clicked formation was never drawn (the tiles have no `OBJECTID`); it now follows `MI_PRINX` on every loaded region.
+- Text over age colours reaches WCAG AA contrast (the Carboniferous green was 2.8:1), and the search field no longer loses keyboard focus.
+
+### Internal
+- The view is measured in one place (`view:change`), on a coarser grid when many regions are stacked. The formation sheet data model is separated from its rendering.
+
 ## v2.5.0 (2026-12-03)
 
 ### New features
