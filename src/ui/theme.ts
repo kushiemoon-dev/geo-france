@@ -1,20 +1,18 @@
-type Theme = 'dark' | 'light'
+import { bus } from '../core/events.ts'
+
+export type Theme = 'dark' | 'light'
 
 const STORAGE_KEY = 'geo-theme'
 
-function systemPrefersDark(): boolean {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-}
-
 export function getTheme(): Theme {
   const stored = localStorage.getItem(STORAGE_KEY)
-  if (stored === 'dark' || stored === 'light') return stored
-  return systemPrefersDark() ? 'dark' : 'light'
+  return stored === 'light' ? 'light' : 'dark'
 }
 
-function setTheme(theme: Theme): void {
+export function setTheme(theme: Theme): void {
   localStorage.setItem(STORAGE_KEY, theme)
   document.documentElement.setAttribute('data-theme', theme)
+  bus.emit('theme:change', { theme })
 }
 
 export function toggleTheme(): Theme {
@@ -24,11 +22,5 @@ export function toggleTheme(): Theme {
 }
 
 export function initTheme(): void {
-  setTheme(getTheme())
-  // React to OS-level changes only when no manual override is stored
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
-      setTheme(systemPrefersDark() ? 'dark' : 'light')
-    }
-  })
+  document.documentElement.setAttribute('data-theme', getTheme())
 }

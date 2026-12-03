@@ -4,8 +4,8 @@
   "description": "Carte géologique interactive de France : formations géologiques, pendages et notices BRGM des 13 régions métropolitaines.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1c1714",
-  "theme_color": "#1c1714",
+  "background_color": "#121518",
+  "theme_color": "#121518",
   "lang": "fr",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
