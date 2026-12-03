@@ -43,7 +43,7 @@ export const REGIONS: readonly RegionConfig[] = [
   },
   {
     id: 'auvergne-rhone-alpes',
-    name: 'Auvergne-Rhone-Alpes',
+    name: 'Auvergne-Rhône-Alpes',
     bounds: [
       [2.0, 44.0],
       [7.2, 46.8],
@@ -53,7 +53,7 @@ export const REGIONS: readonly RegionConfig[] = [
   },
   {
     id: 'bourgogne-franche-comte',
-    name: 'Bourgogne-Franche-Comte',
+    name: 'Bourgogne-Franche-Comté',
     bounds: [
       [2.8, 46.0],
       [7.1, 48.4],
@@ -113,7 +113,7 @@ export const REGIONS: readonly RegionConfig[] = [
   },
   {
     id: 'ile-de-france',
-    name: 'Ile-de-France',
+    name: 'Île-de-France',
     bounds: [
       [1.4, 48.1],
       [3.6, 49.3],
@@ -163,7 +163,7 @@ export const REGIONS: readonly RegionConfig[] = [
   },
   {
     id: 'provence-alpes-cote-dazur',
-    name: "Provence-Alpes-Cote d'Azur",
+    name: "Provence-Alpes-Côte d'Azur",
     bounds: [
       [4.2, 42.9],
       [7.7, 45.1],

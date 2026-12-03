@@ -19,8 +19,8 @@ vi.mock('../../utils/geology-data.ts', async (importOriginal) => {
     classifyNotation: vi.fn((n: string) => {
       if (n.startsWith('b')) {
         return {
-          ere: 'Precambrien',
-          periode: 'Brioverien',
+          ere: 'Précambrien',
+          periode: 'Briovérien',
           systeme: '',
           etage: '',
           color: '#ccc',
@@ -43,7 +43,7 @@ vi.mock('../../utils/geology-data.ts', async (importOriginal) => {
       }
       if (n.startsWith('cambrien')) {
         return {
-          ere: 'Paleozoique',
+          ere: 'Paléozoïque',
           periode: 'Cambrien',
           systeme: '',
           etage: '',
@@ -56,8 +56,8 @@ vi.mock('../../utils/geology-data.ts', async (importOriginal) => {
       }
       if (n.startsWith('cretace')) {
         return {
-          ere: 'Mesozoique',
-          periode: 'Cretace',
+          ere: 'Mésozoïque',
+          periode: 'Crétacé',
           systeme: '',
           etage: '',
           color: '#ccc',
@@ -68,7 +68,7 @@ vi.mock('../../utils/geology-data.ts', async (importOriginal) => {
         }
       }
       return {
-        ere: 'Mesozoique',
+        ere: 'Mésozoïque',
         periode: 'Jurassique',
         systeme: '',
         etage: '',
@@ -165,10 +165,10 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
     expect(panel!.innerHTML).not.toContain('fossil-group')
   })
 
-  it('ne rend PAS la section Fossiles pour une roche cristalline (granodiorite cadomienne, ere non-Precambrien)', async () => {
+  it('ne rend PAS la section Fossiles pour une roche cristalline (granodiorite cadomienne, ere non-Précambrien)', async () => {
     const { openDetailPanel } = await import('../detail-panel.ts')
     // Real reported case: "Granodiorites cadomiennes à biotite et cordiérite";
-    // classifies as 'Roches cristallines' with ere:'' (NOT 'Precambrien'), so
+    // classifies as 'Roches cristallines' with ere:'' (NOT 'Précambrien'), so
     // only the isCrystallineNotation guard (periode) must block the fossils.
     const feature = {
       properties: {
@@ -319,7 +319,7 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
   })
 
   it('rend ère ET période comme liens Wikipédia distincts, séparateur " / " préservé', async () => {
-    // Default classifyNotation mock: ere:'Mesozoique', periode:'Jurassique'; both
+    // Default classifyNotation mock: ere:'Mésozoïque', periode:'Jurassique'; both
     // have real entries in ERE_WIKI_SLUGS/PERIODE_WIKI_SLUGS (confirmed in geology-data.ts).
     const { openDetailPanel } = await import('../detail-panel.ts')
     const feature = {
@@ -335,12 +335,12 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
     const ereSlug = encodeURIComponent('Mésozoïque')
     const periodeSlug = encodeURIComponent('Jurassique')
     expect(panel!.innerHTML).toContain(
-      `<span class="detail-row-value"><a href="https://fr.wikipedia.org/wiki/${ereSlug}" target="_blank" rel="noopener noreferrer">Mesozoique</a> / <a href="https://fr.wikipedia.org/wiki/${periodeSlug}" target="_blank" rel="noopener noreferrer">Jurassique</a></span>`
+      `<span class="detail-row-value"><a href="https://fr.wikipedia.org/wiki/${ereSlug}" target="_blank" rel="noopener noreferrer">Mésozoïque</a> / <a href="https://fr.wikipedia.org/wiki/${periodeSlug}" target="_blank" rel="noopener noreferrer">Jurassique</a></span>`
     )
   })
 
-  it('ne rend PAS en lien une période sans entrée dans PERIODE_WIKI_SLUGS (Indetermine), garde ère en lien', async () => {
-    // 'Indetermine' is the real FALLBACK periode value in geology-data.ts and has
+  it('ne rend PAS en lien une période sans entrée dans PERIODE_WIKI_SLUGS (Indéterminé), garde ère en lien', async () => {
+    // 'Indéterminé' is the real FALLBACK periode value in geology-data.ts and has
     // no PERIODE_WIKI_SLUGS entry; confirmed absent from the table.
     // Importing detail-panel.ts (fresh, post-resetModules) transitively imports
     // map/region-manager.ts -> map/styles.ts, whose top-level geologyFillLayer
@@ -348,15 +348,15 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
     // once as a side effect. Consume that call first so our override below
     // lands on the real classifyNotation(notation) call in renderDetailContent.
     vi.mocked(classifyNotation).mockReturnValueOnce({
-      ere: 'Precambrien',
-      periode: 'Brioverien',
+      ere: 'Précambrien',
+      periode: 'Briovérien',
       systeme: '',
       etage: '',
       color: '#ccc',
     })
     vi.mocked(classifyNotation).mockReturnValueOnce({
-      ere: 'Paleozoique',
-      periode: 'Indetermine',
+      ere: 'Paléozoïque',
+      periode: 'Indéterminé',
       systeme: '',
       etage: '',
       color: '#ccc',
@@ -378,9 +378,9 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
     expect(panel).not.toBeNull()
     const ereSlug = encodeURIComponent('Paléozoïque')
     expect(panel!.innerHTML).toContain(
-      `<span class="detail-row-value"><a href="https://fr.wikipedia.org/wiki/${ereSlug}" target="_blank" rel="noopener noreferrer">Paleozoique</a> / Indetermine</span>`
+      `<span class="detail-row-value"><a href="https://fr.wikipedia.org/wiki/${ereSlug}" target="_blank" rel="noopener noreferrer">Paléozoïque</a> / Indéterminé</span>`
     )
-    expect(panel!.innerHTML).not.toContain('>Indetermine</a>')
+    expect(panel!.innerHTML).not.toContain('>Indéterminé</a>')
   })
 
   it('ne rend JAMAIS geo.systeme comme lien, même avec un étage à slug valide ; séparateur " – " préservé', async () => {
@@ -388,17 +388,17 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
     // effect from importing detail-panel.ts (via map/region-manager.ts ->
     // map/styles.ts -> utils/colors.ts) before queuing our real override.
     vi.mocked(classifyNotation).mockReturnValueOnce({
-      ere: 'Precambrien',
-      periode: 'Brioverien',
+      ere: 'Précambrien',
+      periode: 'Briovérien',
       systeme: '',
       etage: '',
       color: '#ccc',
     })
     vi.mocked(classifyNotation).mockReturnValueOnce({
-      ere: 'Mesozoique',
+      ere: 'Mésozoïque',
       periode: 'Jurassique',
       systeme: 'Jur. inf. (Lias)',
-      etage: 'Sinemurien',
+      etage: 'Sinémurien',
       color: '#ccc',
       ageStartMa: 199.3,
       ageEndMa: 190.8,
@@ -418,7 +418,7 @@ describe('detail-panel — liens Wikipédia ère/période/étage', () => {
     expect(panel).not.toBeNull()
     const etageSlug = encodeURIComponent('Sinémurien')
     expect(panel!.innerHTML).toContain(
-      `<span class="detail-row-value">Jur. inf. (Lias) – <a href="https://fr.wikipedia.org/wiki/${etageSlug}" target="_blank" rel="noopener noreferrer">Sinemurien</a></span>`
+      `<span class="detail-row-value">Jur. inf. (Lias) – <a href="https://fr.wikipedia.org/wiki/${etageSlug}" target="_blank" rel="noopener noreferrer">Sinémurien</a></span>`
     )
     expect(panel!.innerHTML).not.toContain('>Jur. inf. (Lias)</a>')
   })
@@ -511,8 +511,8 @@ describe('detail-panel, âge issu de DESCR', () => {
       NOTATION: 'c1c',
       DESCR: 'Craies à Actinocamax plenus (Crétacé supérieur-Cénomanien supérieur)',
     })
-    expect(html).toContain('Mesozoique')
-    expect(html).toContain('Cretace')
+    expect(html).toContain('Mésozoïque')
+    expect(html).toContain('Crétacé')
     expect(html).toContain('<span class="detail-row-value">100.5 – 93.9 Ma</span>')
     expect(html).toContain('Âge (texte BRGM)')
     expect(html).toContain('Crétacé supérieur-Cénomanien supérieur</span>')
@@ -539,7 +539,7 @@ describe('detail-panel, âge issu de DESCR', () => {
 
   it("retombe sur la notation en le disant quand DESCR ne donne pas d'âge", async () => {
     const html = await renderPanel({ NOTATION: 'j3', DESCR: 'Calcaires oolithiques' })
-    expect(html).toContain('Mesozoique')
+    expect(html).toContain('Mésozoïque')
     expect(html).toContain('201 – 145 Ma')
     expect(html).toContain('âge déduit de la notation BRGM')
   })

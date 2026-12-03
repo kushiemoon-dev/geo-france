@@ -116,7 +116,7 @@ export function setupLegend(map: maplibregl.Map): void {
 
   const showMode = (mode: string): void => {
     const local = mode === 'local'
-    title.textContent = local ? 'Legende BRGM 1/50k' : 'Périodes géologiques'
+    title.textContent = local ? 'Légende BRGM 1/50k' : 'Périodes géologiques'
     nationalContent.style.display = local ? 'none' : ''
     localContent.style.display = local ? '' : 'none'
   }

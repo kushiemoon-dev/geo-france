@@ -312,7 +312,7 @@ async function renderDetailContent(
   // since heat/pressure destroys all organic matter) nor in formations older than
   // the Cambrian (no complex fossilizable life). When in doubt, hide rather
   // than show out of excessive reverse caution.
-  const isPrecambrian = geo.ere === 'Precambrien' || geo.periode === 'Brioverien'
+  const isPrecambrian = geo.ere === 'Précambrien' || geo.periode === 'Briovérien'
   const rockType = rockTypeOf(notation, descr)
   // Same colour as the map: the ICS unit of the formation, neutral when undated.
   const ageColor = age.unit?.color ?? '#CCCCCC'

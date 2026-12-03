@@ -47,7 +47,7 @@ describe('filterFossilsByAge', () => {
     const result = filterFossilsByAge(
       { trilobites: ['trilobite'], rudistes: ['rudiste'] },
       145.0,
-      66.0 // Cretace
+      66.0 // Crétacé
     )
     expect(result.trilobites).toBeUndefined()
     expect(result.rudistes).toEqual(['rudiste'])
