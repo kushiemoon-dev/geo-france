@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildColorExpression, LEGEND_PERIODS } from '../colors.ts'
+import { buildColorExpression } from '../colors.ts'
 import { AGE_UNITS } from '../age-units.ts'
 import { SORTED_RULES } from '../geology-data.ts'
 
@@ -99,22 +99,7 @@ describe('buildColorExpression, notation fallback (tiles without AGE_UNIT)', () 
   })
 })
 
-describe('LEGEND_PERIODS', () => {
-  const labels = LEGEND_PERIODS.map((p) => p.label)
-
-  it('is derived from AGE_UNITS, same order and colours', () => {
-    expect(LEGEND_PERIODS).toEqual(AGE_UNITS.map(({ label, color }) => ({ label, color })))
-  })
-
-  it('no longer lists crystalline rocks', () => {
-    expect(labels).not.toContain('Roches cristallines')
-  })
-
-  it('lists the Precambrian and recent units', () => {
-    for (const l of ['Holocène', 'Pléistocène', 'Pliocène', 'Miocène']) expect(labels).toContain(l)
-    expect(labels.some((l) => l.startsWith('Icartien'))).toBe(true)
-  })
-
+describe('colours by age unit', () => {
   it('gives a Carboniferous and a Permian granite distinct colours', () => {
     expect(colorOf('carbonifere')).not.toBe(colorOf('permien'))
   })

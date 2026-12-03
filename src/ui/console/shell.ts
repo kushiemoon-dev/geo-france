@@ -4,6 +4,7 @@ import { initTabs } from './tabs.ts'
 import { startViewEmitter } from './view-emitter.ts'
 import { setupSearch } from './search.ts'
 import { setupSettingsPage } from './settings-page.ts'
+import { setupMapNote } from './map-note.ts'
 import { setupSheetsPage } from './sheets-page.ts'
 import { setupFormationPage } from './formation-page.ts'
 import { setupInstruments } from './instruments/index.ts'
@@ -178,6 +179,7 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
   }
   setupSearch(map, parts)
   setupSettingsPage(map, parts)
+  setupMapNote(map, parts)
   setupSheetsPage(map, parts)
   setupFormationPage(map, parts)
   setupInstruments(map, parts)

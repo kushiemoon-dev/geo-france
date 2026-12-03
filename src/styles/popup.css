@@ -1,0 +1,75 @@
+/* Dip popup (MapLibre popup content) */
+.maplibregl-popup-content {
+  padding: var(--geo-space-md) var(--geo-space-lg);
+  border-radius: var(--geo-radius);
+  background: var(--geo-bg-panel);
+  color: var(--geo-text-primary);
+  box-shadow: var(--geo-shadow-lg);
+}
+
+.maplibregl-popup-tip {
+  border-top-color: var(--geo-bg-panel);
+}
+
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--geo-bg-panel);
+}
+
+.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--geo-bg-panel);
+}
+
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--geo-bg-panel);
+}
+
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--geo-bg-panel);
+}
+
+.maplibregl-popup-close-button {
+  color: var(--geo-text-secondary);
+}
+
+.geology-popup h3 {
+  margin-bottom: var(--geo-space-xs);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--geo-text-primary);
+}
+
+.geology-popup p {
+  margin: 3px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--geo-text-secondary);
+}
+
+.popup-age-bar {
+  height: 4px;
+  margin-bottom: var(--geo-space-sm);
+  border-radius: 2px;
+}
+
+.geology-popup .popup-descr {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.geology-popup .popup-source {
+  margin-top: var(--geo-space-sm);
+  padding-top: 6px;
+  border-top: 1px solid var(--geo-border);
+  font-size: 10px;
+  font-style: italic;
+  color: var(--geo-text-secondary);
+}
+
+.popup-source a {
+  color: var(--geo-link);
+  text-decoration: underline;
+}

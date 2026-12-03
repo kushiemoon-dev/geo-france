@@ -182,10 +182,6 @@ export async function loadRegion(map: maplibregl.Map, regionId: string): Promise
   map.fitBounds(region.bounds, { padding: 40, duration: 1000 })
 }
 
-export function getCurrentRegionId(): string | null {
-  return currentRegionId
-}
-
 export function loadInitialRegion(map: maplibregl.Map, regionId: string): void {
   loadRegion(map, regionId)
 }
