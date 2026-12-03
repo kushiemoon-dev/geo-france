@@ -6,11 +6,11 @@ Carte géologique interactive de France. MapLibre GL JS + PMTiles + BRGM BD Char
 
 | Couche | Technologie |
 |--------|-------------|
-| Bundler | Vite 7 + TypeScript 5.9 strict |
-| Carte | MapLibre GL JS 5 |
+| Bundler | Vite 8 + TypeScript 5.9 strict |
+| Carte | MapLibre GL JS 6 |
 | Données | PMTiles (byte-range, pas de serveur tile) |
 | Déploiement | Hostinger (LiteSpeed + Cloudflare) |
-| Tests | Vitest 4 |
+| Tests | Vitest 5 |
 | Lint | ESLint 10 flat config + Prettier |
 
 ## Flux de données
