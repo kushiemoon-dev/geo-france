@@ -18,6 +18,11 @@ vi.mock('../instruments/index.ts', () => ({
   setupInstruments: (...a: unknown[]) => setupInstruments(...a),
 }))
 
+const setupSheetsPage = vi.fn()
+vi.mock('../sheets-page.ts', () => ({
+  setupSheetsPage: (...a: unknown[]) => setupSheetsPage(...a),
+}))
+
 import { setupConsole, TILE_IDS } from '../shell.ts'
 
 function makeMap() {
@@ -113,6 +118,10 @@ describe('setupConsole', () => {
 
   it('wires the search field', () => {
     expect(setupSearch).toHaveBeenCalledWith(map, parts)
+  })
+
+  it('wires the sheets page', () => {
+    expect(setupSheetsPage).toHaveBeenCalledWith(map, parts)
   })
 
   it('wires the instruments', () => {
