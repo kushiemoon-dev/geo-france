@@ -37,10 +37,16 @@ export function dominantBin(bins: readonly number[]): number {
   return max > 0 ? bins.indexOf(max) : -1
 }
 
-const polar = (deg: number, r: number): string => {
+/** Point at an azimuth (degrees clockwise from north) and radius, y axis pointing down. */
+export const polarPoint = (deg: number, r: number): [number, number] => {
   const a = (deg * Math.PI) / 180
-  return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`
+  return [r * Math.sin(a), -r * Math.cos(a)]
 }
+
+const polar = (deg: number, r: number): string =>
+  polarPoint(deg, r)
+    .map((v) => v.toFixed(1))
+    .join(',')
 
 /** SVG path of a 10 degree wedge (with a small gap on each side) of the given radius. */
 export function petalPath(index: number, radius: number): string {

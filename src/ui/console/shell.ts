@@ -4,6 +4,7 @@ import { initTabs } from './tabs.ts'
 import { startViewEmitter } from './view-emitter.ts'
 import { setupSearch } from './search.ts'
 import { setupSettingsPage } from './settings-page.ts'
+import { setupInstruments } from './instruments/index.ts'
 
 export const TILE_IDS = [
   'probe',
@@ -175,5 +176,6 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
   }
   setupSearch(map, parts)
   setupSettingsPage(map, parts)
+  setupInstruments(map, parts)
   return parts
 }

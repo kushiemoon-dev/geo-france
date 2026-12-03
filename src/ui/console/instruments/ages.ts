@@ -1,0 +1,105 @@
+import type * as maplibregl from 'maplibre-gl'
+import { bus } from '../../../core/events.ts'
+import { store } from '../../../core/state.ts'
+import type { Isolation } from '../../../core/types.ts'
+import { contrastText } from '../../../utils/contrast.ts'
+import { formatMa, percent } from '../../../utils/format.ts'
+import type { ViewContent } from '../../../utils/view-content.ts'
+import { h } from '../dom.ts'
+import type { TileParts } from '../shell.ts'
+import { unavailableNote } from './availability.ts'
+import { previewIsolation, restoreIsolation, sameTarget, toggleIsolation } from './isolation.ts'
+import { tweenNumber } from './tween.ts'
+
+const UNDATED_COLOR = '#b3b3b3'
+const MIN_UNDATED_SHARE = 0.005
+
+const targetOf = (el: HTMLElement): Isolation => ({ prop: 'AGE_UNIT', value: el.dataset.unit! })
+
+function row(
+  label: string,
+  share: number,
+  color: string,
+  width: number,
+  extra: Record<string, string> = {}
+): HTMLElement {
+  const bar = h('span', { class: 'age-barre' })
+  const attrs = { class: 'age', ...extra }
+  const content = [
+    h('span', { class: 'age-nom' }, label),
+    bar,
+    h('span', { class: 'age-part' }, percent(share)),
+  ]
+  const el =
+    'data-unit' in extra
+      ? h('button', { type: 'button', ...attrs }, ...content)
+      : h('div', attrs, ...content)
+  el.style.setProperty('--c', color)
+  el.style.setProperty('--t', contrastText(color))
+  el.style.setProperty('--l', `${width.toFixed(1)}%`)
+  return el
+}
+
+/** Ages present in the view, hover to isolate on the map, click to keep. */
+export function setupAges(map: maplibregl.Map, tile: TileParts): void {
+  const count = h('b', {}, '0')
+  const word = h('span', {}, ' périodes')
+  tile.title.replaceChildren('Âges dans la vue, ', count, word)
+  let last: ViewContent | null = null
+
+  const render = (view: ViewContent): void => {
+    last = view
+    tweenNumber(count, view.units.length)
+    word.textContent = view.units.length === 1 ? ' période' : ' périodes'
+    const hasUndated = view.undated > MIN_UNDATED_SHARE
+    const note =
+      unavailableNote() ??
+      (view.units.length === 0 && !hasUndated ? 'Aucune formation dans la vue.' : null)
+    if (note) {
+      tile.body.replaceChildren(h('p', { class: 'instrument-note' }, note))
+      return
+    }
+    const max = Math.max(...view.units.map((u) => u.share), view.undated, 0.01)
+    const isolated = store.getState().isolated
+    const items = view.units.map(({ unit, share }) => {
+      const pressed = sameTarget(isolated, { prop: 'AGE_UNIT', value: unit.key })
+      return h(
+        'li',
+        {},
+        row(unit.label.replace(/ \(.*\)$/, ''), share, unit.color, (share / max) * 100, {
+          'data-unit': unit.key,
+          'aria-pressed': String(pressed),
+          title: `${unit.label}, ${formatMa(unit.startMa, unit.endMa)}`,
+        })
+      )
+    })
+    if (hasUndated) {
+      items.push(
+        h('li', {}, row('Non daté', view.undated, UNDATED_COLOR, (view.undated / max) * 100))
+      )
+    }
+    const list = h(
+      'ul',
+      { class: `ages mesure${isolated?.prop === 'AGE_UNIT' ? ' isole' : ''}` },
+      ...items
+    )
+    tile.body.replaceChildren(list)
+  }
+
+  const unitButton = (e: Event): HTMLElement | null =>
+    (e.target as HTMLElement).closest<HTMLElement>('[data-unit]')
+
+  tile.body.addEventListener('mouseover', (e) => {
+    const button = unitButton(e)
+    if (button) previewIsolation(map, targetOf(button))
+  })
+  tile.body.addEventListener('mouseleave', () => restoreIsolation(map))
+  tile.body.addEventListener('click', (e) => {
+    const button = unitButton(e)
+    if (!button) return
+    toggleIsolation(map, targetOf(button))
+    if (last) render(last)
+  })
+
+  bus.on('view:change', render)
+}

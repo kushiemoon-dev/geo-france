@@ -144,6 +144,25 @@ describe('setupSearch', () => {
       expect(store.getState().tab).toBe('vue')
     })
 
+    it('stays closed when a slow IGN answer arrives after the pick', async () => {
+      let resolvePlaces: (p: Place[]) => void = () => {}
+      searchPlaces.mockImplementationOnce(() => new Promise<Place[]>((r) => (resolvePlaces = r)))
+      type('carhaix')
+      await vi.advanceTimersByTimeAsync(220)
+      results.querySelector<HTMLElement>('[role=option]')!.click()
+      resolvePlaces([carhaix])
+      await vi.advanceTimersByTimeAsync(0)
+      expect(results.hidden).toBe(true)
+    })
+
+    it('does not query the IGN once closed before the pause is over', async () => {
+      type('carhaix')
+      key('Escape')
+      await vi.advanceTimersByTimeAsync(400)
+      expect(searchPlaces).not.toHaveBeenCalled()
+      expect(results.hidden).toBe(true)
+    })
+
     it('flies to a picked place', async () => {
       searchPlaces.mockResolvedValue([carhaix])
       type('carhaix')

@@ -92,6 +92,10 @@ export function setupSearch(
   }
 
   const close = (): void => {
+    // Whatever is still pending (pause, request) must not reopen the list.
+    seq++
+    clearTimeout(timer)
+    controller?.abort()
     results.hidden = true
     input.setAttribute('aria-expanded', 'false')
   }

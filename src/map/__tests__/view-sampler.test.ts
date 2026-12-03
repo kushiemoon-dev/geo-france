@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
 import { store } from '../../core/state.ts'
-import { sampleView, peekAt, dipsInView, faultLinesInView } from '../view-sampler.ts'
+import {
+  sampleView,
+  peekAt,
+  dipsInView,
+  faultLinesInView,
+  legendFeatures,
+} from '../view-sampler.ts'
 
 type Feature = { properties: Record<string, unknown>; geometry?: unknown }
 
@@ -62,6 +68,22 @@ describe('peekAt', () => {
   it('returns null over nothing', () => {
     const map = makeMap(['geology-fill__bretagne'], () => [])
     expect(peekAt(asMap(map), [3, 4])).toBeNull()
+  })
+})
+
+describe('legendFeatures', () => {
+  it('queries the fill layers even in printed mode', () => {
+    store.setState({ mode: 'local', regionId: 'bretagne' })
+    const map = makeMap(['geology-fill__bretagne'], () => [{ properties: carb }])
+    expect(legendFeatures(asMap(map))).toHaveLength(1)
+    expect(map.queryRenderedFeatures.mock.calls[0]![0]).toEqual({
+      layers: ['geology-fill__bretagne'],
+    })
+  })
+
+  it('returns nothing without fill layers', () => {
+    store.setState({ mode: 'local', regionId: 'bretagne' })
+    expect(legendFeatures(asMap(makeMap([], () => [])))).toEqual([])
   })
 })
 

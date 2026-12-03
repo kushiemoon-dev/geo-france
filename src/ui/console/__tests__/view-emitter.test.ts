@@ -81,6 +81,16 @@ describe('startViewEmitter', () => {
     expect(received).toHaveBeenCalledTimes(1)
   })
 
+  it('measures again when the map goes idle, once symbols are placed', () => {
+    const { map, fire } = makeMap()
+    stop = startViewEmitter(map)
+    vi.advanceTimersByTime(200)
+    received.mockClear()
+    fire('idle')
+    vi.advanceTimersByTime(300)
+    expect(received).toHaveBeenCalledTimes(1)
+  })
+
   it('measures again after a region load or a mode change', () => {
     const { map } = makeMap()
     stop = startViewEmitter(map)

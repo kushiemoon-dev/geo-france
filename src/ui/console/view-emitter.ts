@@ -14,6 +14,8 @@ export function startViewEmitter(map: maplibregl.Map): () => void {
   const measure = debounce(() => bus.emit('view:change', sampleView(map)), MEASURE_DELAY_MS)
 
   map.on('moveend', measure)
+  // Symbols (dips) only become queryable once placed, after the tiles have drawn.
+  map.on('idle', measure)
   map.on('sourcedata', (e) => {
     if (e.isSourceLoaded && e.sourceId?.startsWith('geology-')) measure()
   })

@@ -42,6 +42,15 @@ export function peekAt(map: maplibregl.Map, point: maplibregl.PointLike): Peek |
   return { unit, notation: displayNotation(notation), name: readableName(descr).name }
 }
 
+/**
+ * Formations on screen whatever the mode: in printed mode the fills are
+ * transparent but still queryable, which feeds the printed-map legend.
+ */
+export function legendFeatures(map: maplibregl.Map): { properties: Record<string, unknown> }[] {
+  const layers = activeLayers(map, ['geology-fill'])
+  return layers.length === 0 ? [] : map.queryRenderedFeatures({ layers })
+}
+
 /** Measured dips on screen, once per location. */
 export function dipsInView(map: maplibregl.Map): { azimut: number; pendage: number }[] {
   const layers = isVectorMode() ? activeLayers(map, ['dip-points']) : []
