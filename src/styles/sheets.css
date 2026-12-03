@@ -1,0 +1,47 @@
+.feuille {
+  display: grid;
+  grid-template-columns: 3.2em 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--geo-border);
+}
+
+.feuille:hover,
+.feuille.ici {
+  background: var(--geo-bg-elevated);
+}
+
+.feuille.ici button {
+  font-weight: 700;
+}
+
+.feuille .numero {
+  font-variant-numeric: tabular-nums;
+  color: var(--geo-text-secondary);
+}
+
+.feuille button {
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.feuille button:hover {
+  text-decoration-color: currentcolor;
+}
+
+.feuille a {
+  font-size: 12.5px;
+  color: var(--geo-text-secondary);
+}
+
+.feuille a:hover {
+  color: var(--geo-text-primary);
+}
+
+.feuilles .reste {
+  padding: 10px 14px;
+  color: var(--geo-text-secondary);
+}

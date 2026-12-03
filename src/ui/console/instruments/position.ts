@@ -1,5 +1,5 @@
 import type * as maplibregl from 'maplibre-gl'
-import { SHEETS, type Sheet } from '../../../config/notices.ts'
+import type { Sheet } from '../../../config/notices.ts'
 import { getRegion, isRasterRegion } from '../../../config/regions.ts'
 import { bus } from '../../../core/events.ts'
 import { store } from '../../../core/state.ts'
@@ -7,12 +7,10 @@ import { setMapMode } from '../../../map/map-mode.ts'
 import { goToSheet } from '../../../map/navigate.ts'
 import { focusSheet } from '../../../map/sheets-layer.ts'
 import { mapScale } from '../../../utils/map-scale.ts'
-import { findSheetAtPoint } from '../../../utils/sheet-at-point.ts'
-import { filterSheetsInView } from '../../../utils/sheets-in-view.ts'
+import { sheetAtCenter, sheetsInView } from '../../../map/view-sheets.ts'
 import { h } from '../dom.ts'
 import type { TileParts } from '../shell.ts'
 
-const SHEET_MIN_ZOOM = 9.6
 const SCALE_TARGET_PX = 140
 
 /** Scale, and the printed sheet at the centre of the map with its actions. */
@@ -24,13 +22,6 @@ export function setupPosition(map: maplibregl.Map, tile: TileParts): void {
   tile.body.replaceChildren(ratio, h('div', { class: 'echelle' }, bar, length), here)
 
   let shownKey = ''
-
-  const sheetsInView = (regionId: string): number => {
-    const b = map.getBounds()
-    const only = regionId === 'france' ? undefined : regionId
-    return filterSheetsInView(SHEETS, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], only)
-      .length
-  }
 
   const renderSheet = (sheet: Sheet, local: boolean): void => {
     const toggleLabel = local ? 'Carte interactive' : 'Feuille imprimée'
@@ -52,7 +43,7 @@ export function setupPosition(map: maplibregl.Map, tile: TileParts): void {
   }
 
   const renderRegion = (regionId: string, raster: boolean): void => {
-    const n = raster ? 0 : sheetsInView(regionId)
+    const n = sheetsInView(map).length
     here.replaceChildren(
       ...(raster
         ? []
@@ -70,8 +61,7 @@ export function setupPosition(map: maplibregl.Map, tile: TileParts): void {
 
     const { regionId, mode } = store.getState()
     const raster = isRasterRegion(regionId)
-    const sheet =
-      !raster && map.getZoom() >= SHEET_MIN_ZOOM ? findSheetAtPoint(SHEETS, c.lng, c.lat) : null
+    const sheet = sheetAtCenter(map)
     focusSheet(map, sheet?.sheet ?? null)
 
     const key = `${sheet?.sheet ?? ''}|${mode}|${regionId}`

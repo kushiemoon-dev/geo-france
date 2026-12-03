@@ -1,0 +1,100 @@
+import type * as maplibregl from 'maplibre-gl'
+import type { Sheet } from '../../config/notices.ts'
+import { isRasterRegion, rasterNoticeText } from '../../config/regions.ts'
+import { bus } from '../../core/events.ts'
+import { store } from '../../core/state.ts'
+import { goToSheet } from '../../map/navigate.ts'
+import { focusSheet } from '../../map/sheets-layer.ts'
+import { sheetAtCenter, sheetsInView } from '../../map/view-sheets.ts'
+import { debounce } from '../../utils/debounce.ts'
+import { h } from './dom.ts'
+import type { ConsoleParts } from './shell.ts'
+
+const MAX_ROWS = 60
+const REFRESH_DELAY_MS = 200
+
+function sheetRow(sheet: Sheet, current: Sheet | null): HTMLElement {
+  return h(
+    'li',
+    { class: `feuille${sheet.sheet === current?.sheet ? ' ici' : ''}`, 'data-sheet': sheet.sheet },
+    h('span', { class: 'numero' }, sheet.sheet),
+    h('button', { type: 'button' }, sheet.name),
+    h(
+      'a',
+      {
+        href: sheet.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        'aria-label': `Notice de la feuille ${sheet.name} (PDF)`,
+      },
+      'notice PDF'
+    )
+  )
+}
+
+/** The sheets and notices of the area: hover outlines one on the map, a click frames it. */
+export function setupSheetsPage(
+  map: maplibregl.Map,
+  { pages, sheetsCount }: Pick<ConsoleParts, 'pages' | 'sheetsCount'>
+): void {
+  const page = pages.sheets
+  const list = h('ul', { class: 'feuilles' })
+  page.replaceChildren(
+    h(
+      'p',
+      { class: 'page-aide' },
+      'Survolez pour voir le contour, cliquez pour cadrer la feuille.'
+    ),
+    list
+  )
+
+  let shown: readonly Sheet[] = []
+
+  const render = (): void => {
+    const { regionId } = store.getState()
+    if (isRasterRegion(regionId)) {
+      shown = []
+      sheetsCount.textContent = ''
+      list.replaceChildren(
+        h('li', { class: 'reste' }, rasterNoticeText(regionId)),
+        h('li', { class: 'reste' }, 'Pas de découpage au 1/50 000 pour ce territoire.')
+      )
+      return
+    }
+    const sheets = sheetsInView(map)
+    const current = sheetAtCenter(map)
+    shown = sheets.slice(0, MAX_ROWS)
+    sheetsCount.textContent = String(sheets.length)
+    const rows = shown.map((s) => sheetRow(s, current))
+    if (sheets.length > MAX_ROWS) {
+      rows.push(
+        h(
+          'li',
+          { class: 'reste' },
+          `et ${sheets.length - MAX_ROWS} autres : zoomez pour les lister.`
+        )
+      )
+    }
+    list.replaceChildren(...rows)
+  }
+
+  const sheetOf = (e: Event): Sheet | undefined => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-sheet]')?.dataset.sheet
+    return shown.find((s) => s.sheet === id)
+  }
+
+  list.addEventListener('mouseover', (e) => {
+    const sheet = sheetOf(e)
+    if (sheet) focusSheet(map, sheet.sheet)
+  })
+  page.addEventListener('mouseleave', () => focusSheet(map, sheetAtCenter(map)?.sheet ?? null))
+  list.addEventListener('click', (e) => {
+    const sheet = sheetOf(e)
+    if (sheet && (e.target as HTMLElement).tagName === 'BUTTON') void goToSheet(map, sheet)
+  })
+
+  map.on('moveend', debounce(render, REFRESH_DELAY_MS))
+  bus.on('region:loaded', render)
+  bus.on('mode:change', render)
+  render()
+}
