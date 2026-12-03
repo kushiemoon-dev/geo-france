@@ -817,7 +817,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     origin: 'detritique',
     facies: 'Brèche à éléments anguleux',
     texture: 'Grossière, anguleuse',
-    image: '/images/rocks/breche.jpg',
+    image: '/images/rocks/breche-pyrenees.jpg',
     imageStatus: 'verified',
     minerals: [
       { name: 'quartz', percent: '40%' },
@@ -861,7 +861,7 @@ const ROCK_DB: Record<string, RockInfo> = {
     origin: 'fluviatile',
     facies: 'Limon argileux',
     texture: 'Fine, plastique',
-    image: '/images/rocks/limon.jpg',
+    image: '/images/rocks/limon-loess.jpg',
     imageStatus: 'verified',
     minerals: [
       { name: 'quartz', percent: '40%' },

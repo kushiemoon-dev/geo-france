@@ -29,6 +29,29 @@ describe('getRockInfo', () => {
   })
 })
 
+describe('photos of loose and brecciated rocks', () => {
+  it('shows a real loess sample for the limon, not a glacial lake', () => {
+    const info = getRockInfo('limon')!
+    expect(info.image).toBe('/images/rocks/limon-loess.jpg')
+    expect(info.imageSource?.title).toBe('File:Löss 1.jpg')
+    expect(info.imageSource?.license).toBe('CC BY-SA 4.0')
+    expect(info.imageSource?.title).not.toMatch(/Peyto|RockFlour/)
+  })
+
+  it('shows a terrestrial breccia for the brèche, not a lunar sample', () => {
+    const info = getRockInfo('breche')!
+    expect(info.image).toBe('/images/rocks/breche-pyrenees.jpg')
+    expect(info.imageSource?.title).toMatch(/Pyrenees/)
+    expect(info.imageSource?.author).toBe('James St. John')
+    expect(info.imageSource?.title).not.toMatch(/Lunar/i)
+  })
+
+  it('uses new file names: the old ones are cached for a year by visitors', () => {
+    expect(getRockInfo('limon')!.image).not.toBe('/images/rocks/limon.jpg')
+    expect(getRockInfo('breche')!.image).not.toBe('/images/rocks/breche.jpg')
+  })
+})
+
 describe('hasUsableImage', () => {
   it('retourne false si info undefined', () => {
     expect(hasUsableImage(undefined)).toBe(false)
