@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.5.0 (2026-12-03)
+
+### New features
+- Formations are coloured by their ICS age unit. The age is read from the BRGM description first, then from the notation, and the formation stays grey when neither gives one. The scale now has the Icartian and splits the Neogene (Miocene, Pliocene) and the Quaternary (Pleistocene, Holocene). The "Roches cristallines" entry is gone: a Carboniferous and a Permian granite have different colours.
+- The rock type (plutonic, metamorphic, volcanic, oceanic crust, impact) is read from the words of the BRGM description and drawn as a pattern over the age colour.
+- Guadeloupe, Martinique, Guyane, La Réunion and Mayotte are in the region selector under "Outre-mer", shown as the BRGM printed geological maps through WMS (BRGM publishes no vector data for them). The formation panel, notices, legend, layer controls and local mode are off there, with a notice.
+- The national legend is built from the same table as the colours, and the local legend sorts the formations by age and hides water and ice.
+
+### Fixes
+- Accents on every displayed label (regions, periods, stages, minerals, legend titles). A test fails when a label loses its accent.
+- The age of a description is the first dated mention in parentheses, semicolons separate mentions, and compound intervals (Mio-Pliocene, Cambro-Ordovician) cover both ends.
+- The age bar of the formation panel has the colour of the map, and a formation without a paragraph of its own no longer shows the fossils of the whole sheet.
+- Rivers and lakes (notation `hydro`) were dated and coloured as Carboniferous.
+- A region that finishes loading after another one was picked no longer shows on top of it, and the region selector follows the loaded region, also with `?region=`.
+- The formation panel closes on Escape even after another key was pressed, and map clicks only query layers that exist. The notices list only the sheets of the current region outside the national view.
+
+### Internal
+- The 13 PMTiles were rebuilt with two new attributes on the geology layer, `AGE_UNIT` and `ROCK_TYPE`, added by `scripts/annotate-geology.mjs` (run by `scripts/convert.sh`). The map falls back on the notation for tiles that do not carry them.
+- `scripts/audit-descr-ages.mjs` reports, per region, where the age of each formation comes from (`docs/descr-age-coverage.md`). `docs/age-classification-notes.md` documents the edge cases, and `docs/recette-audit.md` the review of the map against the reference sites.
+
 ## v2.4.1 (2026-09-24)
 
 ### Fixes
