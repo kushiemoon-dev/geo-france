@@ -76,29 +76,19 @@ const paintOf = (id: string): Record<string, unknown> =>
     .paint as Record<string, unknown>
 
 describe('console rendering', () => {
-  it('draws formations at the shared fill opacity', () => {
-    expect(FILL_OPACITY).toBe(0.8)
+  it('draws formations at the original fill opacity, so the basemap shows through as before', () => {
+    expect(FILL_OPACITY).toBe(0.65)
     expect(paintOf('geology-fill__bretagne')['fill-opacity']).toBe(FILL_OPACITY)
   })
 
-  it('fades thin contours with the zoom instead of hiding them below a minzoom', () => {
+  it('draws contours at a fixed width and opacity at every zoom, as before', () => {
     const outline = createLayersForRegion('bretagne').find(
       (l) => l.id === 'geology-outline__bretagne'
     ) as unknown as Record<string, unknown>
     expect(outline.minzoom).toBeUndefined()
     const paint = outline.paint as Record<string, unknown>
-    expect(paint['line-width']).toBe(0.4)
-    expect(paint['line-opacity']).toEqual([
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      6,
-      0.05,
-      9,
-      0.22,
-      12,
-      0.6,
-    ])
+    expect(paint['line-width']).toBe(0.5)
+    expect(paint['line-opacity']).toBe(0.6)
   })
 
   it('keeps faults at 1 px below zoom 8 so they read on the national view, thicker when zoomed in', () => {

@@ -2,7 +2,7 @@ import type { LayerSpecification } from 'maplibre-gl'
 import { buildColorExpression } from '../utils/colors.ts'
 import { rockPatternExpression } from './rock-patterns.ts'
 
-export const FILL_OPACITY = 0.8
+export const FILL_OPACITY = 0.65
 export const HIGHLIGHT_COLOR = '#B5281C'
 // Faults stay 1 px thick on the national view (below zoom 8) so they read there.
 const FAULT_WIDTH = ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 3] as never
@@ -38,8 +38,8 @@ const geologyOutlineLayer: LayerSpecification = {
   'source-layer': 'L_FGEOL',
   paint: {
     'line-color': '#333333',
-    'line-width': 0.4,
-    'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.05, 9, 0.22, 12, 0.6] as never,
+    'line-width': 0.5,
+    'line-opacity': 0.6,
   },
 }
 
