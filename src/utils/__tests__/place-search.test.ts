@@ -1,0 +1,88 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import type { Sheet } from '../../config/notices.ts'
+import { searchSheets, parsePlaces, searchPlaces } from '../place-search.ts'
+
+const sheet = (n: string, name: string): Sheet =>
+  ({ sheet: n, name, brgmName: name, url: '', regions: ['bretagne'], bbox: [0, 0, 1, 1] }) as Sheet
+
+const SHEETS = [
+  sheet('0277', 'Carhaix-Plouguer'),
+  sheet('0100', 'Plouguerneau'),
+  sheet('0420', 'Château-Salins'),
+  sheet('0555', 'Saint-Carhaix'),
+]
+
+describe('searchSheets', () => {
+  it('needs at least two characters', () => {
+    expect(searchSheets(SHEETS, 'c', 5)).toEqual([])
+    expect(searchSheets(SHEETS, ' ', 5)).toEqual([])
+  })
+
+  it('lists names starting with the query before names containing it', () => {
+    expect(searchSheets(SHEETS, 'carh', 5).map((s) => s.sheet)).toEqual(['0277', '0555'])
+  })
+
+  it('ignores accents and case, and matches the sheet number', () => {
+    expect(searchSheets(SHEETS, 'CHATEAU', 5).map((s) => s.sheet)).toEqual(['0420'])
+    expect(searchSheets(SHEETS, '0277', 5).map((s) => s.sheet)).toEqual(['0277'])
+  })
+
+  it('caps the number of results', () => {
+    expect(searchSheets(SHEETS, 'pl', 1)).toHaveLength(1)
+  })
+})
+
+describe('parsePlaces', () => {
+  it('keeps well formed results', () => {
+    expect(
+      parsePlaces({
+        status: 'OK',
+        results: [{ x: -3.5, y: 48.2, fulltext: 'Carhaix, 29', kind: 'commune' }],
+      })
+    ).toEqual([{ label: 'Carhaix, 29', kind: 'commune', lng: -3.5, lat: 48.2 }])
+  })
+
+  it('drops entries with missing or wrongly typed fields', () => {
+    expect(
+      parsePlaces({
+        results: [
+          { x: '1', y: 2, fulltext: 'a' },
+          { x: 1, y: 2 },
+          { x: 1, y: 2, fulltext: 42 },
+          { x: 1, y: 2, fulltext: 'ok' },
+        ],
+      })
+    ).toEqual([{ label: 'ok', kind: '', lng: 1, lat: 2 }])
+  })
+
+  it('returns an empty list for an unexpected shape', () => {
+    expect(parsePlaces(null)).toEqual([])
+    expect(parsePlaces('x')).toEqual([])
+    expect(parsePlaces({ results: 3 })).toEqual([])
+  })
+})
+
+describe('searchPlaces', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('calls the IGN completion endpoint with the encoded query', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ results: [{ x: 1, y: 2, fulltext: 'Lieu' }] }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const signal = new AbortController().signal
+    const places = await searchPlaces('saint brieuc', signal)
+    expect(places).toHaveLength(1)
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(url).toContain('https://data.geopf.fr/geocodage/completion/')
+    expect(url).toContain('text=saint%20brieuc')
+    expect(url).toContain('maximumResponses=5')
+    expect(init.signal).toBe(signal)
+  })
+
+  it('returns an empty list on a non-ok response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+    expect(await searchPlaces('x', new AbortController().signal)).toEqual([])
+  })
+})
