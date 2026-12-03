@@ -9,7 +9,7 @@ Source : Wikimedia Commons
 - **argilite.jpg** : "File:Argillite.JPG" — © Gbuchana (talk) (Uploads) (Public domain) — https://commons.wikimedia.org/wiki/File%3AArgillite.JPG
 - **arkose.jpg** : "File:Granite and arkose (GeoDIL number - 2).jpg" — © Dexter Perkins (CC0) — https://commons.wikimedia.org/wiki/File%3AGranite%20and%20arkose%20(GeoDIL%20number%20-%202).jpg
 - **basalte.jpg** : "File:Basalt paving Assomada.jpg" — © Cayambe (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File%3ABasalt%20paving%20Assomada.jpg
-- **breche.jpg** : "File:Lunar sample 79135 photo S73-15443.jpg" — © NASA (Lunar Receiving Laboratory) (Public domain) — https://commons.wikimedia.org/wiki/File%3ALunar%20sample%2079135%20photo%20S73-15443.jpg
+- **breche-pyrenees.jpg** : "File:Tectonic breccia ("French Grand Antique Marble") (quarry at Aubert, Pyrenees Mountains, France).jpg" — © James St. John (CC BY 2.0) — https://commons.wikimedia.org/wiki/File%3ATectonic_breccia_(%22French_Grand_Antique_Marble%22)_(quarry_at_Aubert%2C_Pyrenees_Mountains%2C_France).jpg
 - **calcaire.jpg** : "File:Limestone Formation In Waitomo.jpg" — © Ingolfson (Public domain) — https://commons.wikimedia.org/wiki/File%3ALimestone%20Formation%20In%20Waitomo.jpg
 - **cinerite.jpg** : "File:Rhyolite tuff of Smith Rock.jpg" — © Jstuby (CC0) — https://commons.wikimedia.org/wiki/File%3ARhyolite%20tuff%20of%20Smith%20Rock.jpg
 - **conglomerat.jpg** : "File:Conglomérat.jpg" — © AS (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File%3AConglom%C3%A9rat.jpg
@@ -27,7 +27,7 @@ Source : Wikimedia Commons
 - **gres.jpg** : "File:Fractured sandstone in the Nopah Range.jpg" — © Thomas Farley (CC0) — https://commons.wikimedia.org/wiki/File%3AFractured%20sandstone%20in%20the%20Nopah%20Range.jpg
 - **greze.jpg** : "File:Grèze.jpg" — © Laurent06 (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File%3AGr%C3%A8ze.jpg
 - **leucogranite.jpg** : "File:Leucogranite in Lewisianoid Rock - geograph.org.uk - 3106733.jpg" — © Anne Burgess (CC BY-SA 2.0) — https://commons.wikimedia.org/wiki/File%3ALeucogranite%20in%20Lewisianoid%20Rock%20-%20geograph.org.uk%20-%203106733.jpg
-- **limon.jpg** : "File:RockFlourPeytoLake.jpg" — © Fairsing (Public domain) — https://commons.wikimedia.org/wiki/File%3ARockFlourPeytoLake.jpg
+- **limon-loess.jpg** : "File:Löss 1.jpg" — © Sciencia58 (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File%3AL%C3%B6ss_1.jpg
 - **loess.jpg** : "File:Sandy coloured loess marking the locations of two dissolution pipes - geograph.org.uk - 6775539.jpg" — © Andrew Diack (CC BY-SA 2.0) — https://commons.wikimedia.org/wiki/File%3ASandy%20coloured%20loess%20marking%20the%20locations%20of%20two%20dissolution%20pipes%20-%20geograph.org.uk%20-%206775539.jpg
 - **lumachelle.jpg** : "File:Bivalve coquina limestone Odessa.jpg" — © Lumasella (CC BY-SA 3.0) — https://commons.wikimedia.org/wiki/File%3ABivalve%20coquina%20limestone%20Odessa.jpg
 - **micaschiste.jpg** : "File:Micaschiste dans le jardin alpin La Linnaea.jpg" — © Arkelin (CC BY 4.0) — https://commons.wikimedia.org/wiki/File%3AMicaschiste%20dans%20le%20jardin%20alpin%20La%20Linnaea.jpg
