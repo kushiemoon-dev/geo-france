@@ -1,18 +1,19 @@
 :root {
   /* Dark theme (default) */
-  --geo-bg-primary: #1c1714;
-  --geo-bg-panel: #231d17;
-  --geo-bg-elevated: #2a2118;
+  --geo-bg-primary: #0b0d0f;
+  --geo-bg-panel: #121518;
+  --geo-bg-elevated: #1c2125;
 
-  --geo-border: #3d3229;
+  --geo-border: #2a3136;
 
-  --geo-text-primary: #f5e6d3;
-  --geo-text-secondary: #c4b098;
-  --geo-text-muted: #8b7355;
+  --geo-text-primary: #f3f4f4;
+  --geo-text-secondary: #98a1a8;
+  --geo-text-muted: #98a1a8;
 
-  --geo-accent: #d97706;
-  --geo-accent-strong: #b45309;
-  --geo-link: #d97706;
+  --geo-accent: #f3f4f4;
+  --geo-accent-strong: #f3f4f4;
+  --geo-link: #f3f4f4;
+  --geo-fault: #ff6b5e;
   --geo-danger: #dc2626;
 
   --geo-space-xs: 4px;
@@ -27,40 +28,30 @@
   --geo-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   --geo-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
 
-  --geo-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --geo-pupitre: 184px;
+  --geo-ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --geo-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --geo-font: Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
 }
 
-/* Light theme — paper map aesthetic */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --geo-bg-primary: #f0e8dc;
-    --geo-bg-panel: #faf6f0;
-    --geo-bg-elevated: #ffffff;
-    --geo-border: #c8b89a;
-    --geo-text-primary: #2a1f14;
-    --geo-text-secondary: #5c4a35;
-    --geo-text-muted: #8b7355;
-    --geo-accent: #b45309;
-    --geo-accent-strong: #92400e;
-    --geo-link: #b45309;
-    --geo-danger: #dc2626;
-    --geo-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    --geo-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.18);
+@media (max-width: 620px) {
+  :root {
+    --geo-pupitre: 176px;
   }
 }
 
 [data-theme='light'] {
-  --geo-bg-primary: #f0e8dc;
-  --geo-bg-panel: #faf6f0;
-  --geo-bg-elevated: #ffffff;
-  --geo-border: #c8b89a;
-  --geo-text-primary: #2a1f14;
-  --geo-text-secondary: #5c4a35;
-  --geo-text-muted: #8b7355;
-  --geo-accent: #b45309;
-  --geo-accent-strong: #92400e;
-  --geo-link: #b45309;
-  --geo-danger: #dc2626;
+  --geo-bg-primary: #eeefed;
+  --geo-bg-panel: #ffffff;
+  --geo-bg-elevated: #f1f2f0;
+  --geo-border: #dcdfdd;
+  --geo-text-primary: #14171a;
+  --geo-text-secondary: #596066;
+  --geo-text-muted: #596066;
+  --geo-accent: #14171a;
+  --geo-accent-strong: #14171a;
+  --geo-link: #14171a;
+  --geo-fault: #b5281c;
   --geo-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   --geo-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.18);
 }

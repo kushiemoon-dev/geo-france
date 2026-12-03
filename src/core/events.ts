@@ -7,6 +7,7 @@ type EventMap = {
   'layer:toggle': { layerId: string; visible: boolean }
   'detail:open': { feature: unknown }
   'detail:close': void
+  'theme:change': { theme: 'dark' | 'light' }
 }
 
 type Handler<T> = T extends void ? () => void : (data: T) => void

@@ -1,5 +1,12 @@
 # Font Attributions
 
+## Inter (interface)
+
+- **Source**: [rsms/inter](https://github.com/rsms/inter), release 4.x
+- **File**: `inter/InterVariable.woff2` (variable font, upright only)
+- **Licence**: [SIL Open Font License 1.1](https://scripts.sil.org/OFL), text in `inter/LICENSE.txt`
+- **Copyright**: The Inter Project Authors
+
 ## Noto Sans Regular
 
 - **Source**: [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets)
