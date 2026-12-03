@@ -179,7 +179,13 @@ export function setupSearch(
       el.setAttribute('aria-selected', String(i === cursor))
       if (i === cursor) {
         input.setAttribute('aria-activedescendant', el.id)
-        el.scrollIntoView?.({ block: 'nearest' })
+        // Scroll the list itself: scrollIntoView would also move hidden ancestors.
+        const top = el.offsetTop
+        const bottom = top + el.offsetHeight
+        if (top < results.scrollTop) results.scrollTop = top
+        else if (bottom > results.scrollTop + results.clientHeight) {
+          results.scrollTop = bottom - results.clientHeight
+        }
       }
     })
   }

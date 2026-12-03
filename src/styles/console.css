@@ -8,7 +8,7 @@ body {
   position: relative;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
   background: var(--geo-bg-primary);
 }
 
@@ -136,8 +136,12 @@ body {
 .instrument {
   flex: none;
   min-width: 0;
+  min-height: 0;
   padding: 16px 16px 10px;
   border-right: 1px solid var(--geo-border);
+  /* A tile taller than the panel scrolls on its own instead of being cut. */
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .instrument h2 {
