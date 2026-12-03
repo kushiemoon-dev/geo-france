@@ -69,6 +69,8 @@ export function setupSearch(
         type: 'button',
         role: 'option',
         id: `resultat-${index}`,
+        // Focus stays on the field; the options are reached with the arrow keys.
+        tabindex: '-1',
         'aria-selected': 'false',
         'data-i': index,
       },

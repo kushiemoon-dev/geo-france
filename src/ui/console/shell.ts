@@ -76,7 +76,13 @@ function buildTopBar(): {
     'aria-controls': 'resultats',
     'aria-autocomplete': 'list',
   })
-  const results = h('div', { id: 'resultats', class: 'resultats', role: 'listbox', hidden: true })
+  const results = h('div', {
+    id: 'resultats',
+    class: 'resultats',
+    role: 'listbox',
+    tabindex: '-1',
+    hidden: true,
+  })
   const count = h('span', { id: 'nb-feuilles' })
   const tab = (target: string, ...label: (Node | string)[]): HTMLElement =>
     h(
@@ -151,7 +157,8 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
   zoom.children[0]!.addEventListener('click', () => map.zoomIn())
   zoom.children[1]!.addEventListener('click', () => map.zoomOut())
   const { drawer, pages } = buildDrawer()
-  mapEl.append(note, header, zoom, drawer)
+  // Before the canvas: search, tabs and zoom come first in the tab order.
+  mapEl.prepend(note, header, zoom, drawer)
 
   const tiles = Object.fromEntries(TILE_IDS.map((id, i) => [id, buildTile(id, i)])) as Record<
     TileId,
