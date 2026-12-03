@@ -76,9 +76,17 @@ export function dipsInView(map: maplibregl.Map): { azimut: number; pendage: numb
 export function faultLinesInView(map: maplibregl.Map): LineCoords[] {
   const layers = isVectorMode() ? activeLayers(map, ['faults-major', 'faults-minor']) : []
   if (layers.length === 0) return []
-  return map.queryRenderedFeatures({ layers }).flatMap((f) => {
+  const lines = map.queryRenderedFeatures({ layers }).flatMap((f) => {
     const g = f.geometry
     if (g.type === 'LineString') return [g.coordinates]
     return g.type === 'MultiLineString' ? g.coordinates : []
+  })
+  // A fault cut by a tile border is returned once per tile: count identical lines once.
+  const seen = new Set<string>()
+  return lines.filter((line) => {
+    const key = JSON.stringify(line)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
   })
 }

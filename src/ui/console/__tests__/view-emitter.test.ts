@@ -17,11 +17,14 @@ type Handler = (e?: unknown) => void
 
 function makeMap() {
   const handlers = new Map<string, Handler>()
+  const off = vi.fn()
   return {
+    off,
     map: {
       on: vi.fn((event: string, h: Handler) => {
         handlers.set(event, h)
       }),
+      off,
     } as unknown as maplibregl.Map,
     fire: (event: string, arg?: unknown) => handlers.get(event)?.(arg),
   }
@@ -89,6 +92,31 @@ describe('startViewEmitter', () => {
     fire('idle')
     vi.advanceTimersByTime(300)
     expect(received).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores idle events caused by repaints only, such as hovering an age', () => {
+    const { map, fire } = makeMap()
+    stop = startViewEmitter(map)
+    vi.advanceTimersByTime(200)
+    fire('idle')
+    vi.advanceTimersByTime(300)
+    received.mockClear()
+    fire('idle')
+    vi.advanceTimersByTime(300)
+    expect(received).not.toHaveBeenCalled()
+    fire('moveend')
+    vi.advanceTimersByTime(300)
+    received.mockClear()
+    fire('idle')
+    vi.advanceTimersByTime(300)
+    expect(received).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops listening to the map as well as to the bus', () => {
+    const { map, off } = makeMap()
+    const stopNow = startViewEmitter(map)
+    stopNow()
+    expect(off.mock.calls.map((c) => c[0]).sort()).toEqual(['idle', 'moveend', 'sourcedata'])
   })
 
   it('measures again after a region load or a mode change', () => {

@@ -2,7 +2,8 @@ import { bus } from '../../core/events.ts'
 import { store } from '../../core/state.ts'
 import type { Tab } from '../../core/types.ts'
 
-const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 let drawer: HTMLElement | null = null
 let opener: HTMLElement | null = null
