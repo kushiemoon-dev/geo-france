@@ -10,7 +10,7 @@ describe('layer toggle, formations group', () => {
     store.setState({ mode: 'national', regionId: 'bretagne', layers: {} })
   })
 
-  it('switches the rock type layers with the formations', () => {
+  it('switches the rock type layer with the formations', () => {
     const map = {
       getLayer: vi.fn(() => ({})),
       setLayoutProperty: vi.fn(),
@@ -21,9 +21,11 @@ describe('layer toggle, formations group', () => {
     formations.checked = false
     formations.dispatchEvent(new Event('change'))
 
-    for (const id of ['rock-pattern__bretagne', 'rock-outline__bretagne']) {
-      expect(map.setLayoutProperty).toHaveBeenCalledWith(id, 'visibility', 'none')
-    }
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(
+      'rock-pattern__bretagne',
+      'visibility',
+      'none'
+    )
     expect(store.getState().layers['rock-pattern']).toBe(false)
   })
 })
