@@ -47,8 +47,50 @@ describe('buildLegendEntries', () => {
       feat({ NOTATION: 'yyy', DESCR: 'a' }),
     ])
     expect(entries.map((e) => e.notation)).toEqual(['p', 'c1c', 'n', 'j3', 'yyy', 'zzz'])
-    expect(entries[0]?.ageStartMa).toBe(5.33)
+    expect(entries[0]?.ageStartMa).toBe(5.333)
     expect(entries[4]?.ageStartMa).toBeNull()
+  })
+
+  it('sorts from the youngest to the oldest age unit: j7 (Tithonien) before j1 (Hettangien)', () => {
+    const entries = buildLegendEntries([
+      feat({ NOTATION: 'j1', DESCR: 'Calcaires' }),
+      feat({ NOTATION: 'j7', DESCR: 'Calcaires' }),
+      feat({ NOTATION: 'c2', DESCR: 'Craies' }),
+    ])
+    expect(entries.map((e) => e.notation)).toEqual(['c2', 'j7', 'j1'])
+  })
+
+  it('takes the age from DESCR before the notation', () => {
+    const entries = buildLegendEntries([
+      feat({ NOTATION: 'j1', DESCR: 'Schistes (Cambrien)' }),
+      feat({ NOTATION: 'j7', DESCR: 'Calcaires' }),
+    ])
+    expect(entries.map((e) => e.notation)).toEqual(['j7', 'j1'])
+    expect(entries[1]?.ageStartMa).toBe(538.8)
+  })
+
+  it('falls back on the notation age when no unit fits (Mz overflows every unit)', () => {
+    const entries = buildLegendEntries([feat({ NOTATION: 'Mz', DESCR: 'Roches mésozoïques' })])
+    expect(entries[0]?.ageStartMa).toBe(251.9)
+  })
+
+  it('leaves the hydrographic entities out: HYDRO, GLB and hydrographie', () => {
+    const entries = buildLegendEntries([
+      feat({ NOTATION: 'HYDRO', DESCR: "Réseau hydrographique, étendues d'eau" }),
+      feat({ NOTATION: 'hydrographie', DESCR: 'Hydrographie' }),
+      feat({ NOTATION: 'GLB', DESCR: 'Glacier' }),
+      feat({ NOTATION: 'hydro', DESCR: 'Réseau hydrographique' }),
+      feat({ NOTATION: 'j3', DESCR: 'Calcaires' }),
+    ])
+    expect(entries.map((e) => e.notation)).toEqual(['j3'])
+  })
+
+  it('keeps the marine part ° in the legend', () => {
+    const entries = buildLegendEntries([
+      feat({ NOTATION: '°', DESCR: 'Partie marine : fonds rocheux, îlots en mer' }),
+    ])
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.ageStartMa).toBeNull()
   })
 
   it('displays Greek letters and tolerates a missing notation', () => {

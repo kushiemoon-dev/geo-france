@@ -222,6 +222,53 @@ describe('detail-panel — filtrage fossiles Précambrien', () => {
     expect(panel!.innerHTML).toContain('fossil-group')
   })
 
+  it("filtre les fossiles avec l'âge du DESCR quand il est daté (Cambrien malgré une notation jurassique)", async () => {
+    vi.mocked(extractFossils).mockReturnValueOnce({})
+    vi.mocked(getEnrichedFossils).mockResolvedValueOnce({
+      ammonites: ['ammonite'],
+      trilobites: ['trilobite'],
+    })
+    const { openDetailPanel } = await import('../detail-panel.ts')
+    openDetailPanel({
+      properties: { NOTATION: 'j3', DESCR: 'Grès et schistes à trilobites (Cambrien)' },
+    } as never)
+    await panelReady()
+    const panel = document.querySelector('.detail-panel')!
+    expect(panel.innerHTML).toContain('trilobite')
+    expect(panel.innerHTML).not.toContain('ammonite')
+  })
+
+  it('ne rend PAS la section Fossiles pour un granite reconnu par son DESCR, sans notation cristalline', async () => {
+    const { openDetailPanel } = await import('../detail-panel.ts')
+    openDetailPanel({
+      properties: { NOTATION: 'j3', DESCR: 'Monzogranites calco-alcalins' },
+    } as never)
+    await panelReady()
+    expect(document.querySelector('.detail-panel')!.innerHTML).not.toContain('Fossiles')
+  })
+
+  it("colore la barre d'âge comme la carte, par l'unité d'âge du DESCR", async () => {
+    const { openDetailPanel } = await import('../detail-panel.ts')
+    openDetailPanel({ properties: { NOTATION: 'j3', DESCR: 'Grès rouges (Permien)' } } as never)
+    await panelReady()
+    const bar = document.querySelector<HTMLElement>('.popup-age-bar')!
+    expect(bar.getAttribute('style')?.toUpperCase()).toContain('#F04028')
+  })
+
+  it('ne rend PAS la section Fossiles pour un impact ni une roche océanique', async () => {
+    for (const descr of [
+      'Brèches polygéniques (type Rochechouart)',
+      'Serpentinites ophiolitiques',
+    ]) {
+      document.body.innerHTML = '<div id="map"></div>'
+      vi.resetModules()
+      const { openDetailPanel: open } = await import('../detail-panel.ts')
+      open({ properties: { NOTATION: 'j3', DESCR: descr } } as never)
+      await panelReady()
+      expect(document.querySelector('.detail-panel')!.innerHTML, descr).not.toContain('Fossiles')
+    }
+  })
+
   it('filtre les ammonites (bleeding feuille BRGM) sur une formation cambrienne, garde les trilobites', async () => {
     vi.mocked(extractFossils).mockReturnValueOnce({})
     vi.mocked(getEnrichedFossils).mockResolvedValueOnce({

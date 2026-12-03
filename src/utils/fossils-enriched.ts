@@ -29,8 +29,8 @@ export function prefetchEnrichedFossils(): void {
 // notation: when the sheet's notice text has a paragraph attributed to this
 // exact NOTATION code (by_notation), use that instead of the sheet-wide
 // groups: avoids bleeding fossils from other formations described in the
-// same BRGM notice. Falls back to sheet-level groups when no per-formation
-// match exists (most formations, or sheets processed before this existed).
+// same BRGM notice. A formation without its own paragraph gets no fossils:
+// the sheet-level groups are only returned when no notation is asked.
 // sheetKey: 4-digit BRGM sheet number (e.g. "0479") found from the clicked
 // position, or '' when no sheet is known.
 export async function getEnrichedFossils(
@@ -40,7 +40,7 @@ export async function getEnrichedFossils(
   const data = await loadEnrichedData()
   const entry = sheetKey ? (data.by_carte[sheetKey] ?? null) : null
   if (!entry) return {}
-  const source = (notation && entry.by_notation?.[notation]) || entry.groups
+  const source = notation ? (entry.by_notation?.[notation] ?? {}) : entry.groups
   const out: FossilGroups = {}
   for (const [group, terms] of Object.entries(source)) {
     const mapped = [...terms].map((t) => FOSSIL_CANONICAL[t] ?? t)

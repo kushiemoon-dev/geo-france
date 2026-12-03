@@ -15,6 +15,8 @@ import {
 import type { FossilGroups } from '../utils/geology-data.ts'
 import { getEnrichedFossils, mergeFossils } from '../utils/fossils-enriched.ts'
 import { parseDescrAge } from '../utils/descr-age.ts'
+import { formationAge } from '../utils/age-units.ts'
+import { rockTypeOf } from '../utils/rock-type.ts'
 import { findSheetAtPoint } from '../utils/sheet-at-point.ts'
 import { displayNotation } from '../utils/notation-display.ts'
 import type { Sheet } from '../config/notices.ts'
@@ -298,10 +300,12 @@ async function renderDetailContent(
   // getEnrichedFossils comes from the whole BRGM sheet, not this formation:
   // filter by age coherence before merging to limit inter-formation bleeding
   // (e.g. Jurassic ammonites shown on a Cambrian formation from the same sheet).
+  const age = formationAge(notation, descr)
+  const fromDescr = age.source === 'descr' ? age.unit : null
   const enrichedRaw = filterFossilsByAge(
     await getEnrichedFossils(sheet?.sheet ?? '', notation),
-    geo.ageStartMa,
-    geo.ageEndMa
+    fromDescr?.startMa ?? geo.ageStartMa,
+    fromDescr?.endMa ?? geo.ageEndMa
   )
   const rawFossils = mergeFossils(extracted, enrichedRaw)
   // Absolute rule: no fossils in crystalline rocks (magmatic AND metamorphic,
@@ -309,7 +313,11 @@ async function renderDetailContent(
   // the Cambrian (no complex fossilizable life). When in doubt, hide rather
   // than show out of excessive reverse caution.
   const isPrecambrian = geo.ere === 'Precambrien' || geo.periode === 'Brioverien'
-  const isCrystallineNotation = geo.periode === 'Roches cristallines'
+  const rockType = rockTypeOf(notation, descr)
+  // Same colour as the map: the ICS unit of the formation, neutral when undated.
+  const ageColor = age.unit?.color ?? '#CCCCCC'
+  const isCrystallineNotation =
+    geo.periode === 'Roches cristallines' || (rockType !== null && rockType !== 'volcanique')
   const { getRockInfo } = await getMineralData()
   const lithoTypes = lithology.map((l) => getRockInfo(l)?.type ?? 'unknown')
   const hasCrystallineLitho = lithoTypes.some((t) => t === 'magmatique' || t === 'metamorphique')
@@ -336,7 +344,7 @@ async function renderDetailContent(
   return `
     <button class="detail-panel-close" aria-label="Fermer">&times;</button>
     <div class="detail-panel-content">
-      <div class="popup-age-bar" style="background-color: ${escapeHtml(geo.color)}"></div>
+      <div class="popup-age-bar" style="background-color: ${escapeHtml(ageColor)}"></div>
       ${rock ? `<div class="detail-panel-hero"><img src="${escapeHtml(rock.image)}" alt="Échantillon de ${escapeHtml(rock.name)}" loading="lazy" onerror="this.closest('.detail-panel-hero').remove()"></div>` : ''}
       <h3 class="detail-panel-title" id="detail-panel-title">${escapeHtml(displayNotation(notation))}</h3>
       ${renderAgeSection(geo, notation, descr, sheet)}

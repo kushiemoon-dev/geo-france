@@ -1,5 +1,6 @@
 import type { LayerSpecification } from 'maplibre-gl'
 import { buildColorExpression } from '../utils/colors.ts'
+import { ROCK_OUTLINE_COLORS, ROCK_TYPES, rockPatternExpression } from './rock-patterns.ts'
 
 const geologyFillLayer: LayerSpecification = {
   id: 'geology-fill',
@@ -10,6 +11,42 @@ const geologyFillLayer: LayerSpecification = {
     'fill-color': buildColorExpression() as never,
     'fill-opacity': 0.65,
   },
+}
+
+// Both rock type renderings are shipped; the choice is made at the G review.
+export const ROCK_TYPE_STYLE: 'pattern' | 'outline' = 'pattern'
+
+const rockPatternLayer: LayerSpecification = {
+  id: 'rock-pattern',
+  type: 'fill',
+  source: 'geology',
+  'source-layer': 'S_FGEOL',
+  filter: ['has', 'ROCK_TYPE'],
+  paint: {
+    'fill-pattern': rockPatternExpression() as never,
+    'fill-opacity': 0.5,
+  },
+}
+
+const rockOutlineLayer: LayerSpecification = {
+  id: 'rock-outline',
+  type: 'line',
+  source: 'geology',
+  'source-layer': 'S_FGEOL',
+  filter: ['has', 'ROCK_TYPE'],
+  paint: {
+    'line-color': [
+      'match',
+      ['get', 'ROCK_TYPE'],
+      ...ROCK_TYPES.flatMap((type) => [type, ROCK_OUTLINE_COLORS[type]]),
+      '#000000',
+    ] as never,
+    'line-width': 1.5,
+  },
+}
+
+export function buildRockLayer(style: 'pattern' | 'outline'): LayerSpecification {
+  return style === 'pattern' ? rockPatternLayer : rockOutlineLayer
 }
 
 const geologyOutlineLayer: LayerSpecification = {
@@ -144,6 +181,7 @@ const formationLabelsLayer: LayerSpecification = {
 
 const ALL_LAYERS = [
   geologyFillLayer,
+  buildRockLayer(ROCK_TYPE_STYLE),
   geologyOutlineLayer,
   faultsMajorLayer,
   faultsMinorLayer,

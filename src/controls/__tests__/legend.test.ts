@@ -44,6 +44,18 @@ describe('setupLegend', () => {
     expect(document.body.innerHTML).not.toContain('GetLegendGraphic')
   })
 
+  it('lists the age units and a rock type block in the national legend', () => {
+    const { map } = makeMap([])
+    setupLegend(map)
+    const national = document.querySelector('.legend-national')!
+    expect(national.textContent).not.toContain('Roches cristallines')
+    expect(national.textContent).toContain('Holocène')
+    const types = national.querySelectorAll('.legend-rock-types .legend-item')
+    expect(types).toHaveLength(5)
+    expect(national.querySelector('.legend-rock-types')?.textContent).toContain('Type de roche')
+    expect(national.querySelector('.legend-rock-types')?.textContent).toContain('croix')
+  })
+
   it('does not query features in national mode', () => {
     const { map, queryRenderedFeatures, fire } = makeMap([f('p', 'Alluvions')])
     setupLegend(map)

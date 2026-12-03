@@ -255,6 +255,13 @@
   border-bottom: 1px solid var(--geo-border);
 }
 
+.legend-rock-types h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--geo-text-muted);
+  margin: var(--geo-space-sm) 0 2px;
+}
+
 .legend-item {
   display: flex;
   align-items: center;

@@ -1,250 +1,121 @@
 import { describe, it, expect } from 'vitest'
-import { buildColorExpression } from '../colors.ts'
+import { buildColorExpression, LEGEND_PERIODS } from '../colors.ts'
+import { AGE_UNITS } from '../age-units.ts'
+import { SORTED_RULES } from '../geology-data.ts'
 
-// Helper: simulate the MapLibre case expression against a NOTATION string
-function evalColorExpression(notation: string): string {
-  const expr = buildColorExpression()
-  // expr is ['case', cond1, color1, ..., fallback]
-  // Evaluate each condition manually
-  const parts = expr as unknown[]
-  for (let i = 1; i < parts.length - 1; i += 2) {
-    const cond = parts[i] as unknown[]
-    const color = parts[i + 1] as string
-    if (evalCondition(cond, notation)) return color
-  }
-  return parts[parts.length - 1] as string
-}
+const NEUTRAL = '#CCCCCC'
+const colorOf = (key: string): string => AGE_UNITS.find((u) => u.key === key)!.color
+
+type Expr = unknown[]
+const top = buildColorExpression() as Expr
+const matchExpr = top[2] as Expr
+const notationCase = top[3] as Expr
 
 function evalCondition(cond: unknown[], notation: string): boolean {
-  if (cond[0] === '==') {
-    const sliceExpr = cond[1] as unknown[]
-    const expected = cond[2] as string
-    // ['slice', ['get', 'NOTATION'], 0, len]
-    const len = sliceExpr[3] as number
-    return notation.slice(0, len) === expected
-  }
-  if (cond[0] === 'any') {
-    return (cond.slice(1) as unknown[][]).some((c) => evalCondition(c, notation))
-  }
-  return false
+  if (cond[0] !== '==') return false
+  const len = (cond[1] as unknown[])[3] as number
+  return notation.slice(0, len) === (cond[2] as string)
 }
 
-describe('buildColorExpression — Briovérien (b*)', () => {
-  const BRIO_PINK = '#F4B8D4'
+// Colour of a tile feature without AGE_UNIT: the notation branch
+function byNotation(notation: string): string {
+  for (let i = 1; i < notationCase.length - 1; i += 2) {
+    if (evalCondition(notationCase[i] as unknown[], notation)) return notationCase[i + 1] as string
+  }
+  return notationCase[notationCase.length - 1] as string
+}
 
-  it('notation simple b → rose', () => {
-    expect(evalColorExpression('b')).toBe(BRIO_PINK)
+// Colour of a tile feature with AGE_UNIT: the match branch
+function byAgeUnit(key: string): string {
+  const pairs = matchExpr.slice(2, -1)
+  for (let i = 0; i < pairs.length; i += 2) if (pairs[i] === key) return pairs[i + 1] as string
+  return matchExpr[matchExpr.length - 1] as string
+}
+
+describe('buildColorExpression, structure', () => {
+  it('uses AGE_UNIT when present, otherwise the notation', () => {
+    expect(top[0]).toBe('case')
+    expect(top[1]).toEqual(['has', 'AGE_UNIT'])
+    expect(matchExpr.slice(0, 2)).toEqual(['match', ['get', 'AGE_UNIT']])
+    expect(notationCase[0]).toBe('case')
   })
 
-  it('b1, b2S, b3G, b4S, b5Sg, b6A → rose', () => {
-    for (const n of ['b1', 'b2S', 'b3G', 'b4S', 'b5Sg', 'b6A']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
+  it('gives each AGE_UNIT the colour of the unit table', () => {
+    for (const unit of AGE_UNITS) expect(byAgeUnit(unit.key)).toBe(unit.color)
+    expect(matchExpr[matchExpr.length - 1]).toBe(NEUTRAL)
   })
 
-  it('bC, bP, bS, bG → rose', () => {
-    for (const n of ['bC', 'bP', 'bS', 'bG']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
+  it('gives an unknown AGE_UNIT the neutral colour', () => {
+    expect(byAgeUnit('inconnu')).toBe(NEUTRAL)
   })
 
-  it('bSG, bSL, bSN, bSV, bSM, bSMK → rose', () => {
-    for (const n of ['bSG', 'bSL', 'bSN', 'bSV', 'bSM', 'bSMK']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('bk, bkS, bkSG, bkæ, bkA, bkP → rose', () => {
-    for (const n of ['bk', 'bkS', 'bkSG', 'bkæ', 'bkA', 'bkP']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('bñ, bÃ, bâL, bäL, bíL, bóP → rose (accentuated suffixes)', () => {
-    for (const n of ['bñ', 'bÃ', 'bâL', 'bäL', 'bíL', 'bóP']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('b(1), b(cal), b(Ûå) → rose (parenthesized suffix)', () => {
-    for (const n of ['b(1)', 'b(cal)', 'b(Ûå)']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('b-o1S, b-o2, b-o2S1 → rose (hyphen suffix)', () => {
-    for (const n of ['b-o1S', 'b-o2', 'b-o2S1']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('b2-3s, bS1-2, bS1-2(s) → rose (range suffix)', () => {
-    for (const n of ['b2-3s', 'bS1-2', 'bS1-2(s)']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('bæ1-2, bñ1-2, bard, bcal, bû → rose', () => {
-    for (const n of ['bæ1-2', 'bñ1-2', 'bard', 'bcal', 'bû']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
-  })
-
-  it('Normandie variants b1S, b1G, b2G, bS2, bKO2 → rose', () => {
-    for (const n of ['b1S', 'b1G', 'b2G', 'bS2', 'bKO2']) {
-      expect(evalColorExpression(n)).toBe(BRIO_PINK)
-    }
+  it('keeps the notation branch within the rule count plus the units', () => {
+    const branches = (notationCase.length - 2) / 2
+    expect(branches).toBeLessThanOrEqual(123 + AGE_UNITS.length)
+    expect(branches).toBe(SORTED_RULES.length + 1)
   })
 })
 
-describe('buildColorExpression — nouvelles règles (précédemment gris)', () => {
-  it('Lã, Lã1-2K, Lã3P → Lias (#34B2E8)', () => {
-    for (const n of ['Lã', 'Lã1-2K', 'Lã3P']) {
-      expect(evalColorExpression(n)).toBe('#34B2E8')
-    }
-  })
+describe('buildColorExpression, notation fallback (tiles without AGE_UNIT)', () => {
+  const cases: Array<[string, string[]]> = [
+    ['brioverien', ['b', 'b1', 'bk', 'b(1)', 'b-o1S', 'bâL', 'bkæ', 'b2-3s', 'bS1-2(s)', 'bKO2']],
+    ['brioverien', ['(b2-r)LM']],
+    ['jurassique-inf', ['Lã', 'Lã1-2K', 'LMz', 'LMz-T']],
+    ['jurassique-moy', ['j3']],
+    ['jurassique-sup', ['j7', 'J6', 'J6a1']],
+    ['cretace-inf', ['n', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n1-4']],
+    ['cretace-sup', ['c2']],
+    ['paleogene', ['e5']],
+    ['miocene', ['M', 'M1-2', 'MG', 'My', 'Mv', 'Mx', 'Mp']],
+    ['quaternaire', ['Q', 'QS', 'Qbr', 'G', 'Gy', 'Gz', 'J', 'Jz', 'T', 'H', 'SGH', 'Fz', 'B-LPS']],
+  ]
+  for (const [key, notations] of cases) {
+    it(`${notations.join(', ')} give ${key}`, () => {
+      for (const n of notations) expect(byNotation(n), n).toBe(colorOf(key))
+    })
+  }
 
-  it('LMz, LMz-T → Lias (#34B2E8)', () => {
-    for (const n of ['LMz', 'LMz-T']) {
-      expect(evalColorExpression(n)).toBe('#34B2E8')
-    }
-  })
-
-  it('Mz, MzG, MzV, MzS → Mesozoique (#67C5B0)', () => {
-    for (const n of ['Mz', 'MzG', 'MzV', 'MzS']) {
-      expect(evalColorExpression(n)).toBe('#67C5B0')
-    }
-  })
-
-  it('M, M1-2, MG → Miocene (#FFFF00)', () => {
-    for (const n of ['M', 'M1-2', 'MG']) {
-      expect(evalColorExpression(n)).toBe('#FFFF00')
-    }
-  })
-
-  it('My, Mv, Mx, Mp → Miocene subdivisions (#FFFF00)', () => {
-    for (const n of ['My', 'Mv', 'Mx', 'Mp']) {
-      expect(evalColorExpression(n)).toBe('#FFFF00')
-    }
-  })
-
-  it('Q, QS, Qbr → Quaternaire (#F9F97F)', () => {
-    for (const n of ['Q', 'QS', 'Qbr']) {
-      expect(evalColorExpression(n)).toBe('#F9F97F')
-    }
-  })
-
-  it('ï, ï1, ï2 → Cristallin (#E36DAA)', () => {
-    for (const n of ['ï', 'ï1', 'ï2']) {
-      expect(evalColorExpression(n)).toBe('#E36DAA')
-    }
-  })
-
-  it('aã, aã1t → Cristallin altéré (#E36DAA)', () => {
-    for (const n of ['aã', 'aã1t']) {
-      expect(evalColorExpression(n)).toBe('#E36DAA')
-    }
-  })
-
-  it('n2, n4 → Crétacé inférieur (#7ECD74)', () => {
-    for (const n of ['n2', 'n4']) {
-      expect(evalColorExpression(n)).toBe('#7ECD74')
-    }
+  it('gives neutral to formations without age: crystalline, marine, ambiguous codes', () => {
+    const noAge = [
+      'ï',
+      'ï1',
+      'aã',
+      'aã1t',
+      'ã4',
+      'ä',
+      'ë',
+      'û',
+      'Ù',
+      'äM',
+      'Mz',
+      'MzG',
+      'HYDRO',
+      'A',
+      'B',
+      'P',
+      'zzz999',
+    ]
+    for (const n of noAge) expect(byNotation(n), n).toBe(NEUTRAL)
   })
 })
 
-describe('buildColorExpression — gris résiduel (audit scripts/audit-notation-colors.mjs)', () => {
-  const CRISTALLIN = '#E36DAA'
+describe('LEGEND_PERIODS', () => {
+  const labels = LEGEND_PERIODS.map((p) => p.label)
 
-  it('ä, ë, û, å, ì, ò, í, ü, Á, Ù → Cristallin (accents seuls)', () => {
-    for (const n of ['ä', 'ë', 'û', 'å', 'ì', 'ò', 'í', 'ü', 'Á', 'Ù']) {
-      expect(evalColorExpression(n)).toBe(CRISTALLIN)
-    }
+  it('is derived from AGE_UNITS, same order and colours', () => {
+    expect(LEGEND_PERIODS).toEqual(AGE_UNITS.map(({ label, color }) => ({ label, color })))
   })
 
-  it('äM, ëä, ûi → Cristallin (accent + suffixe)', () => {
-    for (const n of ['äM', 'ëä', 'ûi']) {
-      expect(evalColorExpression(n)).toBe(CRISTALLIN)
-    }
+  it('no longer lists crystalline rocks', () => {
+    expect(labels).not.toContain('Roches cristallines')
   })
 
-  it('n1, n3, n, n1-4 → Crétacé inférieur indifférencié (#7ECD74)', () => {
-    for (const n of ['n1', 'n3', 'n', 'n1-4']) {
-      expect(evalColorExpression(n)).toBe('#7ECD74')
-    }
+  it('lists the Precambrian and recent units', () => {
+    for (const l of ['Holocène', 'Pléistocène', 'Pliocène', 'Miocène']) expect(labels).toContain(l)
+    expect(labels.some((l) => l.startsWith('Icartien'))).toBe(true)
   })
 
-  it('n2, n4, n5, n6 restent sur leur sous-étage (non-régression)', () => {
-    for (const n of ['n2', 'n4', 'n5', 'n6']) {
-      expect(evalColorExpression(n)).toBe('#7ECD74')
-    }
-  })
-
-  it('G, Gy, Gz, J, Jz, T, H → Quaternaire (#F9F97F)', () => {
-    for (const n of ['G', 'Gy', 'Gz', 'J', 'Jz', 'T', 'H']) {
-      expect(evalColorExpression(n)).toBe('#F9F97F')
-    }
-  })
-
-  it('J6, J6a1 → Jurassique sup. Kimmeridgien (#B3D4FF), PAS Quaternaire', () => {
-    for (const n of ['J6', 'J6a1']) {
-      expect(evalColorExpression(n)).toBe('#B3D4FF')
-    }
-  })
-
-  it('HYDRO → Domaine marin/hydro (#C8E8FF), PAS Quaternaire', () => {
-    expect(evalColorExpression('HYDRO')).toBe('#C8E8FF')
-  })
-
-  it('(b2-r)LM → rose Briovérien (contournement parenthèses)', () => {
-    expect(evalColorExpression('(b2-r)LM')).toBe('#F4B8D4')
-  })
-
-  it('codes ambigus A, B, P restent gris (pas de couleur devinée)', () => {
-    for (const n of ['A', 'B', 'P']) {
-      expect(evalColorExpression(n)).toBe('#CCCCCC')
-    }
-  })
-})
-
-describe('buildColorExpression — non-régression', () => {
-  it('j3 → Jurassique moyen (#80CFFF)', () => {
-    expect(evalColorExpression('j3')).toBe('#80CFFF')
-  })
-
-  it('j7 → Jurassique supérieur (#B3D4FF)', () => {
-    expect(evalColorExpression('j7')).toBe('#B3D4FF')
-  })
-
-  it('c2 → Crétacé supérieur (#A6D468)', () => {
-    expect(evalColorExpression('c2')).toBe('#A6D468')
-  })
-
-  it('e5 → Eocène (#FDB46C)', () => {
-    expect(evalColorExpression('e5')).toBe('#FDB46C')
-  })
-
-  it('n5 → Crétacé inférieur (#7ECD74)', () => {
-    expect(evalColorExpression('n5')).toBe('#7ECD74')
-  })
-
-  it('ã4 → Cristallin (#E36DAA)', () => {
-    expect(evalColorExpression('ã4')).toBe('#E36DAA')
-  })
-
-  it('SGH → Quaternaire (#F9F97F)', () => {
-    expect(evalColorExpression('SGH')).toBe('#F9F97F')
-  })
-
-  it('Fz → Quaternaire (#F9F97F)', () => {
-    expect(evalColorExpression('Fz')).toBe('#F9F97F')
-  })
-
-  it('B-LPS → Quaternaire (#F9F97F, B- prefix)', () => {
-    expect(evalColorExpression('B-LPS')).toBe('#F9F97F')
-  })
-
-  it('inconnu → fallback gris (#CCCCCC)', () => {
-    expect(evalColorExpression('zzz999')).toBe('#CCCCCC')
+  it('gives a Carboniferous and a Permian granite distinct colours', () => {
+    expect(colorOf('carbonifere')).not.toBe(colorOf('permien'))
   })
 })
