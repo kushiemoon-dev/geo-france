@@ -5,6 +5,9 @@ import type * as maplibregl from 'maplibre-gl'
 const startViewEmitter = vi.fn()
 vi.mock('../view-emitter.ts', () => ({ startViewEmitter: (m: unknown) => startViewEmitter(m) }))
 
+const setupSearch = vi.fn()
+vi.mock('../search.ts', () => ({ setupSearch: (...a: unknown[]) => setupSearch(...a) }))
+
 import { setupConsole, TILE_IDS } from '../shell.ts'
 
 function makeMap() {
@@ -96,6 +99,10 @@ describe('setupConsole', () => {
       expect(tile.body.children).toHaveLength(0)
       expect(tile.title.tagName).toBe('H2')
     }
+  })
+
+  it('wires the search field', () => {
+    expect(setupSearch).toHaveBeenCalledWith(map, parts)
   })
 
   it('starts the single view measure on the map', () => {

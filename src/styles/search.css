@@ -1,0 +1,80 @@
+.resultats {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: max(100%, 340px);
+  max-width: calc(100vw - 28px);
+  max-height: min(64vh, 460px);
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--geo-bg-panel);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--geo-border),
+    0 18px 40px -12px rgb(0 0 0 / 0.35);
+}
+
+.resultats[hidden] {
+  display: none;
+}
+
+.resultats h3 {
+  padding: 8px 10px 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--geo-text-secondary);
+}
+
+.resultat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.resultat:hover,
+.resultat[aria-selected='true'] {
+  background: var(--geo-bg-elevated);
+}
+
+.resultat .numero {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--geo-text-secondary);
+}
+
+.resultat small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--geo-text-secondary);
+}
+
+.resultats .vide {
+  padding: 10px;
+  color: var(--geo-text-secondary);
+}
+
+/* Marker of a searched place */
+.repere {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--geo-fault);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 620px) {
+  .resultats {
+    position: fixed;
+    top: 58px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+  }
+}
