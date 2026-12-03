@@ -40,7 +40,7 @@ function ageStartMaOf(notation: string, descr: string): number | null {
 }
 
 // Water and glaciers are not formations: BRGM lists them as entities.
-const HYDRO_NOTATION = /^(?:hydro|glb)/i
+export const HYDRO_NOTATION = /^(?:hydro|glb)/i
 
 function compareEntries(
   a: LegendEntry & { raw: string },
