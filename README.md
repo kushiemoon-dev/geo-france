@@ -25,19 +25,19 @@ Interactive geological map of metropolitan France: 14 regions, ~1 million geolog
 <div align="center">
 <img src="docs/screenshots/overview.png" alt="Full France geological map with color-coded formations" width="800">
 <br><br>
-<img src="docs/screenshots/formation-detail.png" alt="Formation detail panel with stratigraphy and photo" width="800">
+<img src="docs/screenshots/formation-detail.png" alt="Formation sheet in the drawer with stratigraphy and photo" width="800">
 </div>
 
 ---
 
 ## Features
 
-- **14 regions**: Dynamic selector to navigate across metropolitan France
+- **14 regions**: Search a region, a sheet, a town or a place (IGN) to navigate across metropolitan France
 - **Geological formations**: ICS colors (International Chronostratigraphic Chart), from Precambrian to Quaternary
 - **Tectonic structures**: Faults, folds, and dip points with degree values
-- **Interactive popups**: Notation code, stratigraphic hierarchy, lithology, minerals, and fossils (~110 detected terms)
-- **Layer controls**: Toggle geology, structures, and overlays independently
-- **Color legend** by geological period
+- **Instrument panel**: Ages, rock types, dominant formations, dip and fault roses and the printed sheet, all computed on the current view; hover an age to isolate it on the map
+- **Formation sheet**: Readable name, notation code, age and position in its period, lithology, minerals, and fossils (~110 detected terms)
+- **Settings**: Printed or interactive background, layer groups, sheet grid, dark and light themes
 - **Geological notices**: 1059 BRGM notice PDFs, each attached to every region its 1:50,000 sheet overlaps
 - **Local mode**: 1:50,000 WMS raster overlay from BRGM with formation identification via BD Charm-50 vectors
 - **Installable PWA**: offline-capable via `vite-plugin-pwa`

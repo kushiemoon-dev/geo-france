@@ -89,3 +89,24 @@ Bray, Boulonnais, south Armorican shear zone, Rhine graben, Jura front, North Py
 ## Rock type rendering
 
 A pattern layer and an outline layer were compared on the Chaîne des Puys (zooms 9 and 12), the Chenaillet and Rochechouart. The pattern was kept: the outline hid the age colours at small scales. The outline layer was removed.
+
+## Console interface acceptance run
+
+Date: 2026-12-03. Branch `refonte/ui-console`, development server, Chromium without a window and without GPU. Each scenario was run at 1280 by 800, 900 by 1000 and 420 by 800 pixels, in the dark and in the light theme (six runs).
+
+| Scenario | Result |
+| --- | --- |
+| France view and a region (`?region=bretagne`) load, no horizontal scroll at any size | conforme |
+| Search "carhaix": sheets at once, places from the IGN, picking the sheet frames it (sheet 0277) | conforme |
+| Click on a formation opens the sheet in the drawer, titled by its readable name (for example "Formation de Pont-Buis") | conforme |
+| Click on an age keeps its isolation on the map, a second click lifts it | conforme |
+| Sheets tab: 73 sheets in view in Brittany, 60 rows listed, click frames the sheet | conforme |
+| Printed sheets mode: the formations tile becomes "Légende de la feuille" | conforme |
+| Overseas (La Réunion): notice on the map, background and layer controls off, no measure | conforme |
+| Map visible at load at 420 px (78 % of the height), bottom sheet drawer | conforme |
+| Keyboard path: skip link, brand, search, tabs, zoom, map, instrument panel | conforme |
+| Reduced motion: animations and transitions reduced to a few microseconds | conforme |
+
+Defects found and fixed during the run: dips measured before their symbols were placed (the measure now also reruns when the map goes idle), a late IGN answer reopening the search list after a pick, the search list taking keyboard focus, text over age colours below WCAG AA, and at 900 px the drawer covering the Settings tab and the zoom buttons.
+
+Not covered: the real BRGM WMS latency (the printed mode anomaly was not reproduced), a run on a physical touch screen, and `scripts/measure-national-load.mjs`.

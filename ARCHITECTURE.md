@@ -21,8 +21,8 @@ BD Charm-50 shapefile (BRGM)
        └─ public/data/<region>.pmtiles
             └─ MapLibre GL (pmtiles:// protocol)
                  └─ src/map/region-manager.ts  → charge la source
-                      └─ src/layers/geology.ts → styles des couches
-                           └─ src/controls/info-panel.ts / detail-panel.ts → clic → panneau détail
+                      └─ src/map/styles.ts → styles des couches
+                           └─ src/controls/info-panel.ts → clic → ui/console/formation-page.ts → fiche dans le tiroir
 ```
 
 ## Répertoires clés
@@ -30,16 +30,22 @@ BD Charm-50 shapefile (BRGM)
 ```
 src/
   config/          regions.ts, fossils-enriched.json
-  controls/        detail-panel.ts, info-panel.ts, legend.ts, layer-toggle.ts
-  core/            state.ts (Zustand-like store), events.ts (typed bus)
-  layers/          geology.ts, faults.ts, dips.ts
-  map/             setup.ts, region-manager.ts, map-mode.ts
-  styles/          tokens.css, layout.css, a11y.css, …
-  ui/              topbar.ts, bottom-sheet.ts, toast.ts, loading.ts
+  controls/        info-panel.ts (clic carte, bulle de pendage, replis WMS)
+  core/            state.ts (store), events.ts (bus typé)
+  map/             setup.ts, region-manager.ts, map-mode.ts, styles.ts (couches par région)
+                   sheets-layer.ts (découpage des feuilles), highlight.ts (isolement)
+                   view-sampler.ts (mesure de la vue), view-sheets.ts, navigate.ts
+                   layer-groups.ts, active-layers.ts, basemap-theme.ts
+  styles/          tokens.css (thèmes), console.css, drawer.css, instruments.css, fiche.css, …
+  ui/console/      shell.ts (ossature), tabs.ts, view-emitter.ts, search.ts
+                   settings-page.ts, sheets-page.ts, formation-page.ts, map-note.ts
+  ui/console/instruments/  les sept tuiles du pupitre (probe, ages, structure, formations, rocks, position)
+  ui/shared/       toast.ts, loading.ts
   utils/           geology-data.ts (classifyNotation, extractFossils, extractLithology)
+                   formation-sheet.ts (modèle de données de la fiche)
                    mineral-data.ts (ROCK_DB, getRockInfo, hasUsableImage)
                    fossils-enriched.ts (getEnrichedFossils, mergeFossils)
-                   colors.ts (LEGEND_PERIODS, couleurs stratigraphiques)
+                   view-content.ts, rose.ts, readable-name.ts, place-search.ts, …
 
 public/
   data/            *.pmtiles (non-gittés sauf les images)
@@ -55,17 +61,42 @@ scripts/
   build-notices.mjs  régénère src/config/notices.generated.json (`pnpm data:notices`, modes --fetch-catalogue, --compute-fractions, 1059 feuilles), chargé par notices.ts
 ```
 
-## Panneau détail — flux complet
+## Console
 
-1. Clic polygone MapLibre → `info-panel.ts` → `openDetailPanel(feature)`
-2. `detail-panel.ts:renderDetailContent` :
-   - `classifyNotation(notation)` → ère/période/couleur/wikiSlug
-   - `extractLithology(descr, legende)` → liste lithologies
-   - `extractFossils(descr, legende)` → groupes fossiles textuels
-   - `getEnrichedFossils(carte)` → fossiles notices BRGM (par coupure 1:50k)
-   - `mergeFossils(extracted, enriched)` → fusion + enrichedSet
-   - `findRockImage(lithology)` → image via LITHO_PRIORITY + ROCK_DB
-3. Panel rendu avec `role="dialog"`, focus trap, ESC pour fermer, focus return
+L'interface tient en trois zones : la carte plein cadre, un pupitre d'instruments en bas (`.pupitre`, hors de la
+carte) et, par-dessus la carte, la barre haute (recherche, onglets Feuilles et Réglages), les boutons de zoom et un
+tiroir à droite (feuille basse sous 620 px). `ui/console/shell.ts` construit ce DOM par `document.createElement`
+et appelle les modules de chaque zone.
+
+- **Mesure de la vue** : `view-emitter.ts` est le seul endroit qui interroge la carte pour la vue. Après `moveend`,
+  `idle`, le chargement d'une source `geology-*`, un changement de région ou de mode, avec un délai de 180 ms, il
+  appelle `map/view-sampler.ts:sampleView` (grille de points, 24 par 16, 16 par 10 au-delà de trois régions) et
+  émet `view:change` avec un `ViewContent` (âges, types de roche, formations dominantes). Les instruments
+  s'abonnent à cet événement et ne mesurent jamais la vue eux-mêmes. Les pendages et les failles se lisent à part
+  par `dipsInView` et `faultLinesInView` au même moment.
+- **Instruments** (`ui/console/instruments/`) : sous le curseur, âges, pendages, failles, formations dominantes (ou
+  légende BRGM de la vue en mode feuilles imprimées), types de roche, position et feuille. Survoler un âge ou une
+  formation l'isole sur la carte (`map/highlight.ts`, état `isolated` du store), cliquer le garde.
+- **Tiroir** : `tabs.ts` porte l'onglet courant (`tab` du store, `data-tab` sur `body`) : `vue` (tiroir fermé),
+  `feuilles`, `reglages`, `fiche`. Rouvrir l'onglet actif ou Échap referme, le focus revient à l'élément d'origine.
+- **Recherche** (`search.ts`) : régions si le champ est vide, feuilles locales tout de suite, lieux de l'IGN
+  (Géoplateforme, sans clé) après une pause. `map/navigate.ts` charge la bonne région avant de cadrer.
+- **Thèmes** : `tokens.css` (sombre par défaut, clair en option), clé `geo-theme`, événement `theme:change` qui
+  règle aussi le fond de carte (`map/basemap-theme.ts`).
+
+## Fiche d'une formation — flux complet
+
+1. Clic polygone MapLibre → `info-panel.ts` (surlignage par `MI_PRINX`, replis `GetFeatureInfo` du BRGM) →
+   `openFormation(feature, lngLat)` dans `ui/console/formation-page.ts`
+2. `utils/formation-sheet.ts:buildFormationSheet` construit un objet figé, sans HTML :
+   - `classifyNotation(notation)` → ère/période/couleur/wikiSlug, `formationAge` → unité d'âge ICS
+   - `readableName(descr)` → nom lisible et ligne de lithologie
+   - `extractLithology`, `extractFossils`, `getEnrichedFossils(feuille)` filtrés par âge puis `mergeFossils`,
+     sans fossiles en roche cristalline ni avant le Cambrien
+   - image par `FORMATION_IMAGE_OVERRIDES` puis `LITHO_PRIORITY` + `ROCK_DB`
+3. `formation-page.ts:renderFormation` rend ces données dans le tiroir (en-tête à la couleur de l'unité d'âge,
+   réglette `utils/time-ruler.ts`, âge, composition type, fossiles, liens). Fermer annonce `detail:close`, ce qui
+   lève le surlignage ; un changement de région ou de mode, ou un clic sur une zone vide, ferme aussi la fiche.
 
 ## Enrichissement fossiles
 

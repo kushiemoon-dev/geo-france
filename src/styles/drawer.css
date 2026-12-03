@@ -55,6 +55,13 @@ body[data-tab='reglages'] .page-reglages {
   }
 }
 
+/* Narrow window: the drawer would cover the top bar tabs and the zoom buttons. */
+@media (min-width: 621px) and (max-width: 960px) {
+  .pages {
+    top: 96px;
+  }
+}
+
 @media (max-width: 620px) {
   .pages {
     top: auto;
