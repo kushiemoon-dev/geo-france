@@ -27,11 +27,13 @@ export default defineConfig({
     }),
   ],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          maplibre: ['maplibre-gl'],
-          pmtiles: ['pmtiles'],
+        codeSplitting: {
+          groups: [
+            { name: 'maplibre', test: /node_modules[\\/]maplibre-gl[\\/]/ },
+            { name: 'pmtiles', test: /node_modules[\\/]pmtiles[\\/]/ },
+          ],
         },
       },
     },
