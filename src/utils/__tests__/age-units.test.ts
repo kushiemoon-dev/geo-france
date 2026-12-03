@@ -170,3 +170,12 @@ describe('formationAge, real BD Charm-50 couples', () => {
     expect(formationAge('', '')).toEqual({ unit: null, source: 'none' })
   })
 })
+
+describe('formationAge, water bodies', () => {
+  it.each(['hydro', 'Hydro', 'HYDRO', 'GLB'])('%s carries no age', (notation) => {
+    const age = formationAge(notation, 'Réseau hydrographique')
+    expect(age.unit).toBeNull()
+    expect(age.source).toBe('none')
+  })
+})
+
