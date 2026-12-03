@@ -2,6 +2,7 @@ import type * as maplibregl from 'maplibre-gl'
 import { h } from './dom.ts'
 import { initTabs } from './tabs.ts'
 import { startViewEmitter } from './view-emitter.ts'
+import { setupSearch } from './search.ts'
 
 export const TILE_IDS = [
   'probe',
@@ -161,7 +162,7 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
   initTabs(header.querySelector<HTMLElement>('[role=tablist]')!, drawer)
   startViewEmitter(map)
 
-  return {
+  const parts: ConsoleParts = {
     note,
     searchInput: input,
     searchResults: results,
@@ -171,4 +172,6 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
     pupitre,
     tiles,
   }
+  setupSearch(map, parts)
+  return parts
 }
