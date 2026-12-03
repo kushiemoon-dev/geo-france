@@ -178,4 +178,3 @@ describe('formationAge, water bodies', () => {
     expect(age.source).toBe('none')
   })
 })
-
