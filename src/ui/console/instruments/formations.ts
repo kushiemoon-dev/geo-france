@@ -1,0 +1,126 @@
+import type * as maplibregl from 'maplibre-gl'
+import { bus } from '../../../core/events.ts'
+import { store } from '../../../core/state.ts'
+import type { Isolation } from '../../../core/types.ts'
+import { legendFeatures } from '../../../map/view-sampler.ts'
+import { contrastText } from '../../../utils/contrast.ts'
+import { percent } from '../../../utils/format.ts'
+import {
+  buildLegendEntries,
+  capEntries,
+  MAX_LEGEND_ROWS,
+  type LegendEntry,
+} from '../../../utils/legend-entries.ts'
+import { readableName } from '../../../utils/readable-name.ts'
+import type { ViewContent } from '../../../utils/view-content.ts'
+import { isRasterRegion } from '../../../config/regions.ts'
+import { h } from '../dom.ts'
+import type { TileParts } from '../shell.ts'
+import { unavailableNote } from './availability.ts'
+import { previewIsolation, restoreIsolation, sameTarget, toggleIsolation } from './isolation.ts'
+import { tweenNumber } from './tween.ts'
+
+const TOP_FORMATIONS = 5
+const NEUTRAL_COLOR = '#b3b3b3'
+const EMPTY = 'Aucune formation dans la vue.'
+
+const targetOf = (el: HTMLElement): Isolation => ({ prop: 'NOTATION', value: el.dataset.notation! })
+
+function legendRow(entry: LegendEntry): HTMLElement {
+  const swatch = h('span', { class: 'legend-swatch' })
+  swatch.style.backgroundColor = entry.color
+  return h(
+    'div',
+    { class: 'legend-item' },
+    swatch,
+    h('span', { class: 'legend-notation' }, entry.notation),
+    h('span', { class: 'legend-label', title: entry.label }, entry.label)
+  )
+}
+
+/**
+ * Dominant formations of the view (hover to isolate, click to keep). In printed
+ * mode the tile becomes the BRGM legend of the formations in view.
+ */
+export function setupFormations(map: maplibregl.Map, tile: TileParts): void {
+  const count = h('b', {}, '0')
+  let last: ViewContent | null = null
+
+  const renderPrinted = (): void => {
+    tile.title.textContent = 'Légende de la feuille'
+    const { shown, hidden } = capEntries(buildLegendEntries(legendFeatures(map)), MAX_LEGEND_ROWS)
+    if (shown.length === 0) {
+      tile.body.replaceChildren(h('p', { class: 'instrument-note' }, EMPTY))
+      return
+    }
+    const rows: HTMLElement[] = shown.map(legendRow)
+    if (hidden > 0) {
+      rows.push(
+        h('div', { class: 'legend-more' }, `+${hidden} autres formations, zoomer pour détailler`)
+      )
+    }
+    tile.body.replaceChildren(h('div', { class: 'legend-list' }, ...rows))
+  }
+
+  const renderDominant = (view: ViewContent): void => {
+    tile.title.replaceChildren('Formations dominantes, ', count, ' dans la vue')
+    tweenNumber(count, view.formations.length)
+    if (view.formations.length === 0) {
+      tile.body.replaceChildren(h('p', { class: 'instrument-note' }, unavailableNote() ?? EMPTY))
+      return
+    }
+    const colors = new Map(view.units.map(({ unit }) => [unit.key, unit.color]))
+    const isolated = store.getState().isolated
+    const items = view.formations.slice(0, TOP_FORMATIONS).map((f) => {
+      const color = colors.get(f.unitKey) ?? NEUTRAL_COLOR
+      const button = h(
+        'button',
+        {
+          class: 'formation',
+          type: 'button',
+          'data-notation': f.raw,
+          'aria-pressed': String(sameTarget(isolated, { prop: 'NOTATION', value: f.raw })),
+        },
+        h('b', {}, f.notation),
+        h('span', {}, readableName(f.descr).name || 'Sans description'),
+        h('i', {}, percent(f.share))
+      )
+      button.style.setProperty('--c', color)
+      button.style.setProperty('--t', contrastText(color))
+      return h('li', {}, button)
+    })
+    tile.body.replaceChildren(
+      h(
+        'ul',
+        { class: `formations mesure${isolated?.prop === 'NOTATION' ? ' isole' : ''}` },
+        ...items
+      )
+    )
+  }
+
+  const render = (view: ViewContent): void => {
+    last = view
+    if (store.getState().mode === 'local' && !isRasterRegion(store.getState().regionId)) {
+      renderPrinted()
+    } else {
+      renderDominant(view)
+    }
+  }
+
+  const formationButton = (e: Event): HTMLElement | null =>
+    (e.target as HTMLElement).closest<HTMLElement>('[data-notation]')
+
+  tile.body.addEventListener('mouseover', (e) => {
+    const button = formationButton(e)
+    if (button) previewIsolation(map, targetOf(button))
+  })
+  tile.body.addEventListener('mouseleave', () => restoreIsolation(map))
+  tile.body.addEventListener('click', (e) => {
+    const button = formationButton(e)
+    if (!button) return
+    toggleIsolation(map, targetOf(button))
+    if (last) render(last)
+  })
+
+  bus.on('view:change', render)
+}
