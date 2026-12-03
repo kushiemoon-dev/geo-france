@@ -4,7 +4,7 @@ import { store } from '../core/state.ts'
 import { showToast } from '../ui/shared/toast.ts'
 import type { MapMode } from '../core/types.ts'
 import { DATA_REGIONS } from '../config/regions.ts'
-import { getRegionLayerIds } from './styles.ts'
+import { getRegionLayerIds, FILL_OPACITY } from './styles.ts'
 
 function getAllRegionLayerIds(): string[] {
   return DATA_REGIONS.flatMap((r) => getRegionLayerIds(r.id))
@@ -12,7 +12,6 @@ function getAllRegionLayerIds(): string[] {
 
 const WMS_SOURCE_ID = 'brgm-wms'
 const WMS_LAYER_ID = 'brgm-wms-layer'
-const FILL_OPACITY = 0.65
 export const LOCAL_MIN_ZOOM = 10
 
 let wmsErrorHandled = false

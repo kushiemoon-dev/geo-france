@@ -31,9 +31,11 @@ function addRegionToMap(map: maplibregl.Map, regionId: string): void {
     })
   }
   ensureRockPatterns(map)
+  // The sheet grid stays above the geology once it exists.
+  const beforeId = map.getLayer('sheets-line') ? 'sheets-line' : undefined
   for (const layer of createLayersForRegion(regionId)) {
     if (!map.getLayer(layer.id)) {
-      map.addLayer(layer)
+      map.addLayer(layer, beforeId)
     }
   }
 }

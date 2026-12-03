@@ -49,8 +49,5 @@ export function createMap(container: string): maplibregl.Map {
     maxZoom: 16,
   })
 
-  map.addControl(new maplibregl.NavigationControl(), 'top-right')
-  map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
-
   return map
 }
