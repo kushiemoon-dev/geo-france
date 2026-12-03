@@ -101,10 +101,16 @@ describe('console rendering', () => {
     ])
   })
 
-  it('scales fault widths with the zoom', () => {
-    const width = ['interpolate', ['linear'], ['zoom'], 6, 0.35, 10, 1.1, 14, 2.4]
+  it('keeps faults at 1 px below zoom 8 so they read on the national view, thicker when zoomed in', () => {
+    const width = ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 3]
     expect(paintOf('faults-major__bretagne')['line-width']).toEqual(width)
     expect(paintOf('faults-minor__bretagne')['line-width']).toEqual(width)
+  })
+
+  it('draws faults in the original red, apart from the highlight outline', () => {
+    expect(paintOf('faults-major__bretagne')['line-color']).toBe('#CC0000')
+    expect(paintOf('faults-minor__bretagne')['line-color']).toBe('#CC0000')
+    expect(paintOf('faults-major__bretagne')['line-opacity']).toBe(0.8)
   })
 
   it('highlights by MI_PRINX (tiles have no OBJECTID), nothing selected at first', () => {

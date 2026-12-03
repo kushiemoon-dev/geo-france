@@ -39,6 +39,11 @@ describe('createMap', () => {
     expect((map.keyboard as { disableRotation: () => void }).disableRotation).toHaveBeenCalled()
   })
 
+  it('allows zooming out far enough to frame all of France in the map above the instrument panel', () => {
+    createMap('map')
+    expect(created[0]!.options.minZoom).toBeLessThanOrEqual(4)
+  })
+
   it('adds no built-in navigation or scale control', () => {
     createMap('map')
     expect(created[0]!.map.addControl).toBeUndefined()

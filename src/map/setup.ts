@@ -45,7 +45,8 @@ export function createMap(container: string): maplibregl.Map {
     },
     center: FRANCE_CENTER,
     zoom: DEFAULT_ZOOM,
-    minZoom: 5,
+    // Low enough to frame all of France in a map shortened by the instrument panel.
+    minZoom: 4,
     maxZoom: 16,
     maxPitch: 0,
   })

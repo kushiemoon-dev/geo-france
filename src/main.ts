@@ -30,9 +30,12 @@ map.on('load', () => {
   addSheetsLayers(map)
   applyBasemapTheme(map, getTheme() === 'dark')
   bus.on('theme:change', ({ theme }) => applyBasemapTheme(map, theme === 'dark'))
+  // The console takes space around the map: mount it and resize first, so the
+  // framing of the initial region uses the final map height.
+  setupConsole(map)
+  map.resize()
   initRegions(map, initialRegionId)
   loadInitialRegion(map, initialRegionId)
-  setupConsole(map)
   setupInfoPanel(map)
 
   // Prefetch fossils data during browser idle time to avoid cold-load on first panel open

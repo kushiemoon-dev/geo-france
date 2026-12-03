@@ -4,7 +4,9 @@ import { rockPatternExpression } from './rock-patterns.ts'
 
 export const FILL_OPACITY = 0.8
 export const HIGHLIGHT_COLOR = '#B5281C'
-const FAULT_WIDTH = ['interpolate', ['linear'], ['zoom'], 6, 0.35, 10, 1.1, 14, 2.4] as never
+// Faults stay 1 px thick on the national view (below zoom 8) so they read there.
+const FAULT_WIDTH = ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 3] as never
+const FAULT_COLOR = '#CC0000'
 
 const geologyFillLayer: LayerSpecification = {
   id: 'geology-fill',
@@ -48,7 +50,7 @@ export const faultsMajorLayer: LayerSpecification = {
   'source-layer': 'L_STRUCT',
   filter: ['==', ['get', 'CODE'], 1],
   paint: {
-    'line-color': HIGHLIGHT_COLOR,
+    'line-color': FAULT_COLOR,
     'line-width': FAULT_WIDTH,
     'line-opacity': 0.8,
     'line-dasharray': [4, 2],
@@ -63,7 +65,7 @@ export const faultsMinorLayer: LayerSpecification = {
   filter: ['==', ['get', 'CODE'], 2],
   minzoom: 8,
   paint: {
-    'line-color': HIGHLIGHT_COLOR,
+    'line-color': FAULT_COLOR,
     'line-width': FAULT_WIDTH,
     'line-opacity': 0.8,
     'line-dasharray': [4, 2],
