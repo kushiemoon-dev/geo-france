@@ -8,6 +8,7 @@ import { store } from '../core/state.ts'
 import { getCurrentRegionId } from '../map/region-manager.ts'
 import { DATA_REGIONS, isRasterRegion } from '../config/regions.ts'
 import { escapeHtml } from '../utils/html.ts'
+import { trapFocus } from '../ui/shared/focus-trap.ts'
 
 function renderTags(
   items: readonly string[],
@@ -149,27 +150,6 @@ let panelEl: HTMLElement | null = null
 let closeCallback: (() => void) | null = null
 let triggerEl: HTMLElement | null = null
 let removeTrapFocus: (() => void) | null = null
-
-const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-
-function trapFocus(panel: HTMLElement): () => void {
-  const handler = (e: KeyboardEvent) => {
-    if (e.key !== 'Tab') return
-    const els = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)]
-    if (els.length === 0) return
-    const first = els[0]!,
-      last = els[els.length - 1]!
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      first.focus()
-    }
-  }
-  panel.addEventListener('keydown', handler)
-  return () => panel.removeEventListener('keydown', handler)
-}
 
 function getOrCreatePanel(): HTMLElement {
   if (panelEl) return panelEl

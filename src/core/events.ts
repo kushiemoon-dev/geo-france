@@ -1,6 +1,9 @@
-import type { MapMode } from './types'
+import type { MapMode, Tab } from './types'
+import type { ViewContent } from '../utils/view-content'
 
 type EventMap = {
+  'view:change': ViewContent
+  'tab:change': { tab: Tab }
   'mode:change': { mode: MapMode }
   'region:change': { regionId: string }
   'region:loaded': { regionId: string }

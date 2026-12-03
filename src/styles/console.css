@@ -1,0 +1,229 @@
+/* Console layout: the map fills the page, the instrument panel sits below it. */
+body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--geo-pupitre);
+}
+
+#map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--geo-bg-primary);
+}
+
+/* Top bar: search, sheets, settings */
+.haut {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 80px);
+  padding: 6px 6px 6px 14px;
+  background: var(--geo-bg-panel);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);
+}
+
+.marque {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.recherche {
+  position: relative;
+  flex: 0 1 260px;
+  width: 260px;
+  min-width: 0;
+}
+
+.recherche input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  background: var(--geo-bg-elevated);
+}
+
+.recherche input::placeholder {
+  color: var(--geo-text-secondary);
+}
+
+.onglets {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.onglets button {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--geo-bg-elevated);
+}
+
+.onglets button[aria-selected='true'] {
+  background: var(--geo-text-primary);
+  color: var(--geo-bg-panel);
+}
+
+.onglets span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zoom buttons and map note */
+.zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+}
+
+.zoom button {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  text-align: center;
+  background: var(--geo-bg-panel);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+.note-carte {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  background: var(--geo-bg-panel);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+.note-carte[hidden] {
+  display: none;
+}
+
+/* Instrument panel */
+.pupitre {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  background-color: var(--geo-bg-panel);
+  border-top: 1px solid var(--geo-border);
+  /* Graduated ruler along the top edge */
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--geo-text-secondary) 0 1px,
+    transparent 1px 10px
+  );
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+}
+
+.instrument {
+  flex: none;
+  min-width: 0;
+  padding: 16px 16px 10px;
+  border-right: 1px solid var(--geo-border);
+}
+
+.instrument h2 {
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--geo-text-secondary);
+}
+
+.instrument h2 b {
+  color: var(--geo-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.i-probe {
+  display: flex;
+  flex-direction: column;
+  width: 264px;
+}
+
+.i-ages {
+  width: 330px;
+}
+
+.i-dips,
+.i-faults {
+  width: 250px;
+}
+
+.i-formations {
+  width: 290px;
+}
+
+.i-rocks {
+  width: 280px;
+}
+
+.i-position {
+  width: 250px;
+}
+
+@media (max-width: 620px) {
+  .haut {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    max-width: none;
+    padding: 6px 8px;
+  }
+
+  .haut .recherche {
+    flex: 1 1 120px;
+    width: auto;
+  }
+
+  .haut .onglets {
+    flex: 1 1 100%;
+  }
+
+  .haut .onglets button {
+    flex: 1;
+    text-align: center;
+  }
+
+  .zoom {
+    top: 112px;
+    right: 8px;
+  }
+
+  .note-carte {
+    top: 160px;
+  }
+
+  .pupitre {
+    scroll-snap-type: x mandatory;
+  }
+
+  .instrument {
+    scroll-snap-align: start;
+  }
+
+  .i-probe,
+  .i-ages,
+  .i-formations {
+    width: 88vw;
+  }
+}

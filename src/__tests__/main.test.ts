@@ -3,10 +3,19 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const loadInitialRegion = vi.fn()
 const initRegions = vi.fn()
+const addSheetsLayers = vi.fn()
+const setupConsole = vi.fn()
 
 vi.mock('maplibre-gl/dist/maplibre-gl.css', () => ({}))
 vi.mock('../styles/index.css', () => ({}))
-vi.mock('../ui/theme.ts', () => ({ initTheme: vi.fn() }))
+vi.mock('../ui/theme.ts', () => ({ initTheme: vi.fn(), getTheme: () => 'dark' }))
+vi.mock('../ui/console/shell.ts', () => ({
+  setupConsole: (...a: unknown[]) => setupConsole(...a),
+}))
+vi.mock('../map/sheets-layer.ts', () => ({
+  addSheetsLayers: (...a: unknown[]) => addSheetsLayers(...a),
+}))
+vi.mock('../map/basemap-theme.ts', () => ({ applyBasemapTheme: vi.fn() }))
 vi.mock('../telemetry.ts', () => ({ initSentry: vi.fn(), initPlausible: vi.fn() }))
 vi.mock('../map/setup.ts', () => ({
   createMap: () => ({ on: (_e: string, cb: () => void) => cb(), resize: vi.fn() }),
@@ -17,10 +26,6 @@ vi.mock('../map/region-manager.ts', () => ({
   loadInitialRegion: (...a: unknown[]) => loadInitialRegion(...a),
 }))
 vi.mock('../controls/info-panel.ts', () => ({ setupInfoPanel: vi.fn() }))
-vi.mock('../controls/layer-toggle.ts', () => ({ setupLayerToggle: vi.fn() }))
-vi.mock('../controls/legend.ts', () => ({ setupLegend: vi.fn() }))
-vi.mock('../controls/notices-panel.ts', () => ({ setupNoticesPanel: vi.fn() }))
-vi.mock('../ui/controls/topbar.ts', () => ({ setupTopbar: vi.fn() }))
 vi.mock('../map/dip-icon.ts', () => ({ registerDipIcon: vi.fn() }))
 
 async function bootWith(search: string) {
@@ -33,6 +38,16 @@ describe('main ?region= parameter', () => {
   beforeEach(() => {
     loadInitialRegion.mockClear()
     initRegions.mockClear()
+    addSheetsLayers.mockClear()
+    setupConsole.mockClear()
+  })
+
+  it('adds the sheet grid before the region layers and mounts the console', async () => {
+    await bootWith('')
+    expect(setupConsole).toHaveBeenCalledTimes(1)
+    expect(addSheetsLayers.mock.invocationCallOrder[0]!).toBeLessThan(
+      initRegions.mock.invocationCallOrder[0]!
+    )
   })
 
   it('loads an overseas territory requested in the URL', async () => {
