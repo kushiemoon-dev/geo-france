@@ -2,27 +2,48 @@ import type * as maplibregl from 'maplibre-gl'
 import { AGE_UNITS, formationAge, type AgeUnit } from '../utils/age-units.ts'
 import { displayNotation } from '../utils/notation-display.ts'
 import { readableName } from '../utils/readable-name.ts'
-import { gridPoints, summariseSamples, type ViewContent } from '../utils/view-content.ts'
+import {
+  gridPoints,
+  summariseSamples,
+  type Sample,
+  type ViewContent,
+} from '../utils/view-content.ts'
 import type { LineCoords } from '../utils/rose.ts'
 import { activeLayers, isVectorMode } from './active-layers.ts'
 
-const FINE_GRID = { cols: 24, rows: 16 }
-// The France view stacks 13 regions: each query costs far more, so sample coarser
-// (measured 260 ms for the fine grid against a 120 ms budget).
-const COARSE_GRID = { cols: 16, rows: 10 }
-const MAX_REGIONS_FINE = 3
-
+// Points read per slice never run longer than SLICE_MS (budget of 120 ms per slice),
+// then the main thread is given back so that the map stays responsive.
+const SLICE_MS = 100
 // ponytail: a point grid, a few percent of precision is enough for a legend.
 // Switch to an area computation if exact proportions are ever needed.
-export function sampleView(map: maplibregl.Map): ViewContent {
+// Measured 2026-12-04 (1366x768, France view, headless Chromium): 64x40 is the first grid
+// that shows Devonien, Silurien and Pliocene; a slice stays near 110 ms, the whole
+// reading takes 2 to 3.5 s. Kept by decision after no smaller grid passed the 3-pan test.
+export const SAMPLE_GRID = { cols: 64, rows: 40 }
+
+const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
+
+/** Null when the signal is cancelled (the map moved on): the caller drops the result. */
+export async function sampleView(
+  map: maplibregl.Map,
+  signal: AbortSignal,
+  grid: { cols: number; rows: number } = SAMPLE_GRID
+): Promise<ViewContent | null> {
   const layers = isVectorMode() ? activeLayers(map, ['geology-fill']) : []
   if (layers.length === 0) return summariseSamples([])
   const { width, height } = map.getCanvas().getBoundingClientRect()
-  const { cols, rows } = layers.length > MAX_REGIONS_FINE ? COARSE_GRID : FINE_GRID
-  const samples = gridPoints(width, height, cols, rows).map(
-    (point) => map.queryRenderedFeatures(point, { layers })[0]?.properties ?? null
-  )
-  return summariseSamples(samples)
+  const points = gridPoints(width, height, grid.cols, grid.rows)
+  const samples: Sample[] = []
+  let next = 0
+  while (next < points.length) {
+    if (signal.aborted) return null
+    const start = performance.now()
+    do {
+      samples.push(map.queryRenderedFeatures(points[next++]!, { layers })[0]?.properties ?? null)
+    } while (next < points.length && performance.now() - start < SLICE_MS)
+    if (next < points.length) await pause()
+  }
+  return signal.aborted ? null : summariseSamples(samples)
 }
 
 export interface Peek {

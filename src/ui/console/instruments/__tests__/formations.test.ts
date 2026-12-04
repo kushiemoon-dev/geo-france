@@ -14,7 +14,7 @@ import { bus } from '../../../../core/events.ts'
 import { AGE_UNITS } from '../../../../utils/age-units.ts'
 import type { ViewContent, ViewFormation } from '../../../../utils/view-content.ts'
 import type { TileParts } from '../../shell.ts'
-import { setupFormations } from '../formations.ts'
+import { setupFormations, FORMATIONS_MIN_ZOOM } from '../formations.ts'
 
 const carb = AGE_UNITS.find((u) => u.key === 'carbonifere')!
 const formation = (raw: string, descr: string, share: number): ViewFormation => ({
@@ -32,19 +32,32 @@ const view = (formations: ViewFormation[]): ViewContent => ({
   covered: 1,
 })
 
-const map = {} as maplibregl.Map
+let zoom = 9
+const map = { getZoom: () => zoom } as unknown as maplibregl.Map
 let tile: TileParts
 const buttons = (): HTMLElement[] => [...tile.body.querySelectorAll<HTMLElement>('.formation')]
 
 describe('formations instrument (interactive map)', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    zoom = 9
     isolate.mockClear()
     store.setState({ mode: 'national', regionId: 'bretagne', isolated: null })
     const root = document.createElement('div')
     tile = { root, title: document.createElement('h2'), body: document.createElement('div') }
     root.append(tile.title, tile.body)
     setupFormations(map, tile)
+  })
+
+  it('asks to zoom in under FORMATIONS_MIN_ZOOM instead of listing unreliable formations', () => {
+    zoom = FORMATIONS_MIN_ZOOM - 1
+    bus.emit('view:change', view([formation('h2bS', 'Schistes', 0.7)]))
+    expect(tile.title.textContent).toBe('Formations dominantes')
+    expect(tile.body.textContent).toContain('Zoomez pour voir les formations dominantes')
+    expect(buttons()).toHaveLength(0)
+    zoom = FORMATIONS_MIN_ZOOM
+    bus.emit('view:change', view([formation('h2bS', 'Schistes', 0.7)]))
+    expect(buttons()).toHaveLength(1)
   })
 
   it('says the shares are a percentage of the surface', () => {

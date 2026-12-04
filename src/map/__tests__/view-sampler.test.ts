@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
 import { store } from '../../core/state.ts'
 import { DATA_REGIONS } from '../../config/regions.ts'
+import { gridPoints, summariseSamples } from '../../utils/view-content.ts'
 import {
+  SAMPLE_GRID,
   sampleView,
   peekAt,
   dipsInView,
@@ -29,11 +31,13 @@ const carb = {
 
 describe('sampleView', () => {
   beforeEach(() => store.setState({ mode: 'national', regionId: 'bretagne' }))
+  afterEach(() => vi.restoreAllMocks())
+  const live = (): AbortSignal => new AbortController().signal
 
-  it('samples a 24 x 16 grid on the fill layers and summarises it', () => {
+  it('samples the SAMPLE_GRID points on the fill layers and summarises them', async () => {
     const map = makeMap(['geology-fill__bretagne'], () => [{ properties: carb }])
-    const view = sampleView(asMap(map))
-    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(24 * 16)
+    const view = (await sampleView(asMap(map), live()))!
+    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(SAMPLE_GRID.cols * SAMPLE_GRID.rows)
     expect(map.queryRenderedFeatures.mock.calls[0]![1]).toEqual({
       layers: ['geology-fill__bretagne'],
     })
@@ -41,33 +45,66 @@ describe('sampleView', () => {
     expect(view.units[0]!.unit.key).toBe('carbonifere')
   })
 
-  it('uses a coarser 16 x 10 grid when more than three regions are active', () => {
+  it('keeps the same grid whatever the number of active regions', async () => {
     store.setState({ regionId: 'france' })
     const ids = DATA_REGIONS.map((r) => `geology-fill__${r.id}`)
     const map = makeMap(ids, () => [{ properties: carb }])
-    const view = sampleView(asMap(map))
-    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(16 * 10)
-    expect(view.covered).toBe(1)
+    await sampleView(asMap(map), live())
+    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(SAMPLE_GRID.cols * SAMPLE_GRID.rows)
   })
 
-  it('keeps the fine grid with up to three active regions', () => {
-    store.setState({ regionId: 'france' })
-    const ids = DATA_REGIONS.slice(0, 3).map((r) => `geology-fill__${r.id}`)
-    const map = makeMap(ids, () => [{ properties: carb }])
-    sampleView(asMap(map))
-    expect(map.queryRenderedFeatures).toHaveBeenCalledTimes(24 * 16)
+  it('gives the same result as a synchronous sampling', async () => {
+    const grid = { cols: 5, rows: 4 }
+    const answers = [carb, null, { ...carb, AGE_UNIT: 'quaternaire', NOTATION: 'Fz' }]
+    let n = 0
+    const next = () => {
+      const p = answers[n++ % answers.length]
+      return p ? [{ properties: p }] : []
+    }
+    const map = makeMap(['geology-fill__bretagne'], next)
+    const view = await sampleView(asMap(map), live(), grid)
+    n = 0
+    const expected = summariseSamples(
+      gridPoints(240, 160, grid.cols, grid.rows).map(() => {
+        const p = answers[n++ % answers.length]
+        return p ?? null
+      })
+    )
+    expect(view).toEqual(expected)
   })
 
-  it('returns an empty view when no fill layer exists', () => {
+  it('cuts the work in slices that give the hand back', async () => {
+    let t = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (t += 60))
+    const timeout = vi.spyOn(globalThis, 'setTimeout')
+    const map = makeMap(['geology-fill__bretagne'], () => [{ properties: carb }])
+    await sampleView(asMap(map), live(), { cols: 4, rows: 2 })
+    // 60 ms per reading and a 100 ms budget: two points per slice, four slices, three pauses.
+    expect(timeout).toHaveBeenCalledTimes(3)
+  })
+
+  it('returns null when the signal is cancelled between two slices', async () => {
+    let t = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (t += 60))
+    const controller = new AbortController()
+    const map = makeMap(['geology-fill__bretagne'], () => {
+      controller.abort()
+      return [{ properties: carb }]
+    })
+    expect(await sampleView(asMap(map), controller.signal, { cols: 4, rows: 2 })).toBeNull()
+    expect(map.queryRenderedFeatures.mock.calls.length).toBeLessThan(8)
+  })
+
+  it('returns an empty view when no fill layer exists', async () => {
     const map = makeMap([], () => [])
-    expect(sampleView(asMap(map)).covered).toBe(0)
+    expect((await sampleView(asMap(map), live()))!.covered).toBe(0)
     expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
   })
 
-  it('returns an empty view in local mode', () => {
+  it('returns an empty view in local mode', async () => {
     store.setState({ mode: 'local' })
     const map = makeMap(['geology-fill__bretagne'], () => [{ properties: carb }])
-    expect(sampleView(asMap(map)).covered).toBe(0)
+    expect((await sampleView(asMap(map), live()))!.covered).toBe(0)
     expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
   })
 })
