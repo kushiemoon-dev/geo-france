@@ -15,23 +15,25 @@ const asMap = (m: ReturnType<typeof makeMap>) => m as unknown as maplibregl.Map
 const target = { prop: 'AGE_UNIT' as const, value: 'carbonifere' }
 
 describe('isolate', () => {
-  beforeEach(() => store.setState({ mode: 'national', regionId: 'bretagne' }))
+  beforeEach(() =>
+    store.setState({ mode: 'national', regionId: 'bretagne', isolationDim: 'estompe' })
+  )
 
   it('dims every other value on the fill and the rock pattern', () => {
     const map = makeMap(['geology-fill__bretagne', 'rock-pattern__bretagne'])
     isolate(asMap(map), target)
-    const match = ['==', ['get', 'AGE_UNIT'], 'carbonifere']
+    const match = ['in', ['get', 'AGE_UNIT'], ['literal', ['carbonifere']]]
     expect(map.setPaintProperty).toHaveBeenCalledWith('geology-fill__bretagne', 'fill-opacity', [
       'case',
       match,
       0.95,
-      0.08,
+      0.15,
     ])
     expect(map.setPaintProperty).toHaveBeenCalledWith('rock-pattern__bretagne', 'fill-opacity', [
       'case',
       match,
       0.5,
-      0.04,
+      0.12,
     ])
   })
 
@@ -77,5 +79,35 @@ describe('isolate', () => {
     const map = makeMap(['geology-fill__bretagne'])
     isolate(asMap(map), target)
     expect(map.setPaintProperty).not.toHaveBeenCalled()
+  })
+
+  it('isolates a parent age with its sub-units', () => {
+    const map = makeMap(['geology-fill__bretagne'])
+    isolate(asMap(map), { prop: 'AGE_UNIT', value: 'quaternaire' })
+    const expr = JSON.stringify(map.setPaintProperty.mock.calls[0]![2])
+    expect(expr).toContain('"quaternaire"')
+    expect(expr).toContain('"pleistocene"')
+    expect(expr).toContain('"holocene"')
+    expect(expr).not.toContain('"pliocene"')
+  })
+
+  it('matches a rock type on ROCK_TYPE', () => {
+    const map = makeMap(['geology-fill__bretagne'])
+    isolate(asMap(map), { prop: 'ROCK_TYPE', value: 'plutonique' })
+    expect(map.setPaintProperty.mock.calls[0]![2]).toEqual([
+      'case',
+      ['==', ['get', 'ROCK_TYPE'], 'plutonique'],
+      0.95,
+      0.15,
+    ])
+  })
+
+  it('hides the other formations and their patterns when set to invisible', () => {
+    store.setState({ isolationDim: 'invisible' })
+    const map = makeMap(['geology-fill__bretagne', 'rock-pattern__bretagne'])
+    isolate(asMap(map), target)
+    const calls = map.setPaintProperty.mock.calls
+    expect((calls[0]![2] as unknown[])[3]).toBe(0)
+    expect((calls[1]![2] as unknown[])[3]).toBe(0)
   })
 })

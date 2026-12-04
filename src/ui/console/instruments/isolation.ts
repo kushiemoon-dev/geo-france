@@ -17,19 +17,23 @@ export function restoreIsolation(map: maplibregl.Map): void {
   isolate(map, store.getState().isolated)
 }
 
-/** Click: keeps the target, or lifts it when it was already the kept one. */
-export function toggleIsolation(map: maplibregl.Map, target: Isolation): void {
-  const next = sameTarget(store.getState().isolated, target) ? null : target
+/** The one way to keep or lift an isolation: state, map and interface follow. */
+export function setIsolation(map: maplibregl.Map, next: Isolation | null): void {
   store.setState({ isolated: next })
   isolate(map, next)
+  bus.emit('isolation:change', { isolated: next })
+}
+
+/** Click: keeps the target, or lifts it when it was already the kept one. */
+export function toggleIsolation(map: maplibregl.Map, target: Isolation): void {
+  setIsolation(map, sameTarget(store.getState().isolated, target) ? null : target)
 }
 
 /** A new region or mode redraws the map: lift any isolation. */
 export function setupIsolationReset(map: maplibregl.Map): void {
   const reset = (): void => {
     if (store.getState().isolated === null) return
-    store.setState({ isolated: null })
-    isolate(map, null)
+    setIsolation(map, null)
   }
   bus.on('region:loaded', reset)
   bus.on('mode:change', reset)

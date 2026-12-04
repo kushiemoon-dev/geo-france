@@ -5,7 +5,9 @@ import { isRasterRegion, rasterNoticeText } from '../../config/regions.ts'
 import { LAYER_GROUPS, isGroupVisible, setLayerGroupVisible } from '../../map/layer-groups.ts'
 import { setMapMode } from '../../map/map-mode.ts'
 import { setSheetsVisible } from '../../map/sheets-layer.ts'
-import type { MapMode } from '../../core/types.ts'
+import type { IsolationDim, MapMode } from '../../core/types.ts'
+import { isolate } from '../../map/highlight.ts'
+import { readPref, writePref } from '../../utils/prefs.ts'
 import { getTheme, setTheme, type Theme } from '../theme.ts'
 import { h } from './dom.ts'
 import type { ConsoleParts } from './shell.ts'
@@ -56,9 +58,26 @@ export function setupSettingsPage(
     choice('theme', 'dark', 'Sombre'),
     choice('theme', 'light', 'Clair')
   )
+  const isolation = h(
+    'div',
+    {
+      class: 'segments',
+      role: 'radiogroup',
+      'aria-label': 'Autres formations pendant l’isolation',
+    },
+    choice('isolation', 'estompe', 'Estompées (15 %)'),
+    choice('isolation', 'invisible', 'Invisibles')
+  )
   page.replaceChildren(
     h('fieldset', {}, h('legend', {}, 'Fond géologique'), segments, help),
     layers,
+    h(
+      'fieldset',
+      {},
+      h('legend', {}, 'Panneau d’analyse'),
+      h('p', { class: 'aide' }, 'Autres formations pendant l’isolation'),
+      isolation
+    ),
     h('fieldset', {}, h('legend', {}, 'Apparence'), appearance)
   )
 
@@ -76,6 +95,9 @@ export function setupSettingsPage(
       box.disabled = raster || (mode === 'local' && box.value !== SHEETS_GROUP)
     }
     for (const radio of inputs(appearance, 'input')) radio.checked = radio.value === getTheme()
+    for (const radio of inputs(isolation, 'input')) {
+      radio.checked = radio.value === store.getState().isolationDim
+    }
   }
 
   segments.addEventListener('change', (e) => {
@@ -95,6 +117,16 @@ export function setupSettingsPage(
     setTheme((e.target as HTMLInputElement).value as Theme)
   })
 
+  isolation.addEventListener('change', (e) => {
+    const isolationDim = (e.target as HTMLInputElement).value as IsolationDim
+    store.setState({ isolationDim })
+    writePref('geo-isolation', isolationDim)
+    isolate(map, store.getState().isolated)
+  })
+
+  store.setState({
+    isolationDim: readPref('geo-isolation') === 'invisible' ? 'invisible' : 'estompe',
+  })
   bus.on('mode:change', sync)
   bus.on('region:loaded', sync)
   bus.on('theme:change', sync)

@@ -11,6 +11,7 @@ import {
   previewIsolation,
   restoreIsolation,
   toggleIsolation,
+  setIsolation,
   sameTarget,
   setupIsolationReset,
   syncPressed,
@@ -56,6 +57,27 @@ describe('isolation', () => {
     toggleIsolation(map, carb)
     expect(store.getState().isolated).toBeNull()
     expect(isolate).toHaveBeenLastCalledWith(map, null)
+  })
+
+  it('announces every kept or lifted isolation', () => {
+    const seen: unknown[] = []
+    const on = (e: { isolated: unknown }) => seen.push(e.isolated)
+    bus.on('isolation:change', on)
+    toggleIsolation(map, carb)
+    toggleIsolation(map, carb)
+    setIsolation(map, quat)
+    bus.off('isolation:change', on)
+    expect(seen).toEqual([carb, null, quat])
+  })
+
+  it('announces the reset on a region change', () => {
+    setupIsolationReset(map)
+    store.setState({ isolated: carb })
+    const on = vi.fn()
+    bus.on('isolation:change', on)
+    bus.emit('region:loaded', { regionId: 'bretagne' })
+    bus.off('isolation:change', on)
+    expect(on).toHaveBeenCalledWith({ isolated: null })
   })
 
   it('switches to another target on a click elsewhere', () => {
