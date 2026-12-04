@@ -27,6 +27,10 @@ import {
 } from './isolation.ts'
 import { tweenNumber } from './tween.ts'
 
+// Below this zoom the sampled top 5 changes with a small pan: not worth showing.
+// Measured 2026-12-04 (64x40 grid, Caen, Clermont-Ferrand, Paris, zooms 7 to 10, pan of 40 px):
+// the top 3 is stable on all three sites from zoom 9 only.
+export const FORMATIONS_MIN_ZOOM = 9
 const TOP_FORMATIONS = 5
 const NEUTRAL_COLOR = '#b3b3b3'
 const EMPTY = 'Aucune formation dans la vue.'
@@ -69,6 +73,13 @@ export function setupFormations(map: maplibregl.Map, tile: TileParts): void {
   }
 
   const renderDominant = (view: ViewContent): void => {
+    if (map.getZoom() < FORMATIONS_MIN_ZOOM) {
+      tile.title.textContent = 'Formations dominantes'
+      tile.body.replaceChildren(
+        h('p', { class: 'instrument-note' }, 'Zoomez pour voir les formations dominantes')
+      )
+      return
+    }
     tile.title.replaceChildren('Formations dominantes, ', count, ' dans la vue')
     tweenNumber(count, view.formations.length)
     if (view.formations.length === 0) {

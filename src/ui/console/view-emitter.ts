@@ -16,12 +16,19 @@ export function startViewEmitter(map: maplibregl.Map): () => void {
   // queryable once placed). Repaints alone, such as hovering an age, do not count.
   let changed = true
   // A closed panel has no listener: no measure, and the next opening measures again.
-  const measure = debounce(() => {
+  // One measure at a time: a move or a new measure cancels the one under way.
+  let running: AbortController | null = null
+  const cancel = (): void => running?.abort()
+  const measure = debounce(async () => {
+    cancel()
     if (!store.getState().pupitreOpen) {
       changed = true
       return
     }
-    bus.emit('view:change', sampleView(map))
+    const controller = new AbortController()
+    running = controller
+    const view = await sampleView(map, controller.signal)
+    if (view && !controller.signal.aborted) bus.emit('view:change', view)
   }, MEASURE_DELAY_MS)
 
   const touch = (): void => {
@@ -37,6 +44,7 @@ export function startViewEmitter(map: maplibregl.Map): () => void {
     measure()
   }
 
+  map.on('movestart', cancel)
   map.on('moveend', touch)
   map.on('sourcedata', onSourceData)
   map.on('idle', onIdle)
@@ -50,6 +58,8 @@ export function startViewEmitter(map: maplibregl.Map): () => void {
 
   return () => {
     measure.cancel()
+    cancel()
+    map.off('movestart', cancel)
     map.off('moveend', touch)
     map.off('sourcedata', onSourceData)
     map.off('idle', onIdle)
