@@ -125,3 +125,15 @@ describe('buildFormationSheet', () => {
     expect(sheet.notation).toBeTruthy()
   })
 })
+
+describe('buildFormationSheet, age written outside parentheses', () => {
+  it('dates OE from the loess adjective', async () => {
+    const sheet = await buildFormationSheet({
+      NOTATION: 'OE',
+      DESCR: 'Loess weichséliens carbonatés',
+    })
+    expect(sheet.startMa).toBe(0.115)
+    expect(sheet.endMa).toBe(0.0117)
+    expect(sheet.unit?.key).toBe('pleistocene')
+  })
+})

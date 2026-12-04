@@ -1,6 +1,6 @@
 // ICS age units (colours from the CCGM 2023 chart) and the age of a formation.
 // Bounds in Ma, startMa is the OLDER bound. Bounds follow strati-terms.ts.
-import { parseDescrAge } from './descr-age.ts'
+import { parseDescrAge, scanDescrAge, type DescrAge } from './descr-age.ts'
 import { classifyNotation } from './geology-data.ts'
 
 export interface AgeUnit {
@@ -78,8 +78,26 @@ export function ageUnitOfBounds(bounds: {
     : ageUnitFor(ageStartMa, ageEndMa)
 }
 
+// Age written in DESCR. A parenthesised age wins. A stage named outside
+// parentheses refines the notation (contained in its interval) or fills the gap
+// when the notation gives no precise age; on contradiction the notation wins.
+export function descrAgeFor(notation: string, descr: string): DescrAge | null {
+  const inParens = parseDescrAge(descr)
+  if (inParens?.ageStartMa !== undefined) return inParens
+  const scanned = scanDescrAge(descr)
+  if (scanned?.ageStartMa === undefined || scanned.ageEndMa === undefined) return inParens
+  const geo = classifyNotation(notation)
+  const noPreciseAge = ageUnitOfBounds(geo) === null
+  const contained =
+    geo.ageStartMa !== undefined &&
+    geo.ageEndMa !== undefined &&
+    scanned.ageStartMa <= geo.ageStartMa + TOLERANCE_MA &&
+    scanned.ageEndMa >= geo.ageEndMa - TOLERANCE_MA
+  return noPreciseAge || contained ? scanned : inParens
+}
+
 export function formationAge(notation: string, descr: string = ''): FormationAge {
-  const descrUnit = ageUnitOfBounds(parseDescrAge(descr) ?? {})
+  const descrUnit = ageUnitOfBounds(descrAgeFor(notation, descr) ?? {})
   if (descrUnit) return { unit: descrUnit, source: 'descr' }
   const notationUnit = ageUnitOfBounds(classifyNotation(notation))
   return notationUnit ? { unit: notationUnit, source: 'notation' } : { unit: null, source: 'none' }

@@ -178,3 +178,35 @@ describe('formationAge, water bodies', () => {
     expect(age.source).toBe('none')
   })
 })
+
+describe('formationAge, stage names outside parentheses', () => {
+  it('dates OE from the loess adjective', () => {
+    expect(formationAge('OE', 'Loess weichséliens carbonatés')).toMatchObject({
+      source: 'descr',
+      unit: { key: 'pleistocene' },
+    })
+  })
+
+  it('does not date from cited elements', () => {
+    expect(keyOf('OE', 'Alluvions à galets de calcaires bathoniens')).toBe('quaternaire')
+    expect(keyOf('OE', 'Altérites du crétacé sup. : argiles')).toBe('quaternaire')
+  })
+
+  it('keeps the notation when the text contradicts it', () => {
+    expect(keyOf('j2', 'Calcaires turoniens')).toBe('jurassique-inf')
+  })
+
+  it('fills the gap when the notation gives no precise age', () => {
+    expect(keyOf('¡cS', 'Série sableuse des Landes. Sénonien.')).toBe('cretace-sup')
+    expect(keyOf('Mz', 'Holocène : sables')).toBe('holocene')
+  })
+
+  it('reads parenthesised qualifiers', () => {
+    expect(keyOf('NF2', 'Sables (Pléistocène indifférencié)')).toBe('pleistocene')
+    expect(keyOf('NF2', 'Sables éoliens (Tardiglaciaires)')).toBe('pleistocene')
+  })
+
+  it('keeps the parenthesised age first', () => {
+    expect(keyOf('j2', 'Calcaires (Turonien)')).toBe('cretace-sup')
+  })
+})
