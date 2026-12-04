@@ -275,3 +275,31 @@ body {
     width: 88vw;
   }
 }
+
+/* Kept isolation, visible even when the panel is closed */
+.pastille-isolation {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--geo-bg-panel);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  transform: translateX(-50%);
+}
+
+.pastille-isolation[hidden] {
+  display: none;
+}
+
+.pastille-isolation button {
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--geo-bg-elevated);
+}

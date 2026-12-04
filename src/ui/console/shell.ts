@@ -9,6 +9,7 @@ import { setupSheetsPage } from './sheets-page.ts'
 import { setupFormationPage } from './formation-page.ts'
 import { setupInstruments } from './instruments/index.ts'
 import { setupPupitre } from './pupitre.ts'
+import { setupIsolationBadge } from './isolation-badge.ts'
 
 export const TILE_IDS = [
   'probe',
@@ -203,6 +204,7 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
     tiles,
   }
   setupPupitre(map, parts)
+  setupIsolationBadge(map, mapEl)
   setupSearch(map, parts)
   setupSettingsPage(map, parts)
   setupMapNote(map, parts)
