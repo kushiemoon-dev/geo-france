@@ -161,6 +161,25 @@ describe('ages instrument', () => {
       )
     })
 
+    it('writes a sub-unit without repeating its period name', () => {
+      bus.emit(
+        'view:change',
+        view({
+          units: [
+            { unit: unit('jurassique-sup'), share: 0.2 },
+            { unit: unit('jurassique-inf'), share: 0.1 },
+            { unit: unit('holocene'), share: 0.1 },
+          ],
+        })
+      )
+      const name = (key: string): string =>
+        tile.body.querySelector(`[data-unit="${key}"] .age-nom`)!.textContent!
+      expect(name('jurassique')).toBe('Jurassique')
+      expect(name('jurassique-sup')).toBe('sup.')
+      expect(name('jurassique-inf')).toBe('inf.')
+      expect(name('holocene')).toBe('Holocène')
+    })
+
     it('makes "non précisé" and "Non daté" plain lines, not buttons', () => {
       bus.emit('view:change', nested)
       const plain = [...tile.body.querySelectorAll<HTMLElement>('.age')].filter(

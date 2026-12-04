@@ -3,6 +3,7 @@ import { bus } from '../../../core/events.ts'
 import { store } from '../../../core/state.ts'
 import type { Isolation } from '../../../core/types.ts'
 import { contrastText } from '../../../utils/contrast.ts'
+import { AGE_UNITS, type AgeUnit } from '../../../utils/age-units.ts'
 import { nestUnits, type AgeNode, type AgeShare } from '../../../utils/age-tree.ts'
 import { formatMa, percent } from '../../../utils/format.ts'
 import type { ViewContent } from '../../../utils/view-content.ts'
@@ -68,8 +69,14 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
     }
     const max = Math.max(...periods.map((p) => p.share), view.undated, 0.01)
     const isolated = store.getState().isolated
+    // Under its period a sub-unit drops the period name: "Jurassique sup." gives "sup.".
+    const shortLabel = (unit: AgeUnit): string => {
+      const label = unit.label.replace(/ \(.*\)$/, '')
+      const parent = AGE_UNITS.find((u) => u.key === unit.parent)?.label
+      return parent && label.startsWith(`${parent} `) ? label.slice(parent.length + 1) : label
+    }
     const unitRow = ({ unit, share }: AgeShare): HTMLElement =>
-      row(unit.label.replace(/ \(.*\)$/, ''), share, unit.color, (share / max) * 100, {
+      row(shortLabel(unit), share, unit.color, (share / max) * 100, {
         'data-unit': unit.key,
         'aria-pressed': String(sameTarget(isolated, { prop: 'AGE_UNIT', value: unit.key })),
         title: `${unit.label}, ${formatMa(unit.startMa, unit.endMa)}`,
