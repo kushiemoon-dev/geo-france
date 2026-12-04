@@ -45,3 +45,20 @@
   padding: 10px 14px;
   color: var(--geo-text-secondary);
 }
+
+/* About a thousand rows in the France view: skip the layout of those off screen */
+.feuille {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 32px;
+}
+
+#filtre-feuilles {
+  box-sizing: border-box;
+  width: calc(100% - 28px);
+  margin: 0 14px 8px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--geo-text-primary);
+  background: var(--geo-bg-elevated);
+  border: 1px solid var(--geo-border);
+}

@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Sheet } from '../../config/notices.ts'
-import { searchSheets, searchRegions, parsePlaces, searchPlaces } from '../place-search.ts'
+import {
+  searchSheets,
+  searchRegions,
+  parsePlaces,
+  searchPlaces,
+  missingSheetNote,
+  matchesSheet,
+} from '../place-search.ts'
 
 const sheet = (n: string, name: string): Sheet =>
   ({ sheet: n, name, brgmName: name, url: '', regions: ['bretagne'], bbox: [0, 0, 1, 1] }) as Sheet
@@ -110,5 +117,41 @@ describe('searchPlaces', () => {
   it('returns an empty list on a non-ok response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
     expect(await searchPlaces('x', new AbortController().signal)).toEqual([])
+  })
+})
+
+describe('missingSheetNote', () => {
+  it('explains a sheet number that has no map', () => {
+    expect(missingSheetNote(SHEETS, '0001')).toBe(
+      'Feuille 0001 : pas de carte au 1/50 000 (en mer ou non publiée)'
+    )
+  })
+
+  it('says nothing for a number that exists, is out of range, or is not a number', () => {
+    expect(missingSheetNote(SHEETS, '0277')).toBeNull()
+    expect(missingSheetNote(SHEETS, '9999')).toBeNull()
+    expect(missingSheetNote(SHEETS, '0000')).toBeNull()
+    expect(missingSheetNote(SHEETS, '012')).toBeNull()
+    expect(missingSheetNote(SHEETS, 'caen')).toBeNull()
+  })
+})
+
+describe('matchesSheet', () => {
+  const caen = { sheet: '0171', name: 'Caen' } as never
+  const yeu = { sheet: '0559', name: "Île d'Yeu" } as never
+
+  it('matches the name, ignoring case and accents', () => {
+    expect(matchesSheet(caen, 'CAEN')).toBe(true)
+    expect(matchesSheet(yeu, 'ile')).toBe(true)
+    expect(matchesSheet(caen, 'rouen')).toBe(false)
+  })
+
+  it('matches a number by its start only', () => {
+    expect(matchesSheet(caen, '017')).toBe(true)
+    expect(matchesSheet(caen, '71')).toBe(false)
+  })
+
+  it('matches everything on an empty query', () => {
+    expect(matchesSheet(caen, '  ')).toBe(true)
   })
 })
