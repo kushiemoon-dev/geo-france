@@ -4,7 +4,13 @@ import { store } from '../../core/state.ts'
 import { SHEETS, type Sheet } from '../../config/notices.ts'
 import { loadRegion } from '../../map/region-manager.ts'
 import { goToPlace, goToSheet } from '../../map/navigate.ts'
-import { searchPlaces, searchRegions, searchSheets, type Place } from '../../utils/place-search.ts'
+import {
+  missingSheetNote,
+  searchPlaces,
+  searchRegions,
+  searchSheets,
+  type Place,
+} from '../../utils/place-search.ts'
 import { h } from './dom.ts'
 import { showTab } from './tabs.ts'
 import type { ConsoleParts } from './shell.ts'
@@ -23,6 +29,7 @@ interface Item {
 interface Group {
   title: string
   items: Item[]
+  note?: string
 }
 
 const regionItem = (map: maplibregl.Map, r: RegionConfig): Item => ({
@@ -89,13 +96,14 @@ export function setupSearch(
   }
 
   const show = (groups: Group[], empty = ''): void => {
-    const shown = groups.filter((g) => g.items.length > 0)
+    const shown = groups.filter((g) => g.items.length > 0 || g.note)
     items = shown.flatMap((g) => g.items)
     cursor = -1
     input.removeAttribute('aria-activedescendant')
     let index = 0
     const children: Node[] = shown.flatMap((g) => [
       h('h3', {}, g.title),
+      ...(g.note ? [h('p', { class: 'vide' }, g.note)] : []),
       ...g.items.map((item) => render(item, index++)),
     ])
     results.replaceChildren(...(children.length ? children : [h('p', { class: 'vide' }, empty)]))
@@ -125,6 +133,7 @@ export function setupSearch(
     query: string,
     regions: Item[],
     sheets: Item[],
+    note: string | null,
     mine: number
   ): Promise<void> => {
     controller = new AbortController()
@@ -139,7 +148,7 @@ export function setupSearch(
       [
         { title: 'Régions', items: regions },
         { title: 'Lieux', items: places.map((p) => placeItem(map, p)) },
-        { title: SHEETS_TITLE, items: sheets },
+        { title: SHEETS_TITLE, items: sheets, ...(note ? { note } : {}) },
       ],
       'Aucun lieu ni feuille à ce nom.'
     )
@@ -153,14 +162,15 @@ export function setupSearch(
     if (query.length < 2) return showRegions()
     const regions = searchRegions(REGIONS, query).map((r) => regionItem(map, r))
     const sheets = searchSheets(SHEETS, query, MAX_RESULTS).map((s) => sheetItem(map, s))
+    const note = missingSheetNote(SHEETS, query)
     show(
       [
         { title: 'Régions', items: regions },
-        { title: SHEETS_TITLE, items: sheets },
+        { title: SHEETS_TITLE, items: sheets, ...(note ? { note } : {}) },
       ],
       'Recherche des lieux…'
     )
-    timer = setTimeout(() => void fetchPlaces(query, regions, sheets, mine), PLACES_DELAY_MS)
+    timer = setTimeout(() => void fetchPlaces(query, regions, sheets, note, mine), PLACES_DELAY_MS)
   }
 
   const pick = (index: number): void => {
