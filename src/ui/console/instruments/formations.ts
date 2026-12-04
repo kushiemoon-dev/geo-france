@@ -96,6 +96,7 @@ export function setupFormations(map: maplibregl.Map, tile: TileParts): void {
       return h('li', {}, button)
     })
     tile.body.replaceChildren(
+      h('p', { class: 'instrument-unite' }, 'en % de la surface'),
       h(
         'ul',
         { class: `formations mesure${isolated?.prop === 'NOTATION' ? ' isole' : ''}` },

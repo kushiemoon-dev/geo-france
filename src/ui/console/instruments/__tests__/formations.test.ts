@@ -47,6 +47,11 @@ describe('formations instrument (interactive map)', () => {
     setupFormations(map, tile)
   })
 
+  it('says the shares are a percentage of the surface', () => {
+    bus.emit('view:change', view([formation('h2bS', 'Schistes', 0.7)]))
+    expect(tile.body.querySelector('.instrument-unite')!.textContent).toBe('en % de la surface')
+  })
+
   it('titles the tile with the number of formations in view', () => {
     bus.emit('view:change', view([formation('h2bS', 'Schistes (Formation de Pont-Buis)', 0.7)]))
     expect(tile.title.textContent).toBe('Formations dominantes, 1 dans la vue')

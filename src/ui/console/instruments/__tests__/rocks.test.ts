@@ -52,6 +52,11 @@ describe('rocks instrument', () => {
     expect(rows[1]!.dataset.motif).toBe('plutonique')
   })
 
+  it('says the shares are a percentage of the surface', () => {
+    bus.emit('view:change', view([{ key: 'plutonique', label: 'Plutonique', share: 1 }]))
+    expect(tile.body.querySelector('.instrument-unite')!.textContent).toBe('en % de la surface')
+  })
+
   it('always explains the map patterns', () => {
     bus.emit('view:change', view([]))
     const legend = tile.body.querySelector('.motifs')!.textContent!

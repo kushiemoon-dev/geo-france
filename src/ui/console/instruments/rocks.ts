@@ -62,7 +62,8 @@ export function setupRocks(map: maplibregl.Map, tile: TileParts): void {
             return h('li', {}, row)
           })
         )
-    tile.body.replaceChildren(content, h('p', { class: 'motifs' }, patternLegend()))
+    const unit = note ? [] : [h('p', { class: 'instrument-unite' }, 'en % de la surface')]
+    tile.body.replaceChildren(...unit, content, h('p', { class: 'motifs' }, patternLegend()))
   }
 
   const rockButton = (e: Event): HTMLElement | null =>

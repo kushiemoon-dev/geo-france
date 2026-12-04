@@ -43,6 +43,9 @@ const geologyOutlineLayer: LayerSpecification = {
   },
 }
 
+// Below this zoom the faults of minor order and the dips are not in the tiles.
+export const STRUCT_DETAIL_MIN_ZOOM = 8
+
 export const faultsMajorLayer: LayerSpecification = {
   id: 'faults-major',
   type: 'line',
@@ -63,7 +66,7 @@ export const faultsMinorLayer: LayerSpecification = {
   source: 'geology',
   'source-layer': 'L_STRUCT',
   filter: ['==', ['get', 'CODE'], 2],
-  minzoom: 8,
+  minzoom: STRUCT_DETAIL_MIN_ZOOM,
   paint: {
     'line-color': FAULT_COLOR,
     'line-width': FAULT_WIDTH,
@@ -91,7 +94,7 @@ const dipPointsLayer: LayerSpecification = {
     'icon-halo-color': '#ffffff',
     'icon-halo-width': 1,
   },
-  minzoom: 8,
+  minzoom: STRUCT_DETAIL_MIN_ZOOM,
 }
 
 export const surchargeLayer: LayerSpecification = {

@@ -45,3 +45,13 @@ describe('drawRose', () => {
     }
   })
 })
+
+describe('rose compass letters', () => {
+  it('hides N, E, S, O from screen readers', () => {
+    const svg = createRose('Rosace')
+    const letters = [...svg.querySelectorAll('text')]
+    expect(letters).toHaveLength(4)
+    expect(letters.every((t) => t.getAttribute('aria-hidden') === 'true')).toBe(true)
+    expect(svg.getAttribute('role')).toBe('img')
+  })
+})

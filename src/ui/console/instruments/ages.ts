@@ -3,6 +3,7 @@ import { bus } from '../../../core/events.ts'
 import { store } from '../../../core/state.ts'
 import type { Isolation } from '../../../core/types.ts'
 import { contrastText } from '../../../utils/contrast.ts'
+import { nestUnits, type AgeNode, type AgeShare } from '../../../utils/age-tree.ts'
 import { formatMa, percent } from '../../../utils/format.ts'
 import type { ViewContent } from '../../../utils/view-content.ts'
 import { h } from '../dom.ts'
@@ -54,8 +55,9 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
   tile.title.replaceChildren('Âges dans la vue, ', count, word)
 
   const build = (view: ViewContent): void => {
-    tweenNumber(count, view.units.length)
-    word.textContent = view.units.length === 1 ? ' période' : ' périodes'
+    const periods = nestUnits(view.units)
+    tweenNumber(count, periods.length)
+    word.textContent = periods.length === 1 ? ' période' : ' périodes'
     const hasUndated = view.undated > MIN_UNDATED_SHARE
     const note =
       unavailableNote() ??
@@ -64,20 +66,29 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
       tile.body.replaceChildren(h('p', { class: 'instrument-note' }, note))
       return
     }
-    const max = Math.max(...view.units.map((u) => u.share), view.undated, 0.01)
+    const max = Math.max(...periods.map((p) => p.share), view.undated, 0.01)
     const isolated = store.getState().isolated
-    const items = view.units.map(({ unit, share }) => {
-      const pressed = sameTarget(isolated, { prop: 'AGE_UNIT', value: unit.key })
+    const unitRow = ({ unit, share }: AgeShare): HTMLElement =>
+      row(unit.label.replace(/ \(.*\)$/, ''), share, unit.color, (share / max) * 100, {
+        'data-unit': unit.key,
+        'aria-pressed': String(sameTarget(isolated, { prop: 'AGE_UNIT', value: unit.key })),
+        title: `${unit.label}, ${formatMa(unit.startMa, unit.endMa)}`,
+      })
+    const periodItem = (node: AgeNode): HTMLElement => {
+      const subs = node.children.map((child) => h('li', {}, unitRow(child)))
+      if (node.children.length > 0 && node.own > 0) {
+        subs.push(
+          h('li', {}, row('non précisé', node.own, node.unit.color, (node.own / max) * 100))
+        )
+      }
       return h(
         'li',
         {},
-        row(unit.label.replace(/ \(.*\)$/, ''), share, unit.color, (share / max) * 100, {
-          'data-unit': unit.key,
-          'aria-pressed': String(pressed),
-          title: `${unit.label}, ${formatMa(unit.startMa, unit.endMa)}`,
-        })
+        unitRow(node),
+        ...(subs.length > 0 ? [h('ul', { class: 'sous-ages' }, ...subs)] : [])
       )
-    })
+    }
+    const items = periods.map(periodItem)
     if (hasUndated) {
       items.push(
         h('li', {}, row('Non daté', view.undated, UNDATED_COLOR, (view.undated / max) * 100))
@@ -88,7 +99,7 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
       { class: `ages mesure${isolated?.prop === 'AGE_UNIT' ? ' isole' : ''}` },
       ...items
     )
-    tile.body.replaceChildren(list)
+    tile.body.replaceChildren(h('p', { class: 'instrument-unite' }, 'en % de la surface'), list)
   }
 
   const unitButton = (e: Event): HTMLElement | null =>
@@ -108,4 +119,5 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
   })
 
   bus.on('view:change', (view) => preserveFocus(tile.body, 'unit', () => build(view)))
+  bus.on('isolation:change', () => syncPressed(tile.body, 'AGE_UNIT', 'unit'))
 }
