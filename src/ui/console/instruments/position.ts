@@ -15,11 +15,10 @@ const SCALE_TARGET_PX = 140
 
 /** Scale, and the printed sheet at the centre of the map with its actions. */
 export function setupPosition(map: maplibregl.Map, tile: TileParts): void {
-  const ratio = h('p', { class: 'echelle-grande' })
   const bar = h('span', { class: 'echelle-barre' })
   const length = h('span', { class: 'echelle-km' })
   const here = h('div', { class: 'feuille-ici' })
-  tile.body.replaceChildren(ratio, h('div', { class: 'echelle' }, bar, length), here)
+  tile.body.replaceChildren(h('div', { class: 'echelle' }, bar, length), here)
 
   let shownKey = ''
 
@@ -55,7 +54,6 @@ export function setupPosition(map: maplibregl.Map, tile: TileParts): void {
   const update = (): void => {
     const c = map.getCenter()
     const scale = mapScale(c.lat, map.getZoom(), SCALE_TARGET_PX)
-    ratio.textContent = scale.ratio
     length.textContent = scale.label
     bar.style.width = `${scale.px}px`
 

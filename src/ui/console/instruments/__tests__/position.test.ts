@@ -66,9 +66,10 @@ describe('position instrument', () => {
     store.setState({ mode: 'national', regionId: 'bretagne' })
   })
 
-  it('shows the scale ratio, a scale bar and its length', () => {
+  it('shows a scale bar and its length, without a 1 : N ratio', () => {
     setup()
-    expect(text('.echelle-grande').replace(/\s/g, ' ')).toBe('1 : 48 000')
+    expect(tile.body.textContent).not.toContain('1 :')
+    expect(tile.body.querySelector('.echelle-grande')).toBeNull()
     expect(text('.echelle-km')).toMatch(/^\d+ (m|km)$/)
     expect(tile.body.querySelector<HTMLElement>('.echelle-barre')!.style.width).toMatch(/px$/)
   })

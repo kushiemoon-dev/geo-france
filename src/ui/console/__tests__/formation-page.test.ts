@@ -273,6 +273,38 @@ describe('formation page in the drawer', () => {
     expect(page.getAttribute('aria-labelledby')).toBe('fiche-nom')
   })
 
+  it('writes the formation in the URL with replaceState, never pushState', async () => {
+    builder.mockResolvedValue(make())
+    setup()
+    history.replaceState(history.state, '', '#z=12/49.28/-0.7')
+    const replace = vi.spyOn(history, 'replaceState')
+    const push = vi.spyOn(history, 'pushState')
+    openFormation({ properties: { NOTATION: 'OE L' } }, { lng: -0.7, lat: 49.28 })
+    expect(replace).toHaveBeenCalled()
+    expect(location.hash).toBe('#z=12/49.28/-0.7&f=OE%20L&p=49.28/-0.7')
+    expect(push).not.toHaveBeenCalled()
+    replace.mockRestore()
+    push.mockRestore()
+  })
+
+  it('leaves the URL alone when there is no point to open at', () => {
+    builder.mockResolvedValue(make())
+    setup()
+    history.replaceState(history.state, '', '#z=12/49.28/-0.7')
+    openFormation({ properties: { NOTATION: 'OE' } })
+    expect(location.hash).toBe('#z=12/49.28/-0.7')
+  })
+
+  it('removes the formation from the URL when the sheet closes', async () => {
+    builder.mockResolvedValue(make())
+    setup()
+    history.replaceState(history.state, '', '#z=12/49.28/-0.7')
+    openFormation({ properties: { NOTATION: 'OE' } }, { lng: -0.7, lat: 49.28 })
+    await vi.waitFor(() => expect(page.querySelector('.volet-retour')).not.toBeNull())
+    page.querySelector<HTMLElement>('.volet-retour')!.click()
+    expect(location.hash).toBe('#z=12/49.28/-0.7')
+  })
+
   it('keeps the most recent sheet when an older one answers late', async () => {
     let resolveOld: (s: FormationSheet) => void = () => {}
     builder.mockImplementationOnce(() => new Promise<FormationSheet>((r) => (resolveOld = r)))

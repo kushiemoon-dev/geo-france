@@ -14,6 +14,7 @@ import {
 } from '../../utils/formation-sheet.ts'
 import { FOSSIL_TERM_WIKI_SLUGS, LITHO_WIKI_SLUGS } from '../../utils/geology-data.ts'
 import { timeRuler } from '../../utils/time-ruler.ts'
+import { withFormationParams } from '../../utils/url-hash.ts'
 import { h } from './dom.ts'
 import type { ConsoleParts } from './shell.ts'
 import { showTab } from './tabs.ts'
@@ -261,12 +262,21 @@ export function closeFormation(): void {
   if (store.getState().tab === 'fiche') showTab('vue')
 }
 
+// replaceState only: the back button must not fill up with every opened sheet.
+function writeHash(hash: string): void {
+  history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`)
+}
+
 /** Opens the drawer on a formation: a loading state first, the sheet once built. */
 export function openFormation(
   feature: { properties: Record<string, unknown> },
   lngLat?: { lng: number; lat: number }
 ): void {
   if (!page) return
+  if (lngLat) {
+    const f = String(feature.properties['NOTATION'] ?? '')
+    writeHash(withFormationParams(location.hash, f ? { f, ...lngLat } : null))
+  }
   const target = page
   const mine = ++seq
   isOpen = true
@@ -314,6 +324,7 @@ export function setupFormationPage(
     seq++
     bus.emit('detail:close')
   })
+  bus.on('detail:close', () => writeHash(withFormationParams(location.hash, null)))
   bus.on('region:loaded', closeFormation)
   bus.on('mode:change', closeFormation)
 

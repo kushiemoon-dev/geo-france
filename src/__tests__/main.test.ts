@@ -26,6 +26,10 @@ vi.mock('../map/region-manager.ts', () => ({
   loadInitialRegion: (...a: unknown[]) => loadInitialRegion(...a),
 }))
 vi.mock('../controls/info-panel.ts', () => ({ setupInfoPanel: vi.fn() }))
+const restoreFormationFromHash = vi.fn()
+vi.mock('../ui/console/formation-link.ts', () => ({
+  restoreFormationFromHash: (...a: unknown[]) => restoreFormationFromHash(...a),
+}))
 vi.mock('../map/dip-icon.ts', () => ({ registerDipIcon: vi.fn() }))
 
 async function bootWith(search: string) {
@@ -41,6 +45,7 @@ describe('main ?region= parameter', () => {
     addSheetsLayers.mockClear()
     resizeMap.mockClear()
     setupConsole.mockClear()
+    restoreFormationFromHash.mockClear()
   })
 
   it('mounts the console and resizes the map before framing the region, so the fit uses the final map height', async () => {
@@ -63,11 +68,21 @@ describe('main ?region= parameter', () => {
 
   it('loads an overseas territory requested in the URL', async () => {
     await bootWith('?region=martinique')
-    expect(loadInitialRegion).toHaveBeenCalledWith(expect.anything(), 'martinique')
+    expect(loadInitialRegion).toHaveBeenCalledWith(expect.anything(), 'martinique', { frame: true })
   })
 
   it('falls back to france for an unknown slug', async () => {
     await bootWith('?region=nowhere')
-    expect(loadInitialRegion).toHaveBeenCalledWith(expect.anything(), 'france')
+    expect(loadInitialRegion).toHaveBeenCalledWith(expect.anything(), 'france', { frame: true })
+  })
+
+  it('keeps the view of the URL hash instead of framing the region', async () => {
+    await bootWith('#z=12/49.28/-0.7')
+    expect(loadInitialRegion).toHaveBeenCalledWith(expect.anything(), 'france', { frame: false })
+  })
+
+  it('restores the formation of the URL once the region is loading', async () => {
+    await bootWith('')
+    expect(restoreFormationFromHash).toHaveBeenCalledTimes(1)
   })
 })

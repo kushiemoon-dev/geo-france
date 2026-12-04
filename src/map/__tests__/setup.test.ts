@@ -44,6 +44,11 @@ describe('createMap', () => {
     expect(created[0]!.options.minZoom).toBeLessThanOrEqual(4)
   })
 
+  it('keeps the view in the URL hash, under the name z', () => {
+    createMap('map')
+    expect(created[0]!.options.hash).toBe('z')
+  })
+
   it('adds no built-in navigation or scale control', () => {
     createMap('map')
     expect(created[0]!.map.addControl).toBeUndefined()

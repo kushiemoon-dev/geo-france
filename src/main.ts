@@ -9,6 +9,8 @@ import { DEFAULT_REGION, getRegion } from './config/regions.ts'
 import { setupInfoPanel } from './controls/info-panel.ts'
 import { setupConsole } from './ui/console/shell.ts'
 import { addSheetsLayers } from './map/sheets-layer.ts'
+import { restoreFormationFromHash } from './ui/console/formation-link.ts'
+import { readHashView } from './utils/url-hash.ts'
 import { registerDipIcon } from './map/dip-icon.ts'
 
 initSentry()
@@ -31,8 +33,10 @@ map.on('load', () => {
   setupConsole(map)
   map.resize()
   initRegions(map, initialRegionId)
-  loadInitialRegion(map, initialRegionId)
+  // A view in the URL hash wins over the framing of the region.
+  loadInitialRegion(map, initialRegionId, { frame: readHashView(location.hash) === null })
   setupInfoPanel(map)
+  restoreFormationFromHash(map)
 
   // Prefetch fossils data during browser idle time to avoid cold-load on first panel open
   if ('requestIdleCallback' in window) {

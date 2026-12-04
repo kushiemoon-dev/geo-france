@@ -23,7 +23,7 @@ vi.mock('../../ui/console/formation-page.ts', () => ({
   closeFormation: vi.fn(),
 }))
 
-import { setupInfoPanel } from '../info-panel.ts'
+import { setupInfoPanel, openFormationFeature } from '../info-panel.ts'
 import { openFormation } from '../../ui/console/formation-page.ts'
 import { store } from '../../core/state.ts'
 import { bus } from '../../core/events.ts'
@@ -243,5 +243,17 @@ describe('setupInfoPanel on a raster territory', () => {
     expect(map.queryRenderedFeatures).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(openFormation).not.toHaveBeenCalled()
+  })
+})
+
+describe('openFormationFeature', () => {
+  it('highlights the formation and opens its sheet at the given point', () => {
+    const { map } = makeMap(['geology-highlight__grand-est'], {})
+    const feature = { properties: { MI_PRINX: 12, DESCR: 'Craies' } }
+    openFormationFeature(map, feature as never, { lng: 4, lat: 49 })
+    expect(
+      (map as unknown as { setFilter: ReturnType<typeof vi.fn> }).setFilter
+    ).toHaveBeenCalledWith('geology-highlight__grand-est', ['==', ['get', 'MI_PRINX'], 12])
+    expect(openFormation).toHaveBeenCalledWith(feature, { lng: 4, lat: 49 })
   })
 })
