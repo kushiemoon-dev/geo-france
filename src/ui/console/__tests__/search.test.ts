@@ -39,6 +39,36 @@ const key = (k: string): void => {
 
 const carhaix: Place = { label: 'Carhaix-Plouguer, 29', kind: 'commune', lng: -3.56, lat: 48.27 }
 
+describe('setupSearch, sheet numbers without a map', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    document.body.innerHTML = '<input id="q"><div id="resultats" hidden></div>'
+    input = document.getElementById('q') as HTMLInputElement
+    results = document.getElementById('resultats')!
+    searchPlaces.mockReset()
+    searchPlaces.mockResolvedValue([])
+    setupSearch(map, { searchInput: input, searchResults: results })
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('says why 0001 lists nothing, now and after the places answer', async () => {
+    type('0001')
+    expect(results.textContent).toContain(
+      'Feuille 0001 : pas de carte au 1/50 000 (en mer ou non publiée)'
+    )
+    expect(titles()).toContain('Feuilles au 1/50 000')
+    await vi.advanceTimersByTimeAsync(400)
+    expect(results.textContent).toContain('Feuille 0001 : pas de carte')
+  })
+
+  it('has no note for an existing sheet or a number out of range', () => {
+    type('0119')
+    expect(results.textContent).not.toContain('pas de carte')
+    type('9999')
+    expect(results.textContent).not.toContain('pas de carte')
+  })
+})
+
 describe('setupSearch', () => {
   beforeEach(() => {
     vi.useFakeTimers()
