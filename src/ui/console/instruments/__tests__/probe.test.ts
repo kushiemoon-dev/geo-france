@@ -5,6 +5,7 @@ import type * as maplibregl from 'maplibre-gl'
 const peekAt = vi.fn()
 vi.mock('../../../../map/view-sampler.ts', () => ({ peekAt: (...a: unknown[]) => peekAt(...a) }))
 
+import { store } from '../../../../core/state.ts'
 import { AGE_UNITS } from '../../../../utils/age-units.ts'
 import type { TileParts } from '../../shell.ts'
 import { setupProbe } from '../probe.ts'
@@ -44,7 +45,10 @@ function setup(coarse = false) {
 const text = (selector: string): string => tile.body.querySelector(selector)!.textContent!
 
 describe('probe instrument (pointer)', () => {
-  beforeEach(() => peekAt.mockReset())
+  beforeEach(() => {
+    peekAt.mockReset()
+    store.setState({ mode: 'national', regionId: 'france' })
+  })
 
   it('invites to hover before any move', () => {
     setup()
@@ -81,7 +85,7 @@ describe('probe instrument (pointer)', () => {
   it('says nothing is under the cursor over an empty spot', () => {
     const { fire } = setup()
     peekAt.mockReturnValue(null)
-    fire('mousemove', { point: { x: 1, y: 1 }, lngLat: { lng: 0, lat: 0 } })
+    fire('mousemove', { point: { x: 1, y: 1 }, lngLat: { lng: -3.5616, lat: 48.2686 } })
     expect(text('.sonde-nom')).toBe('Rien sous le curseur')
     expect(text('.sonde-meta')).toBe('Survolez une formation, cliquez pour sa fiche.')
     expect(tile.body.querySelector('.sonde')!.classList.contains('active')).toBe(false)
@@ -104,5 +108,58 @@ describe('probe instrument (touch)', () => {
     const { fire } = setup(true)
     fire('mousemove', { point: { x: 1, y: 1 }, lngLat: { lng: 0, lat: 0 } })
     expect(peekAt).not.toHaveBeenCalled()
+  })
+})
+
+describe('probe instrument, outside the covered area and compact line', () => {
+  beforeEach(() => {
+    peekAt.mockReset()
+    store.setState({ mode: 'national', regionId: 'france' })
+  })
+  const covered = { point: { x: 1, y: 1 }, lngLat: { lng: -3.5616, lat: 48.2686 } }
+  const away = { point: { x: 1, y: 1 }, lngLat: { lng: -20, lat: 40 } }
+
+  it('says "Hors de la zone couverte" away from every sheet', () => {
+    const { fire } = setup()
+    peekAt.mockReturnValue(null)
+    fire('mousemove', away)
+    expect(text('.sonde-nom')).toBe('Hors de la zone couverte')
+    expect(text('.sonde-meta')).toBe('')
+  })
+
+  it('keeps "Rien sous le curseur" inside the covered area', () => {
+    const { fire } = setup()
+    peekAt.mockReturnValue(null)
+    fire('mousemove', covered)
+    expect(text('.sonde-nom')).toBe('Rien sous le curseur')
+  })
+
+  it('keeps "Rien sous le curseur" on a raster territory', () => {
+    store.setState({ regionId: 'reunion' })
+    const { fire } = setup()
+    peekAt.mockReturnValue(null)
+    fire('mousemove', away)
+    expect(text('.sonde-nom')).toBe('Rien sous le curseur')
+  })
+
+  it('shows the same code and name in a compact line on the map', () => {
+    const { fire } = setup()
+    peekAt.mockReturnValue({ unit: carb, notation: 'h2bS', name: 'Formation de Pont-Buis' })
+    fire('mousemove', covered)
+    const mini = document.querySelector<HTMLElement>('#map .sonde-mini')!
+    expect(mini.getAttribute('aria-hidden')).toBe('true')
+    expect(mini.textContent).toContain('48,2686° N')
+    expect(mini.querySelector('.sonde-mini-code')!.textContent).toBe('h2bS')
+    expect(mini.querySelector('.sonde-mini-nom')!.textContent).toBe('Formation de Pont-Buis')
+    expect(mini.style.getPropertyValue('--c')).toBe(carb.color)
+  })
+
+  it('also fills the compact line from the reticle on a touch screen', () => {
+    const { fire } = setup(true)
+    peekAt.mockReturnValue({ unit: carb, notation: 'h2bS', name: 'Formation de Pont-Buis' })
+    fire('move')
+    expect(document.querySelector('#map .sonde-mini-nom')!.textContent).toBe(
+      'Formation de Pont-Buis'
+    )
   })
 })

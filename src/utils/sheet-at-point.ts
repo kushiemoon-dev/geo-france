@@ -31,3 +31,20 @@ export function findSheetAtPoint(sheets: readonly Sheet[], lng: number, lat: num
   }
   return best
 }
+
+/**
+ * True when a sheet of one of the active regions contains the point.
+ *
+ * ponytail: bbox rectangles, a bit of sea or of a neighbouring country counts
+ * as covered. Use the real outlines if that ever matters.
+ */
+export function isCovered(
+  sheets: readonly Sheet[],
+  lng: number,
+  lat: number,
+  regionIds: readonly string[]
+): boolean {
+  return sheets.some(
+    (s) => contains(s.bbox, lng, lat) && s.regions.some((r) => regionIds.includes(r))
+  )
+}

@@ -1,5 +1,8 @@
 import type * as maplibregl from 'maplibre-gl'
+import { activeRegionIds, isVectorMode } from '../../../map/active-layers.ts'
 import { peekAt } from '../../../map/view-sampler.ts'
+import { SHEETS } from '../../../config/notices.ts'
+import { isCovered } from '../../../utils/sheet-at-point.ts'
 import { contrastText } from '../../../utils/contrast.ts'
 import { formatMa } from '../../../utils/format.ts'
 import { formatCoords } from '../../../utils/map-scale.ts'
@@ -7,6 +10,7 @@ import { h } from '../dom.ts'
 import type { TileParts } from '../shell.ts'
 
 const NEUTRAL_COLOR = '#b3b3b3'
+const OUTSIDE = 'Hors de la zone couverte'
 const TOUCH_QUERY = '(pointer: coarse), (max-width: 620px)'
 
 /** Under the cursor: code, name and age of the formation, coloured like the map. */
@@ -18,6 +22,18 @@ export function setupProbe(map: maplibregl.Map, tile: TileParts): void {
   const meta = h('p', { class: 'sonde-meta' }, 'Survolez une formation, cliquez pour sa fiche.')
   const sonde = h('div', { class: 'sonde' }, code, name, meta)
   tile.body.replaceChildren(sonde)
+  // The same reading in a corner of the map, for when the panel is closed.
+  const miniCoords = h('span', { class: 'sonde-mini-coords' })
+  const miniCode = h('span', { class: 'sonde-mini-code' })
+  const miniName = h('span', { class: 'sonde-mini-nom' })
+  const mini = h(
+    'div',
+    { class: 'sonde-mini', 'aria-hidden': 'true', hidden: true },
+    miniCoords,
+    miniCode,
+    miniName
+  )
+  map.getContainer().append(mini)
 
   const render = (point: [number, number], lngLat?: { lng: number; lat: number }): void => {
     const peek = peekAt(map, point)
@@ -26,15 +42,34 @@ export function setupProbe(map: maplibregl.Map, tile: TileParts): void {
     sonde.style.setProperty('--c', color ?? 'transparent')
     sonde.style.setProperty('--t', color ? contrastText(color) : 'inherit')
     sonde.classList.toggle('active', peek !== null)
+    const regions = activeRegionIds()
+    // A raster territory has no vector regions: it keeps the plain wording.
+    const outside =
+      !peek &&
+      lngLat !== undefined &&
+      isVectorMode() &&
+      regions.length > 0 &&
+      !isCovered(SHEETS, lngLat.lng, lngLat.lat, regions)
     code.textContent = peek?.notation ?? ''
     name.textContent = peek
       ? peek.name || peek.unit?.label || peek.notation
-      : 'Rien sous le curseur'
+      : outside
+        ? OUTSIDE
+        : 'Rien sous le curseur'
     meta.textContent = peek
       ? peek.unit
         ? `${peek.unit.label}, ${formatMa(peek.unit.startMa, peek.unit.endMa)}`
         : 'Âge non renseigné'
-      : 'Survolez une formation, cliquez pour sa fiche.'
+      : outside
+        ? ''
+        : 'Survolez une formation, cliquez pour sa fiche.'
+    if (lngLat) mini.hidden = false
+    miniCoords.textContent = coords.textContent
+    miniCode.textContent = code.textContent
+    miniName.textContent = name.textContent
+    mini.style.setProperty('--c', color ?? 'transparent')
+    mini.style.setProperty('--t', color ? contrastText(color) : 'inherit')
+    mini.classList.toggle('active', peek !== null)
   }
 
   if (matchMedia(TOUCH_QUERY).matches) {
