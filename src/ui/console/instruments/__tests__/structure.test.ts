@@ -100,8 +100,38 @@ describe('faults instrument', () => {
 
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    zoom = 9
     tile = makeTile()
     setupFaults(map, tile)
+  })
+
+  it('asks to zoom in under zoom 8, without a direction', () => {
+    zoom = 6
+    faultLinesInView.mockReturnValue([
+      [
+        [0, 0],
+        [0, 1],
+      ],
+    ])
+    bus.emit('view:change', empty)
+    expect(tile.body.textContent).toContain('Zoomez pour une direction fiable des failles')
+    expect(tile.root.querySelector('.cadran')!.hasAttribute('hidden')).toBe(true)
+    expect(tile.root.querySelector('.chiffres')!.hasAttribute('hidden')).toBe(true)
+  })
+
+  it('shows the direction from zoom 8', () => {
+    zoom = 6
+    bus.emit('view:change', empty)
+    zoom = 9
+    faultLinesInView.mockReturnValue([
+      [
+        [0, 0],
+        [0, 1],
+      ],
+    ])
+    bus.emit('view:change', empty)
+    expect(figure(tile, 'Direction dominante')).toBe('N 5°')
+    expect(tile.root.querySelector('.cadran')!.hasAttribute('hidden')).toBe(false)
   })
 
   it('counts segments, gives the dominant direction and mirrors the rose over 360 degrees', () => {
