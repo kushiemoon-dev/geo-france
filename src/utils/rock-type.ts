@@ -7,7 +7,7 @@ export const ROCK_TYPE_INFO: Readonly<Record<RockType, { label: string; pattern:
   metamorphique: { label: 'Métamorphique', pattern: 'tirets' },
   volcanique: { label: 'Volcanique', pattern: 'points' },
   oceanique: { label: 'Océanique', pattern: 'hachures' },
-  impact: { label: 'Impact', pattern: 'x' },
+  impact: { label: 'Impact', pattern: 'étoiles' },
 }
 
 const IMPACT = /breche d.impact|impactite|suevite|type (?:rochechouart|chassenon)/
@@ -54,6 +54,13 @@ function plutonicOrMetamorphic(text: string): RockType | null {
   if (pluto < 0) return 'metamorphique'
   return pluto <= meta ? 'plutonique' : 'metamorphique'
 }
+
+// Wording of sedimentary formations. They carry no ROCK_TYPE in the tiles: this
+// only splits "Sédimentaire" from "Non classé" in the panel.
+const SEDIMENTARY =
+  /calcai|marn|argil|\bgres\b|greseu|sabl|conglom|allu|loess|limon|craie|dolom|colluv|eboul|tourb|silex|grav|cailloutis|molass|flysch|gyps|lignit|houill|charbon|depot|terrasse|moraine|glaciair|tuf calc|travertin|breche|lumachell|meulier|biocalc|calcschist|pelit|siltit|arkos|psammit|radiolarit|vase|cordon|dune|fluvi|lacust|evapor|sel gemme|anhydrit|silt|caillou|galet|bauxit|phosphat|lehm|formation superficielle|remblai|solifluxion|alterit|argilit|schiste|tuffeau|gaize|poudingue|glauconi/
+
+export const isSedimentary = (descr: string): boolean => SEDIMENTARY.test(normalize(descr))
 
 export function rockTypeOf(notation: string, descr: string): RockType | null {
   const text = normalize(descr)

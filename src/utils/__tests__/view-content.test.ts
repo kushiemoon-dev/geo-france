@@ -26,10 +26,19 @@ describe('summariseSamples', () => {
     expect(r.formations[0]!.unitKey).toBe('carbonifere')
   })
 
-  it('labels unclassified rock as sedimentary or unclassified and sorts by share', () => {
-    const r = summariseSamples([carb, carb, quat])
-    expect(r.rocks[0]).toMatchObject({ key: '', label: 'Sédimentaire ou non classé' })
-    expect(r.rocks[1]!.label).toBe('Volcanique')
+  it('splits sedimentary from unclassified and sorts by share', () => {
+    const r = summariseSamples([
+      { ...carb, DESCR: 'Calcaires à silex' },
+      { ...carb, DESCR: 'Calcaires à silex' },
+      { ...carb, DESCR: 'Roche inconnue' },
+      quat,
+    ])
+    expect(r.rocks.map((x) => [x.key, x.label])).toEqual([
+      ['sedimentaire', 'Sédimentaire'],
+      ['non-classe', 'Non classé'],
+      ['volcanique', 'Volcanique'],
+    ])
+    expect(r.rocks.some((x) => x.label.includes(' ou '))).toBe(false)
   })
 
   it('counts undated samples apart from the dated units', () => {

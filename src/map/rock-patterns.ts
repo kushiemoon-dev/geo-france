@@ -17,12 +17,30 @@ type Shape = (x: number, y: number) => boolean
 
 const inRange = (v: number, lo: number, hi: number): boolean => v >= lo && v <= hi
 
+// Five-pointed star, centre (8, 8), radii 5 and 2.2, one point up. A pixel is
+// inked when its centre is inside (even-odd test on the ten vertices).
+const STAR = Array.from({ length: 10 }, (_, k) => {
+  const radius = k % 2 === 0 ? 5 : 2.2
+  const angle = -Math.PI / 2 + (k * Math.PI) / 5
+  return [8 + radius * Math.cos(angle), 8 + radius * Math.sin(angle)] as const
+})
+
+function inStar(px: number, py: number): boolean {
+  let inside = false
+  for (let i = 0, j = STAR.length - 1; i < STAR.length; j = i++) {
+    const [xi, yi] = STAR[i]!
+    const [xj, yj] = STAR[j]!
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
 const SHAPES: Readonly<Record<RockType, Shape>> = {
   plutonique: (x, y) => (y === 8 && inRange(x, 5, 11)) || (x === 8 && inRange(y, 5, 11)),
   metamorphique: (x, y) => (y === 5 || y === 11) && (inRange(x, 1, 6) || inRange(x, 9, 14)),
   volcanique: (x, y) => [3, 4, 11, 12].includes(x) && [3, 4, 11, 12].includes(y),
   oceanique: (x, y) => (x - y + SIZE) % 8 === 0,
-  impact: (x, y) => inRange(x, 4, 11) && (x === y || x + y === SIZE - 1),
+  impact: (x, y) => inStar(x + 0.5, y + 0.5),
 }
 
 export function makePatternImage(type: RockType): {
