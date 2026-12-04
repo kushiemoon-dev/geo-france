@@ -11,6 +11,9 @@ vi.mock('../../../map/sheets-layer.ts', () => ({
   setSheetsVisible: (...a: unknown[]) => setSheetsVisible(...a),
 }))
 
+const isolate = vi.fn()
+vi.mock('../../../map/highlight.ts', () => ({ isolate: (...a: unknown[]) => isolate(...a) }))
+
 import { store } from '../../../core/state.ts'
 import { bus } from '../../../core/events.ts'
 import { getTheme } from '../../theme.ts'
@@ -44,7 +47,10 @@ describe('settings page', () => {
     localStorage.clear()
     setMapMode.mockClear()
     setSheetsVisible.mockClear()
+    isolate.mockClear()
     store.setState({
+      isolationDim: 'estompe',
+      isolated: null,
       mode: 'national',
       regionId: 'bretagne',
       layers: { 'geology-fill': true, 'formation-labels': false },
@@ -56,6 +62,7 @@ describe('settings page', () => {
     expect([...page.querySelectorAll('legend')].map((l) => l.textContent)).toEqual([
       'Fond géologique',
       'Couches',
+      'Panneau d’analyse',
       'Apparence',
     ])
   })
@@ -156,6 +163,30 @@ describe('settings page', () => {
       localStorage.setItem('geo-theme', 'light')
       bus.emit('theme:change', { theme: 'light' })
       expect(radio('theme', 'light').checked).toBe(true)
+    })
+  })
+
+  describe('autres formations pendant l’isolation', () => {
+    it('defaults to dimmed', () => {
+      expect(radio('isolation', 'estompe').checked).toBe(true)
+      expect(page.textContent).toContain('Estompées (15 %)')
+      expect(page.textContent).toContain('Invisibles')
+    })
+
+    it('stores the choice and redraws a kept isolation at once', () => {
+      const kept = { prop: 'AGE_UNIT' as const, value: 'carbonifere' }
+      store.setState({ isolated: kept })
+      radio('isolation', 'invisible').click()
+      expect(store.getState().isolationDim).toBe('invisible')
+      expect(localStorage.getItem('geo-isolation')).toBe('invisible')
+      expect(isolate).toHaveBeenCalledWith(map, kept)
+    })
+
+    it('restores a stored choice at startup', () => {
+      localStorage.setItem('geo-isolation', 'invisible')
+      setup()
+      expect(store.getState().isolationDim).toBe('invisible')
+      expect(radio('isolation', 'invisible').checked).toBe(true)
     })
   })
 })

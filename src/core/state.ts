@@ -5,6 +5,7 @@ type Listener = (state: AppState) => void
 const initialState: AppState = {
   tab: 'vue',
   isolated: null,
+  isolationDim: 'estompe',
   mode: 'national',
   regionId: 'france',
   layers: {
