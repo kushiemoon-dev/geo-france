@@ -68,6 +68,13 @@ describe('tabs', () => {
     expect(store.getState().tab).toBe('vue')
   })
 
+  it('marks the Escape it used, so nothing else reacts to it', () => {
+    showTab('reglages')
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    document.dispatchEvent(e)
+    expect(e.defaultPrevented).toBe(true)
+  })
+
   it('ignores Escape when the drawer is closed', () => {
     const handler = vi.fn()
     bus.on('tab:change', handler)

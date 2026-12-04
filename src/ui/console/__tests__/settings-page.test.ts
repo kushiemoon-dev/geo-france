@@ -11,6 +11,8 @@ vi.mock('../../../map/sheets-layer.ts', () => ({
   setSheetsVisible: (...a: unknown[]) => setSheetsVisible(...a),
 }))
 
+const setPupitreOpen = vi.fn()
+vi.mock('../pupitre.ts', () => ({ setPupitreOpen: (...a: unknown[]) => setPupitreOpen(...a) }))
 const isolate = vi.fn()
 vi.mock('../../../map/highlight.ts', () => ({ isolate: (...a: unknown[]) => isolate(...a) }))
 
@@ -48,7 +50,9 @@ describe('settings page', () => {
     setMapMode.mockClear()
     setSheetsVisible.mockClear()
     isolate.mockClear()
+    setPupitreOpen.mockClear()
     store.setState({
+      pupitreOpen: false,
       isolationDim: 'estompe',
       isolated: null,
       mode: 'national',
@@ -187,6 +191,20 @@ describe('settings page', () => {
       setup()
       expect(store.getState().isolationDim).toBe('invisible')
       expect(radio('isolation', 'invisible').checked).toBe(true)
+    })
+  })
+
+  describe('panneau d’analyse', () => {
+    it('has a checkbox that follows the panel state', () => {
+      expect(box('pupitre').checked).toBe(false)
+      store.setState({ pupitreOpen: true })
+      bus.emit('pupitre:change', { open: true })
+      expect(box('pupitre').checked).toBe(true)
+    })
+
+    it('opens and closes the panel', () => {
+      box('pupitre').click()
+      expect(setPupitreOpen).toHaveBeenCalledWith(true)
     })
   })
 })

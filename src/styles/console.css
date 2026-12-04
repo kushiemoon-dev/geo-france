@@ -1,7 +1,8 @@
 /* Console layout: the map fills the page, the instrument panel sits below it. */
 body {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--geo-pupitre);
+  /* The panel is optional: closed, its row collapses and the map takes the height. */
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
 #map {
@@ -96,6 +97,16 @@ body {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
 
+.zoom button svg {
+  display: block;
+  margin: auto;
+}
+
+.zoom button[aria-pressed='true'] {
+  background: var(--geo-text-primary);
+  color: var(--geo-bg-panel);
+}
+
 .note-carte {
   position: absolute;
   top: 66px;
@@ -115,10 +126,19 @@ body {
 }
 
 /* Instrument panel */
+.pupitre[hidden] {
+  display: none;
+}
+
+.pupitre-fermer {
+  display: none;
+}
+
 .pupitre {
   position: relative;
   z-index: 3;
   display: flex;
+  height: var(--geo-pupitre);
   overflow: auto hidden;
   scrollbar-width: thin;
   background-color: var(--geo-bg-panel);
@@ -220,8 +240,29 @@ body {
     top: 160px;
   }
 
+  /* Narrow screens: the panel opens as a drawer over the map. */
   .pupitre {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: auto;
+    max-height: 70vh;
+    z-index: 6;
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 0.4);
     scroll-snap-type: x mandatory;
+  }
+
+  .pupitre-fermer {
+    display: block;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    flex: none;
+    align-self: flex-start;
+    margin: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--geo-bg-elevated);
   }
 
   .instrument {

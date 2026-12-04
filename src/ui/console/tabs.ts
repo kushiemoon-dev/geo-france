@@ -58,6 +58,8 @@ export function initTabs(tablist: HTMLElement, drawerEl: HTMLElement): void {
   if (escapeBound) return
   escapeBound = true
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented && store.getState().tab !== 'vue') showTab('vue')
+    if (e.key !== 'Escape' || e.defaultPrevented || store.getState().tab === 'vue') return
+    showTab('vue')
+    e.preventDefault()
   })
 }
