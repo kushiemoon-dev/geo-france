@@ -59,6 +59,12 @@ describe('notices.generated.json (intégration)', () => {
   const regionsOf = (n: string) => byNumber(n)?.regions ?? []
   const sheetsIn = (region: string) => (NOTICES[region] ?? []).map((n) => n.sheet)
 
+  it('sépare par « – » les lieux des feuilles multi-lieux', () => {
+    expect(byNumber('0032')!.name).toBe('Saint-Valery-sur-Somme – Eu')
+    expect(byNumber('0021')!.name).toBe('Saint-Amand – Crespin – Mons')
+    expect(byNumber('0799')!.name).toBe('Névache – Bardonecchia – Modane')
+  })
+
   it('contient 1059 feuilles dont 0042, 0043, 0948, 1044, 1029, 1104', () => {
     expect(SHEETS).toHaveLength(1059)
     for (const n of ['0042', '0043', '0948', '1044', '1029', '1104']) {
@@ -147,18 +153,19 @@ describe('notices.generated.json (intégration)', () => {
     expect(byNumber('0289')?.name).toBe('Nogent-le-Rotrou')
     expect(byNumber('0878')?.brgmName).toBe('VILLEUVE-SUR-LOT')
     expect(byNumber('0193')?.name).toBe('Pont-à-Mousson')
-    expect(byNumber('0848')?.name).toBe('Aiguilles-Col-Saint-Martin')
-    expect(byNumber('0032')?.name).toBe('Saint-Valery-sur-Somme-Eu')
-    expect(byNumber('0799')?.name).toBe('Névache-Bardonecchia-Modane')
+    expect(byNumber('0848')?.name).toBe('Aiguilles – Col Saint-Martin')
+    expect(byNumber('0032')?.name).toBe('Saint-Valery-sur-Somme – Eu')
+    expect(byNumber('0799')?.name).toBe('Névache – Bardonecchia – Modane')
   })
 
-  it('aucun nom avec St-/Ste- (début ou milieu), double espace ou tiret espacé', () => {
+  it('aucun nom avec St-/Ste- (début ou milieu), double espace, tiret espacé ni tiret cadratin ; « – » seulement entre deux lieux', () => {
     for (const s of SHEETS) {
       const msg = `feuille ${s.sheet}`
       expect(s.name, msg).not.toMatch(/(^|[- ])Ste?-/)
       expect(s.name, msg).not.toMatch(/ {2}/)
       expect(s.name, msg).not.toMatch(/ -|- /)
-      expect(s.name, msg).not.toMatch(/[–—]/)
+      expect(s.name, msg).not.toMatch(/—/)
+      expect(s.name, msg).not.toMatch(/(^|[^ ])–|–($|[^ ])/)
     }
   })
 })

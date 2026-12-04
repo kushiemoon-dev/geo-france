@@ -129,7 +129,7 @@
   },
   {
     "sheet": "0021",
-    "name": "Saint-Amand-Crespin-Mons",
+    "name": "Saint-Amand – Crespin – Mons",
     "brgmName": "ST-AMAND-CRESPIN-MONS",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0021N.pdf",
     "regions": ["hauts-de-france"],
@@ -201,7 +201,7 @@
   },
   {
     "sheet": "0032",
-    "name": "Saint-Valery-sur-Somme-Eu",
+    "name": "Saint-Valery-sur-Somme – Eu",
     "brgmName": "ST-VALERY-SUR-SOMME EU",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0032N.pdf",
     "regions": ["hauts-de-france", "normandie"],
@@ -761,7 +761,7 @@
   },
   {
     "sheet": "0113",
-    "name": "Longwy-Audun-le-Roman",
+    "name": "Longwy – Audun-le-Roman",
     "brgmName": "LONGWY - AUDUN-LE-ROMAN",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0113N.pdf",
     "regions": ["grand-est"],
@@ -801,7 +801,7 @@
   },
   {
     "sheet": "0119",
-    "name": "Bayeux-Courseulles-sur-Mer",
+    "name": "Bayeux – Courseulles-sur-Mer",
     "brgmName": "BAYEUX-COURSEULLES-SUR-MER",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0119N.pdf",
     "regions": ["normandie"],
@@ -2833,7 +2833,7 @@
   },
   {
     "sheet": "0381",
-    "name": "Pont-l'Abbé-Pointe-de-Penmarc'h",
+    "name": "Pont-l'Abbé – Pointe de Penmarc'h",
     "brgmName": "PONT L'ABBE PTE DE PENMARCH",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0381N.pdf",
     "regions": ["bretagne"],
@@ -3569,7 +3569,7 @@
   },
   {
     "sheet": "0477",
-    "name": "Belle-Île-en-Mer-Houat-et-Hoëdic",
+    "name": "Belle-Île-en-Mer – Îles Houat et Hoëdic",
     "brgmName": "BELLE-ILE-EN-MER ILES HOUAT ET HOEDIC",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0477N.pdf",
     "regions": ["bretagne"],
@@ -3793,7 +3793,7 @@
   },
   {
     "sheet": "0506",
-    "name": "Île-de-Noirmoutier-Pointe-de-Saint-Gildas",
+    "name": "Île de Noirmoutier – Pointe de Saint-Gildas",
     "brgmName": "ILE-DE-NOIRMOUTIER POINTE-DE-ST-GILDAS",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0506N.pdf",
     "regions": ["pays-de-la-loire"],
@@ -4393,7 +4393,7 @@
   },
   {
     "sheet": "0584",
-    "name": "Les Sables-d'Olonne-Longeville",
+    "name": "Les Sables-d'Olonne – Longeville",
     "brgmName": "LES SABLES D'OLONNES - LONGEVILLE",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0584N.pdf",
     "regions": ["pays-de-la-loire"],
@@ -4561,7 +4561,7 @@
   },
   {
     "sheet": "0605",
-    "name": "Morez-Bois-d'Amont",
+    "name": "Morez – Bois-d'Amont",
     "brgmName": "MOREZ-BOIS D'AMONT",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0605N.pdf",
     "regions": ["bourgogne-franche-comte"],
@@ -4753,7 +4753,7 @@
   },
   {
     "sheet": "0633",
-    "name": "La Rochelle-Île-de-Ré",
+    "name": "La Rochelle – Île de Ré",
     "brgmName": "LA ROCHELLE - ILE-DE-RE",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0633N.pdf",
     "regions": ["nouvelle-aquitaine"],
@@ -4929,7 +4929,7 @@
   },
   {
     "sheet": "0655",
-    "name": "Samoëns-Pas-de-Morgins",
+    "name": "Samoëns – Pas-de-Morgins",
     "brgmName": "SAMOENS - PAS-DE-MORGINS",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0655N.pdf",
     "regions": ["auvergne-rhone-alpes"],
@@ -5321,7 +5321,7 @@
   },
   {
     "sheet": "0706",
-    "name": "Royan-Tour-de-Cordouan",
+    "name": "Royan – Tour-de-Cordouan",
     "brgmName": "ROYAN - TOUR-DE-CORDOUAN",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0706N.pdf",
     "regions": ["nouvelle-aquitaine"],
@@ -5505,7 +5505,7 @@
   },
   {
     "sheet": "0730",
-    "name": "Saint-Vivien-de-Médoc-Soulac-sur-Mer",
+    "name": "Saint-Vivien-de-Médoc – Soulac-sur-Mer",
     "brgmName": "SAINT VIVIEN DE MEDOC - SOULAC-SUR-MER",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0730N.pdf",
     "regions": ["nouvelle-aquitaine"],
@@ -5689,7 +5689,7 @@
   },
   {
     "sheet": "0754",
-    "name": "Lesparre-Médoc-Forêt-du-Junca",
+    "name": "Lesparre-Médoc – Forêt du Junca",
     "brgmName": "LESPARRE-MEDOC - FORET DU JUNCA",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0754N.pdf",
     "regions": ["nouvelle-aquitaine"],
@@ -5865,7 +5865,7 @@
   },
   {
     "sheet": "0776",
-    "name": "Lanslebourg-Mont-d'Ambin",
+    "name": "Lanslebourg – Mont d'Ambin",
     "brgmName": "LANSLEBOURG-MONT D'AMBIN",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0776N.pdf",
     "regions": ["auvergne-rhone-alpes"],
@@ -6041,7 +6041,7 @@
   },
   {
     "sheet": "0799",
-    "name": "Névache-Bardonecchia-Modane",
+    "name": "Névache – Bardonecchia – Modane",
     "brgmName": "NEVACHE- BARDONECCHIA-MODANE",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0799N.pdf",
     "regions": ["auvergne-rhone-alpes", "provence-alpes-cote-dazur"],
@@ -6049,7 +6049,7 @@
   },
   {
     "sheet": "0802",
-    "name": "Sainte-Hélène-le-Porge",
+    "name": "Sainte-Hélène – Le Porge",
     "brgmName": "STE-HELENE-LE PORGE",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0802N.pdf",
     "regions": ["nouvelle-aquitaine"],
@@ -6409,7 +6409,7 @@
   },
   {
     "sheet": "0848",
-    "name": "Aiguilles-Col-Saint-Martin",
+    "name": "Aiguilles – Col Saint-Martin",
     "brgmName": "AIGUILLES  COL SAINT-MARTIN",
     "url": "http://ficheinfoterre.brgm.fr/Notices/0848N.pdf",
     "regions": ["provence-alpes-cote-dazur"],
@@ -8273,7 +8273,7 @@
   },
   {
     "sheet": "1097",
-    "name": "Argelès-sur-Mer-Cerbère",
+    "name": "Argelès-sur-Mer – Cerbère",
     "brgmName": "ARGELES-SUR-MER CERBERE",
     "url": "http://ficheinfoterre.brgm.fr/Notices/1097N.pdf",
     "regions": ["occitanie"],
@@ -8465,7 +8465,7 @@
   },
   {
     "sheet": "1127",
-    "name": "Sotta-Bonifacio-Santa-Teresa-di-Gallura",
+    "name": "Sotta – Bonifacio – Santa-Teresa-di-Gallura",
     "brgmName": "SOTTA-BONIFACIO SANTA-TERESA-DI-GALLURA",
     "url": "http://ficheinfoterre.brgm.fr/Notices/1127N.pdf",
     "regions": ["corse"],

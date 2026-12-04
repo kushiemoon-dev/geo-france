@@ -21,9 +21,9 @@ test('mandatory sheet overrides with the real table', () => {
   assert.equal(real('0416', 'AUARY-QUIBERON'), 'Auray-Quiberon')
   assert.equal(real('0289', 'NOGENT-LE-RETROU'), 'Nogent-le-Rotrou')
   assert.equal(real('0193', 'PONT-A -MOUSSON'), 'Pont-à-Mousson')
-  assert.equal(real('0848', 'AIGUILLES  COL SAINT-MARTIN'), 'Aiguilles-Col-Saint-Martin')
-  assert.equal(real('0032', 'ST-VALERY-SUR-SOMME EU'), 'Saint-Valery-sur-Somme-Eu')
-  assert.equal(real('0799', 'NEVACHE- BARDONECCHIA-MODANE'), 'Névache-Bardonecchia-Modane')
+  assert.equal(real('0848', 'AIGUILLES  COL SAINT-MARTIN'), 'Aiguilles – Col Saint-Martin')
+  assert.equal(real('0032', 'ST-VALERY-SUR-SOMME EU'), 'Saint-Valery-sur-Somme – Eu')
+  assert.equal(real('0799', 'NEVACHE- BARDONECCHIA-MODANE'), 'Névache – Bardonecchia – Modane')
 })
 
 test('real table, names with a missing hyphen', () => {
@@ -31,7 +31,7 @@ test('real table, names with a missing hyphen', () => {
   assert.equal(real('0572', 'SAINT AMAND MONTROND'), 'Saint-Amand-Montrond')
   assert.equal(real('0979', "AIRE SUR L'ADOUR"), "Aire-sur-l'Adour")
   assert.equal(real('0882', 'VILLEFRANCHE DE ROUERGUE'), 'Villefranche-de-Rouergue')
-  assert.equal(real('0633', 'LA ROCHELLE - ILE-DE-RE'), 'La Rochelle-Île-de-Ré')
+  assert.equal(real('0633', 'LA ROCHELLE - ILE-DE-RE'), 'La Rochelle – Île de Ré')
 })
 
 test('automatic rule: spaced dashes become a single hyphen', () => {
@@ -78,12 +78,12 @@ test('real table, reviewed hyphen and accent fixes', () => {
 })
 
 test('real table, Corsica and south-east sheets of the second catalogue page', () => {
-  assert.equal(real('0584', "LES SABLES D'OLONNES - LONGEVILLE"), "Les Sables-d'Olonne-Longeville")
+  assert.equal(real('0584', "LES SABLES D'OLONNES - LONGEVILLE"), "Les Sables-d'Olonne – Longeville")
   assert.equal(real('1024', 'FREJUS-CANNES'), 'Fréjus-Cannes')
   assert.equal(real('1044', 'AUBAGNE - MARSEILLE'), 'Aubagne-Marseille')
   assert.equal(real('1050', 'TARDET-SORHOLUS'), 'Tardets-Sorholus')
-  assert.equal(real('1097', 'ARGELES-SUR-MER CERBERE'), 'Argelès-sur-Mer-Cerbère')
-  assert.equal(real('1127', 'SOTTA-BONIFACIO SANTA-TERESA-DI-GALLURA'), 'Sotta-Bonifacio-Santa-Teresa-di-Gallura')
+  assert.equal(real('1097', 'ARGELES-SUR-MER CERBERE'), 'Argelès-sur-Mer – Cerbère')
+  assert.equal(real('1127', 'SOTTA-BONIFACIO SANTA-TERESA-DI-GALLURA'), 'Sotta – Bonifacio – Santa-Teresa-di-Gallura')
   assert.equal(real('1049', 'ST-JEAN-PIED-DE-PORT'), 'Saint-Jean-Pied-de-Port')
 })
 
