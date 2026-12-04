@@ -1,5 +1,26 @@
 # Changelog
 
+## v2.7.0 (2026-12-04)
+
+The 13 PMTiles are rebuilt with the new dating and rock type rules.
+
+### New features
+- The analysis panel is optional and closed by default. A button on the map, a checkbox in the settings and the `S` key open and close it, and the choice is remembered. A compact reading of the formation under the cursor stays in a corner of the map, and a message tells when the cursor is outside the covered area. On narrow screens the panel opens over the map with a Close button.
+- Isolation works on rock types and on periods with their sub-units (Quaternary covers Pleistocene and Holocene). A kept isolation survives the closing of the panel, with a badge to lift it. A setting makes the other formations faint or invisible.
+- The ages in the view are nested by period, with the share of each sub-unit and a "non précisé" line. Rock types split "Sédimentaire" from "Non classé", and the impact pattern is a star. Every list says its shares are a percentage of the surface.
+- The view is sampled on a 64x40 grid in slices of 100 ms at most, so small periods such as the Silurian appear in the France view without freezing the map. The dominant formations ask to zoom in under zoom 9, the dips under zoom 8, and the fault direction under zoom 8, where the tiles quantise the coordinates.
+- The URL keeps the view and the open formation (`#z=12/49.28/-0.7&f=OE&p=49.28/-0.7`). The "1 : N" scale ratio is gone, the bar in km stays.
+- The Sheets tab lists every sheet of the view and filters by name or number. Searching a sheet number without a map (such as 0001) says why nothing is listed. Names of sheets with several places are separated by an en dash.
+
+### Fixes
+- Stage names written outside parentheses (adjective or noun, such as "Loess weichséliens") now date a formation when they refine or fill the notation. Names inside cited elements (pebbles, altered material) are ignored, and the notation wins on contradiction. Non-dated surface goes from 10.6 % to 7.4 %.
+- Basanites and ankaramites are volcanic, diatexites, anatexites and leptynites metamorphic.
+- The formation sheet reads "Ère / période", writes ages in French format ("0,115 à 0,0117 Ma") and hides a BRGM description that only repeats the title.
+- The compass letters of the roses are hidden from screen readers.
+
+### Internal
+- `view:change` is no longer emitted while the panel is closed, and a measure is cancelled as soon as the map moves. `isolation:change` and `pupitre:change` events keep the interface in step. See `docs/recette-audit-v2.md` for the visual review.
+
 ## v2.6.0 (2026-12-03)
 
 ### New features
