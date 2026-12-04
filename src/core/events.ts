@@ -4,6 +4,7 @@ import type { ViewContent } from '../utils/view-content'
 type EventMap = {
   'view:change': ViewContent
   'tab:change': { tab: Tab }
+  'pupitre:change': { open: boolean }
   'isolation:change': { isolated: Isolation | null }
   'mode:change': { mode: MapMode }
   'region:change': { regionId: string }

@@ -17,5 +17,6 @@ export interface AppState {
   readonly regionId: string
   readonly layers: Readonly<Record<string, boolean>>
   readonly detailOpen: boolean
+  readonly pupitreOpen: boolean
   readonly loading: boolean
 }

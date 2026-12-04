@@ -34,7 +34,7 @@ vi.mock('../map-note.ts', () => ({ setupMapNote: (...a: unknown[]) => setupMapNo
 import { setupConsole, TILE_IDS } from '../shell.ts'
 
 function makeMap() {
-  return { zoomIn: vi.fn(), zoomOut: vi.fn() }
+  return { zoomIn: vi.fn(), zoomOut: vi.fn(), resize: vi.fn() }
 }
 
 describe('setupConsole', () => {
@@ -91,6 +91,22 @@ describe('setupConsole', () => {
     document.querySelector<HTMLElement>('[aria-label="Dézoomer"]')!.click()
     expect(map.zoomIn).toHaveBeenCalledTimes(1)
     expect(map.zoomOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('adds a panel button to the zoom controls and a close button to the panel', () => {
+    const button = document.querySelector<HTMLButtonElement>('.zoom button[aria-pressed]')!
+    expect(button.getAttribute('aria-label')).toBe('Panneau d’analyse')
+    expect(button.getAttribute('title')).toBe('Panneau d’analyse (S)')
+    expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    expect(parts.pupitreToggle).toBe(button)
+    const close = document.querySelector('section.pupitre')!.firstElementChild!
+    expect(close.className).toBe('pupitre-fermer')
+    expect(close.getAttribute('aria-label')).toBe('Fermer le panneau d’analyse')
+  })
+
+  it('starts with the panel closed', () => {
+    expect(document.body.dataset.pupitre).toBe('ferme')
+    expect(document.querySelector<HTMLElement>('section.pupitre')!.hidden).toBe(true)
   })
 
   it('creates the three drawer pages', () => {

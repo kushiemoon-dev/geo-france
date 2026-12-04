@@ -1,5 +1,6 @@
 import type * as maplibregl from 'maplibre-gl'
 import { bus } from '../../core/events.ts'
+import { store } from '../../core/state.ts'
 import { debounce } from '../../utils/debounce.ts'
 import { sampleView } from '../../map/view-sampler.ts'
 
@@ -11,11 +12,18 @@ const MEASURE_DELAY_MS = 180
  * stops the map and bus subscriptions.
  */
 export function startViewEmitter(map: maplibregl.Map): () => void {
-  const measure = debounce(() => bus.emit('view:change', sampleView(map)), MEASURE_DELAY_MS)
-
   // Something changed that the next idle must measure again (symbols are only
   // queryable once placed). Repaints alone, such as hovering an age, do not count.
   let changed = true
+  // A closed panel has no listener: no measure, and the next opening measures again.
+  const measure = debounce(() => {
+    if (!store.getState().pupitreOpen) {
+      changed = true
+      return
+    }
+    bus.emit('view:change', sampleView(map))
+  }, MEASURE_DELAY_MS)
+
   const touch = (): void => {
     changed = true
     measure()
@@ -34,6 +42,10 @@ export function startViewEmitter(map: maplibregl.Map): () => void {
   map.on('idle', onIdle)
   bus.on('region:loaded', touch)
   bus.on('mode:change', touch)
+  const onPupitre = ({ open }: { open: boolean }): void => {
+    if (open) touch()
+  }
+  bus.on('pupitre:change', onPupitre)
   measure()
 
   return () => {
@@ -43,5 +55,6 @@ export function startViewEmitter(map: maplibregl.Map): () => void {
     map.off('idle', onIdle)
     bus.off('region:loaded', touch)
     bus.off('mode:change', touch)
+    bus.off('pupitre:change', onPupitre)
   }
 }

@@ -21,6 +21,7 @@ const initialState: AppState = {
     sheets: true,
   },
   detailOpen: false,
+  pupitreOpen: false,
   loading: false,
 }
 

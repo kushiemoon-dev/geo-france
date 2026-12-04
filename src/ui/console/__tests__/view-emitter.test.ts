@@ -11,6 +11,7 @@ const sampleView = vi.fn(() => ({
 vi.mock('../../../map/view-sampler.ts', () => ({ sampleView: () => sampleView() }))
 
 import { bus } from '../../../core/events.ts'
+import { store } from '../../../core/state.ts'
 import { startViewEmitter } from '../view-emitter.ts'
 
 type Handler = (e?: unknown) => void
@@ -38,6 +39,7 @@ describe('startViewEmitter', () => {
     vi.useFakeTimers()
     sampleView.mockClear()
     received.mockClear()
+    store.setState({ pupitreOpen: true })
     bus.on('view:change', received)
   })
 
@@ -129,5 +131,30 @@ describe('startViewEmitter', () => {
     bus.emit('mode:change', { mode: 'local' })
     vi.advanceTimersByTime(300)
     expect(received).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not measure while the panel is closed, and measures once it opens', () => {
+    store.setState({ pupitreOpen: false })
+    const { map, fire } = makeMap()
+    stop = startViewEmitter(map)
+    fire('moveend')
+    vi.advanceTimersByTime(400)
+    expect(sampleView).not.toHaveBeenCalled()
+    expect(received).not.toHaveBeenCalled()
+    store.setState({ pupitreOpen: true })
+    bus.emit('pupitre:change', { open: true })
+    vi.advanceTimersByTime(300)
+    expect(received).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not measure when the panel closes', () => {
+    const { map } = makeMap()
+    stop = startViewEmitter(map)
+    vi.advanceTimersByTime(200)
+    received.mockClear()
+    store.setState({ pupitreOpen: false })
+    bus.emit('pupitre:change', { open: false })
+    vi.advanceTimersByTime(300)
+    expect(received).not.toHaveBeenCalled()
   })
 })

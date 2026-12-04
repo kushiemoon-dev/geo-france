@@ -8,6 +8,7 @@ import { setSheetsVisible } from '../../map/sheets-layer.ts'
 import type { IsolationDim, MapMode } from '../../core/types.ts'
 import { isolate } from '../../map/highlight.ts'
 import { readPref, writePref } from '../../utils/prefs.ts'
+import { setPupitreOpen } from './pupitre.ts'
 import { getTheme, setTheme, type Theme } from '../theme.ts'
 import { h } from './dom.ts'
 import type { ConsoleParts } from './shell.ts'
@@ -58,6 +59,7 @@ export function setupSettingsPage(
     choice('theme', 'dark', 'Sombre'),
     choice('theme', 'light', 'Clair')
   )
+  const pupitreBox = checkbox('pupitre', 'Afficher le panneau d’analyse')
   const isolation = h(
     'div',
     {
@@ -75,6 +77,7 @@ export function setupSettingsPage(
       'fieldset',
       {},
       h('legend', {}, 'Panneau d’analyse'),
+      pupitreBox,
       h('p', { class: 'aide' }, 'Autres formations pendant l’isolation'),
       isolation
     ),
@@ -95,6 +98,7 @@ export function setupSettingsPage(
       box.disabled = raster || (mode === 'local' && box.value !== SHEETS_GROUP)
     }
     for (const radio of inputs(appearance, 'input')) radio.checked = radio.value === getTheme()
+    inputs(pupitreBox, 'input')[0]!.checked = store.getState().pupitreOpen
     for (const radio of inputs(isolation, 'input')) {
       radio.checked = radio.value === store.getState().isolationDim
     }
@@ -117,6 +121,9 @@ export function setupSettingsPage(
     setTheme((e.target as HTMLInputElement).value as Theme)
   })
 
+  pupitreBox.addEventListener('change', (e) =>
+    setPupitreOpen((e.target as HTMLInputElement).checked)
+  )
   isolation.addEventListener('change', (e) => {
     const isolationDim = (e.target as HTMLInputElement).value as IsolationDim
     store.setState({ isolationDim })
@@ -127,6 +134,7 @@ export function setupSettingsPage(
   store.setState({
     isolationDim: readPref('geo-isolation') === 'invisible' ? 'invisible' : 'estompe',
   })
+  bus.on('pupitre:change', sync)
   bus.on('mode:change', sync)
   bus.on('region:loaded', sync)
   bus.on('theme:change', sync)

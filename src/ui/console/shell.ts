@@ -8,6 +8,7 @@ import { setupMapNote } from './map-note.ts'
 import { setupSheetsPage } from './sheets-page.ts'
 import { setupFormationPage } from './formation-page.ts'
 import { setupInstruments } from './instruments/index.ts'
+import { setupPupitre } from './pupitre.ts'
 
 export const TILE_IDS = [
   'probe',
@@ -44,6 +45,7 @@ export interface ConsoleParts {
   drawer: HTMLElement
   pages: { sheets: HTMLElement; settings: HTMLElement; formation: HTMLElement }
   pupitre: HTMLElement
+  pupitreToggle: HTMLButtonElement
   tiles: Readonly<Record<TileId, TileParts>>
 }
 
@@ -148,11 +150,21 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
     hidden: true,
   })
   const { header, input, results, count } = buildTopBar()
+  const pupitreToggle = h('button', {
+    type: 'button',
+    'aria-label': 'Panneau d’analyse',
+    'aria-pressed': 'false',
+    title: 'Panneau d’analyse (S)',
+  })
+  // Three bars of different heights: a small histogram.
+  pupitreToggle.innerHTML =
+    '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 9h4v7H2zM7 3h4v13H7zM12 6h4v10h-4z"/></svg>'
   const zoom = h(
     'div',
     { class: 'zoom' },
     h('button', { type: 'button', 'aria-label': 'Zoomer' }, '+'),
-    h('button', { type: 'button', 'aria-label': 'Dézoomer' }, '−')
+    h('button', { type: 'button', 'aria-label': 'Dézoomer' }, '−'),
+    pupitreToggle
   )
   zoom.children[0]!.addEventListener('click', () => map.zoomIn())
   zoom.children[1]!.addEventListener('click', () => map.zoomOut())
@@ -166,7 +178,12 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
   >
   const pupitre = h(
     'section',
-    { class: 'pupitre', role: 'region', 'aria-label': 'Instruments', tabindex: '0' },
+    { class: 'pupitre', role: 'region', 'aria-label': 'Instruments', tabindex: '0', hidden: true },
+    h(
+      'button',
+      { class: 'pupitre-fermer', type: 'button', 'aria-label': 'Fermer le panneau d’analyse' },
+      'Fermer'
+    ),
     ...TILE_IDS.map((id) => tiles[id].root)
   )
   document.body.append(pupitre)
@@ -182,8 +199,10 @@ export function setupConsole(map: maplibregl.Map): ConsoleParts {
     drawer,
     pages,
     pupitre,
+    pupitreToggle,
     tiles,
   }
+  setupPupitre(map, parts)
   setupSearch(map, parts)
   setupSettingsPage(map, parts)
   setupMapNote(map, parts)
