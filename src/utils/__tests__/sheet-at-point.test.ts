@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findSheetAtPoint } from '../sheet-at-point.ts'
+import { findSheetAtPoint, isCovered } from '../sheet-at-point.ts'
 import { SHEETS } from '../../config/notices.ts'
 import type { Sheet } from '../../config/notices.ts'
 
@@ -63,5 +63,19 @@ describe('findSheetAtPoint', () => {
     expect(found).not.toBeNull()
     expect(found!.sheet >= '0072' && found!.sheet <= '0093').toBe(true)
     expect(found!.sheet).not.toBe('0324')
+  })
+})
+
+describe('isCovered', () => {
+  it('is true inside the bbox of a sheet of an active region', () => {
+    expect(isCovered([A, B], 0.5, 1, ['bretagne'])).toBe(true)
+  })
+
+  it('is false outside every bbox', () => {
+    expect(isCovered([A, B], 10, 10, ['bretagne'])).toBe(false)
+  })
+
+  it('is false when the sheet belongs to a region that is not active', () => {
+    expect(isCovered([A, B], 0.5, 1, ['normandie'])).toBe(false)
   })
 })
