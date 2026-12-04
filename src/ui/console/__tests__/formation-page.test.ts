@@ -34,7 +34,7 @@ function make(over: Partial<FormationSheet> = {}): FormationSheet {
     ageFromBrgm: true,
     ageRows: [
       {
-        label: 'Ère géologique',
+        label: 'Ère / période',
         parts: [{ text: 'Paléozoïque', slug: 'Paléozoïque' }, { text: 'Carbonifère' }],
         separator: ' / ',
       },
@@ -118,7 +118,7 @@ describe('renderFormation', () => {
     const section = [...el.querySelectorAll('section')].find(
       (s) => s.querySelector('h3')!.textContent === 'Âge et stratigraphie'
     )!
-    expect(section.textContent).toContain('Ère géologique')
+    expect(section.textContent).toContain('Ère / période')
     const link = section.querySelector<HTMLAnchorElement>('a')!
     expect(link.href).toContain('fr.wikipedia.org/wiki/')
     expect(link.target).toBe('_blank')
@@ -165,6 +165,14 @@ describe('renderFormation', () => {
     expect(bar.style.width).toBe('40%')
     expect(section.textContent).toContain('40%')
     expect(el.querySelector('.source')!.textContent).toContain('valeurs indicatives de référence')
+  })
+
+  it('hides the BRGM description when it repeats the name', () => {
+    const el = renderFormation(
+      make({ name: 'Loess weichséliens carbonatés', descr: 'Loess weichséliens carbonatés.' }),
+      actions()
+    )
+    expect(el.textContent).not.toContain('Description du BRGM')
   })
 
   it('shows the BRGM description and lithology tags linked when possible', () => {

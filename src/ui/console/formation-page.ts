@@ -155,8 +155,18 @@ function compositionSection(s: FormationSheet): Node[] {
   ]
 }
 
+const plain = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\.$/, '')
+
+// A description that only repeats the title adds nothing.
 function descriptionSection(s: FormationSheet): Node[] {
-  return s.descr
+  return s.descr && plain(s.descr) !== plain(s.name)
     ? [section(['Description du BRGM'], h('p', { class: 'fiche-texte' }, s.descr))]
     : []
 }

@@ -53,7 +53,7 @@ describe('buildFormationSheet', () => {
       NOTATION: 'j2',
       DESCR: 'Calcaires à ammonites',
     })
-    const era = sheet.ageRows.find((r) => r.label === 'Ère géologique')
+    const era = sheet.ageRows.find((r) => r.label === 'Ère / période')
     if (era) expect(era.separator).toBe(' / ')
     const period = sheet.ageRows.find((r) => r.label === 'Période')
     if (period) expect(period.parts[0]!.slug).toBeUndefined()
@@ -135,5 +135,18 @@ describe('buildFormationSheet, age written outside parentheses', () => {
     expect(sheet.startMa).toBe(0.115)
     expect(sheet.endMa).toBe(0.0117)
     expect(sheet.unit?.key).toBe('pleistocene')
+  })
+})
+
+describe('buildFormationSheet, french age format and description', () => {
+  it('writes the absolute age of OE with decimal commas', async () => {
+    const sheet = await buildFormationSheet({
+      NOTATION: 'OE',
+      DESCR: 'Loess weichséliens carbonatés',
+    })
+    const abs = sheet.ageRows.find((r) => r.label === 'Âge absolu')!
+    expect(abs.parts[0]!.text).toBe('0,115 à 0,0117 Ma')
+    const text = sheet.ageRows.flatMap((r) => r.parts.map((p) => p.text)).join(' ')
+    expect(text).not.toMatch(/\d\.\d/)
   })
 })

@@ -88,7 +88,7 @@ describe('colour and age rows', () => {
 
   it('links era and period apart, joined by a slash, and never links the system', async () => {
     const sheet = await buildFormationSheet({ NOTATION: 'j3', DESCR: 'Calcaires oolithiques' })
-    const era = sheet.ageRows.find((r) => r.label === 'Ère géologique')!
+    const era = sheet.ageRows.find((r) => r.label === 'Ère / période')!
     expect(era.separator).toBe(' / ')
     expect(era.parts.every((p) => p.slug !== undefined)).toBe(true)
     const period = sheet.ageRows.find((r) => r.label === 'Période')
@@ -111,8 +111,8 @@ describe('colour and age rows', () => {
       DESCR: 'Craies à Actinocamax plenus (Crétacé supérieur-Cénomanien supérieur)',
     })
     const labels = sheet.ageRows.map((r) => r.label)
-    expect(labels).toEqual(['Ère géologique', 'Âge absolu', 'Âge (texte BRGM)'])
-    expect(sheet.ageRows[1]!.parts[0]!.text).toBe('100.5 – 93.9 Ma')
+    expect(labels).toEqual(['Ère / période', 'Âge absolu', 'Âge (texte BRGM)'])
+    expect(sheet.ageRows[1]!.parts[0]!.text).toBe('100,5 à 93,9 Ma')
     expect(sheet.ageRows[2]!.parts[0]!.text).toBe('Crétacé supérieur-Cénomanien supérieur')
     expect(sheet.ageFromBrgm).toBe(true)
   })

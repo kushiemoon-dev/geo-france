@@ -16,6 +16,7 @@ import { rockTypeOf, ROCK_TYPE_INFO, type RockType } from './rock-type.ts'
 import { findSheetAtPoint } from './sheet-at-point.ts'
 import { displayNotation } from './notation-display.ts'
 import { readableName } from './readable-name.ts'
+import { formatMa } from './format.ts'
 import type { Sheet } from '../config/notices.ts'
 
 // Memoised lazy loaders: these modules are fetched only when a sheet is first built.
@@ -111,14 +112,14 @@ const row = (label: string, parts: TextPart[], separator = ''): AgeRow => ({
 function eraRow(ere: string, periode: string): AgeRow {
   const parts = [part(ere, ERE_WIKI_SLUGS[ere]), part(periode, PERIODE_WIKI_SLUGS[periode])]
   return row(
-    'Ère géologique',
+    'Ère / période',
     parts.filter((p) => p.text),
     ' / '
   )
 }
 
 const absoluteAgeRow = (start: number, end: number): AgeRow =>
-  row('Âge absolu', [part(`${start} – ${end} Ma`)])
+  row('Âge absolu', [part(formatMa(start, end))])
 
 // Age rows, from the most reliable source: the age written by the BRGM in
 // DESCR, then the classification of the notation (said so), else nothing is invented.
