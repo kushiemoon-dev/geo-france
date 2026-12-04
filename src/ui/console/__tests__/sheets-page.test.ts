@@ -64,7 +64,7 @@ describe('sheets page', () => {
   afterEach(() => vi.useRealTimers())
 
   it('has a hint and lists the sheets in view with number, name and notice link', () => {
-    expect(page.querySelector('.page-aide')!.textContent).toBe(
+    expect(page.querySelector('.page-aide')!.textContent).toContain(
       'Survolez pour voir le contour, cliquez pour cadrer la feuille.'
     )
     expect(rows()).toHaveLength(2)
@@ -83,12 +83,74 @@ describe('sheets page', () => {
     expect(count.textContent).toBe('2')
   })
 
-  it('caps the list at 60 and says how many more there are', () => {
-    inView = Array.from({ length: 75 }, (_, i) => sheet(String(i).padStart(4, '0'), `Feuille ${i}`))
+  it('lists every sheet of the view, with no "autres" line', () => {
+    inView = Array.from({ length: 1000 }, (_, i) =>
+      sheet(String(i).padStart(4, '0'), `Feuille ${i}`)
+    )
     bus.emit('region:loaded', { regionId: 'bretagne' })
-    expect(rows()).toHaveLength(60)
-    expect(page.querySelector('.reste')!.textContent).toBe('et 15 autres : zoomez pour les lister.')
-    expect(count.textContent).toBe('75')
+    expect(rows()).toHaveLength(1000)
+    expect(page.querySelector('.reste')).toBeNull()
+    expect(count.textContent).toBe('1000')
+  })
+
+  describe('filter', () => {
+    const filter = (value: string): void => {
+      const input = page.querySelector<HTMLInputElement>('input[type=search]')!
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+    }
+
+    beforeEach(() => {
+      inView = [
+        sheet('0171', 'Caen'),
+        sheet('0170', 'Bayeux'),
+        sheet('0559', "Île d'Yeu"),
+        sheet('0277', 'Carhaix-Plouguer'),
+      ]
+      bus.emit('region:loaded', { regionId: 'bretagne' })
+    })
+
+    it('has a labelled search field', () => {
+      const input = page.querySelector<HTMLInputElement>('input[type=search]')!
+      expect(input.placeholder).toBe('Filtrer par nom ou numéro')
+      expect(page.querySelector('label.sr-only')!.textContent).toBe('Filtrer les feuilles')
+    })
+
+    it('finds a name, ignoring case', () => {
+      filter('caen')
+      expect(rows().map((r) => r.dataset.sheet)).toEqual(['0171'])
+    })
+
+    it('finds a number by its start', () => {
+      filter('017')
+      expect(rows().map((r) => r.dataset.sheet)).toEqual(['0171', '0170'])
+    })
+
+    it('ignores accents', () => {
+      filter('ile')
+      expect(rows().map((r) => r.dataset.sheet)).toEqual(['0559'])
+    })
+
+    it('keeps the filter when the map moves, and the tab count unfiltered', () => {
+      filter('caen')
+      inView = [...inView, sheet('0172', 'Caen-Nord')]
+      fire('moveend')
+      vi.advanceTimersByTime(300)
+      expect(rows()).toHaveLength(2)
+      expect(count.textContent).toBe('5')
+    })
+
+    it('keeps hovering and clicking working on the filtered rows', () => {
+      filter('caen')
+      rows()[0]!.querySelector('button')!.click()
+      expect(goToSheet).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('tells that the notices are served over http only', () => {
+    expect(page.querySelector('.page-aide')!.textContent).toContain(
+      'Les notices sont servies par le site du BRGM, en http seulement.'
+    )
   })
 
   it('refreshes after the map stops moving, once the pause is over', () => {

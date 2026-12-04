@@ -7,10 +7,10 @@ import { goToSheet } from '../../map/navigate.ts'
 import { focusSheet } from '../../map/sheets-layer.ts'
 import { sheetAtCenter, sheetsInView } from '../../map/view-sheets.ts'
 import { debounce } from '../../utils/debounce.ts'
+import { matchesSheet } from '../../utils/place-search.ts'
 import { h } from './dom.ts'
 import type { ConsoleParts } from './shell.ts'
 
-const MAX_ROWS = 60
 const REFRESH_DELAY_MS = 200
 
 function sheetRow(sheet: Sheet, current: Sheet | null): HTMLElement {
@@ -39,12 +39,20 @@ export function setupSheetsPage(
 ): void {
   const page = pages.sheets
   const list = h('ul', { class: 'feuilles' })
+  const filter = h('input', {
+    type: 'search',
+    id: 'filtre-feuilles',
+    placeholder: 'Filtrer par nom ou numéro',
+    autocomplete: 'off',
+  })
   page.replaceChildren(
     h(
       'p',
       { class: 'page-aide' },
-      'Survolez pour voir le contour, cliquez pour cadrer la feuille.'
+      'Survolez pour voir le contour, cliquez pour cadrer la feuille. Les notices sont servies par le site du BRGM, en http seulement.'
     ),
+    h('label', { class: 'sr-only', for: 'filtre-feuilles' }, 'Filtrer les feuilles'),
+    filter,
     list
   )
 
@@ -63,19 +71,9 @@ export function setupSheetsPage(
     }
     const sheets = sheetsInView(map)
     const current = sheetAtCenter(map)
-    shown = sheets.slice(0, MAX_ROWS)
+    shown = sheets.filter((s) => matchesSheet(s, filter.value))
     sheetsCount.textContent = String(sheets.length)
-    const rows = shown.map((s) => sheetRow(s, current))
-    if (sheets.length > MAX_ROWS) {
-      rows.push(
-        h(
-          'li',
-          { class: 'reste' },
-          `et ${sheets.length - MAX_ROWS} autres : zoomez pour les lister.`
-        )
-      )
-    }
-    list.replaceChildren(...rows)
+    list.replaceChildren(...shown.map((s) => sheetRow(s, current)))
   }
 
   const sheetOf = (e: Event): Sheet | undefined => {
@@ -93,6 +91,7 @@ export function setupSheetsPage(
     if (sheet && (e.target as HTMLElement).tagName === 'BUTTON') void goToSheet(map, sheet)
   })
 
+  filter.addEventListener('input', render)
   map.on('moveend', debounce(render, REFRESH_DELAY_MS))
   bus.on('region:loaded', render)
   bus.on('mode:change', render)

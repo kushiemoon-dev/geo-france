@@ -9,7 +9,7 @@ export interface Place {
 
 const IGN_COMPLETION = 'https://data.geopf.fr/geocodage/completion/'
 
-const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+export const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** Regions whose name starts with, then merely contains, the query (hyphens count as spaces). */
 export function searchRegions<T extends { name: string }>(
@@ -31,6 +31,23 @@ export function searchSheets(sheets: readonly Sheet[], query: string, max: numbe
   const starts = sheets.filter((s) => fold(s.name).startsWith(q) || s.sheet.startsWith(q))
   const inside = sheets.filter((s) => !starts.includes(s) && fold(s.name).includes(q))
   return [...starts, ...inside].slice(0, max)
+}
+
+/** Filter of the sheets list: name contains the query, or number starts with it. */
+export function matchesSheet(sheet: Pick<Sheet, 'sheet' | 'name'>, query: string): boolean {
+  const q = fold(query.trim())
+  return q === '' || fold(sheet.name).includes(q) || sheet.sheet.startsWith(q)
+}
+
+/** A 4-digit number inside the range of the sheets but without a sheet: say why nothing is listed. */
+export function missingSheetNote(sheets: readonly Sheet[], query: string): string | null {
+  const q = query.trim()
+  if (!/^\d{4}$/.test(q) || sheets.some((s) => s.sheet === q)) return null
+  const highest = Math.max(...sheets.map((s) => Number(s.sheet)))
+  const n = Number(q)
+  return n >= 1 && n <= highest
+    ? `Feuille ${q} : pas de carte au 1/50 000 (en mer ou non publiée)`
+    : null
 }
 
 /** Validates an IGN completion response, dropping malformed entries. */
