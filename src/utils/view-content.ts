@@ -1,7 +1,7 @@
 import { AGE_UNITS, formationAge, type AgeUnit } from './age-units.ts'
 import { HYDRO_NOTATION } from './legend-entries.ts'
 import { displayNotation } from './notation-display.ts'
-import { ROCK_TYPE_INFO } from './rock-type.ts'
+import { isSedimentary, ROCK_TYPE_INFO } from './rock-type.ts'
 
 export type Sample = Readonly<Record<string, unknown>> | null
 
@@ -21,8 +21,17 @@ export interface ViewContent {
   covered: number
 }
 
-const FALLBACK_ROCK_LABEL = 'Sédimentaire ou non classé'
-const rockLabels: Readonly<Record<string, { label: string }>> = ROCK_TYPE_INFO
+const rockLabels: Readonly<Record<string, { label: string }>> = {
+  ...ROCK_TYPE_INFO,
+  sedimentaire: { label: 'Sédimentaire' },
+  'non-classe': { label: 'Non classé' },
+}
+
+// Rock type of a sample: the tile value, else a client-side split by wording.
+function rockKeyOf(props: Readonly<Record<string, unknown>>): string {
+  if (typeof props.ROCK_TYPE === 'string' && props.ROCK_TYPE) return props.ROCK_TYPE
+  return isSedimentary(text(props.DESCR)) ? 'sedimentaire' : 'non-classe'
+}
 
 const text = (value: unknown): string =>
   value === undefined || value === null ? '' : String(value)
@@ -67,7 +76,7 @@ export function summariseSamples(samples: readonly Sample[]): ViewContent {
     hits++
     const unitKey = unitKeyOf(props)
     increment(byUnit, unitKey)
-    increment(byRock, typeof props.ROCK_TYPE === 'string' ? props.ROCK_TYPE : '')
+    increment(byRock, rockKeyOf(props))
     const raw = text(props.NOTATION)
     const descr = text(props.DESCR)
     const id = `${raw}\u0000${descr}`
@@ -87,7 +96,7 @@ export function summariseSamples(samples: readonly Sample[]): ViewContent {
     rocks: [...byRock.entries()]
       .map(([key, n]) => ({
         key,
-        label: rockLabels[key]?.label ?? FALLBACK_ROCK_LABEL,
+        label: rockLabels[key]?.label ?? key,
         share: n / hits,
       }))
       .sort((a, b) => b.share - a.share),

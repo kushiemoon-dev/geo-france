@@ -173,6 +173,7 @@
 }
 
 .isole .age:not([aria-pressed='true']):not(:hover),
+.isole .roche:not([aria-pressed='true']):not(:hover),
 .isole .formation:not([aria-pressed='true']):not(:hover) {
   opacity: 0.4;
 }
@@ -449,4 +450,22 @@ body[data-pupitre='ouvert'] .sonde-mini {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Sub-units of a period, indented under it */
+.sous-ages {
+  padding-left: 14px;
+}
+
+.sous-ages .age {
+  font-size: 11.5px;
+}
+
+.roche[aria-pressed='true'] .roche-barre {
+  box-shadow: 0 0 0 2px var(--geo-text-primary);
+}
+
+.roche[aria-pressed]:hover .roche-nom,
+.roche[aria-pressed='true'] .roche-nom {
+  font-weight: 700;
 }

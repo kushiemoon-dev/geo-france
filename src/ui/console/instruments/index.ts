@@ -19,7 +19,7 @@ export function setupInstruments(
   setupDips(map, tiles.dips)
   setupFaults(map, tiles.faults)
   setupFormations(map, tiles.formations)
-  setupRocks(tiles.rocks)
+  setupRocks(map, tiles.rocks)
   setupPosition(map, tiles.position)
   setupIsolationReset(map)
 

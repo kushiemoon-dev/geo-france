@@ -49,6 +49,20 @@ describe('makePatternImage', () => {
   })
 })
 
+describe('impact pattern', () => {
+  const pixels = inked(makePatternImage('impact').data)
+
+  it('is a small star: between 10 and 60 inked pixels', () => {
+    expect(pixels.length).toBeGreaterThanOrEqual(10)
+    expect(pixels.length).toBeLessThanOrEqual(60)
+  })
+
+  it('is symmetric left to right', () => {
+    const set = new Set(pixels)
+    for (const p of pixels) expect(set.has(Math.floor(p / 16) * 16 + (15 - (p % 16)))).toBe(true)
+  })
+})
+
 describe('ensureRockPatterns', () => {
   it('registers one image per type, once', () => {
     const images = new Set<string>()

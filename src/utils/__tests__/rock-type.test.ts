@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rockTypeOf } from '../rock-type.ts'
+import { isSedimentary, rockTypeOf } from '../rock-type.ts'
 
 describe('rockTypeOf, real BD Charm-50 couples', () => {
   it('impact: Rochechouart and Chassenon breccias', () => {
@@ -190,5 +190,18 @@ describe('rockTypeOf, basanites, diatexites and leptynites', () => {
     expect(rockTypeOf('x', 'Dôme migmatitique du Velay. Granite monzonitique')).toBe(
       'metamorphique'
     )
+  })
+})
+
+describe('isSedimentary', () => {
+  it('recognises sedimentary wording', () => {
+    expect(isSedimentary('Calcaires à silex')).toBe(true)
+    expect(isSedimentary('Sables éoliens des Landes')).toBe(true)
+    expect(isSedimentary('Alluvions récentes')).toBe(true)
+  })
+
+  it('does not take ice or unknown wording for sedimentary', () => {
+    expect(isSedimentary('Glaciers et névés')).toBe(false)
+    expect(isSedimentary('Roche inconnue')).toBe(false)
   })
 })
