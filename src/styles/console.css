@@ -249,6 +249,8 @@ body {
     z-index: 6;
     box-shadow: 0 -4px 16px rgb(0 0 0 / 0.4);
     scroll-snap-type: x mandatory;
+    /* The close button sticks at the left: tiles snap after it, not under it. */
+    scroll-padding-left: 88px;
   }
 
   .pupitre-fermer {
@@ -258,8 +260,9 @@ body {
     z-index: 1;
     flex: none;
     align-self: flex-start;
+    width: 72px;
     margin: 8px;
-    padding: 6px 10px;
+    padding: 6px 0;
     font-size: 13px;
     font-weight: 600;
     background: var(--geo-bg-elevated);
