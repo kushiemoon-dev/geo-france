@@ -63,6 +63,7 @@ export function createRose(label: string): SVGSVGElement {
   for (const [text, pos] of labels) {
     const t = svgEl('text', pos)
     t.textContent = text
+    t.setAttribute('aria-hidden', 'true')
     svg.append(t)
   }
   return svg

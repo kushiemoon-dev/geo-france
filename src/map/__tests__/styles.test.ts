@@ -6,6 +6,7 @@ import {
   faultsMinorLayer,
   surchargeLayer,
   FILL_OPACITY,
+  STRUCT_DETAIL_MIN_ZOOM,
 } from '../styles.ts'
 import type { LayerSpecification } from 'maplibre-gl'
 
@@ -25,7 +26,8 @@ describe('faultsMinorLayer', () => {
   })
 
   it('a minzoom: 8', () => {
-    expect((faultsMinorLayer as Record<string, unknown>).minzoom).toBe(8)
+    expect(STRUCT_DETAIL_MIN_ZOOM).toBe(8)
+    expect((faultsMinorLayer as Record<string, unknown>).minzoom).toBe(STRUCT_DETAIL_MIN_ZOOM)
   })
 })
 

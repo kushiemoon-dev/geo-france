@@ -469,3 +469,14 @@ body[data-pupitre='ouvert'] .sonde-mini {
 .roche[aria-pressed='true'] .roche-nom {
   font-weight: 700;
 }
+
+.instrument-unite {
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--geo-text-secondary);
+}
+
+.cadran[hidden],
+.chiffres[hidden] {
+  display: none;
+}

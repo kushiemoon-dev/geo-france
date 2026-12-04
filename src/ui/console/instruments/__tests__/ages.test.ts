@@ -43,6 +43,11 @@ describe('ages instrument', () => {
     setupAges(map, tile)
   })
 
+  it('says the shares are a percentage of the surface', () => {
+    bus.emit('view:change', view())
+    expect(tile.body.querySelector('.instrument-unite')!.textContent).toBe('en % de la surface')
+  })
+
   it('titles the tile with the number of periods', () => {
     bus.emit('view:change', view())
     expect(tile.title.textContent).toBe('Âges dans la vue, 2 périodes')
@@ -123,5 +128,62 @@ describe('ages instrument', () => {
     rows()[1]!.click()
     expect(store.getState().isolated).toBeNull()
     expect(rows()[1]!.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  describe('nested periods', () => {
+    const nested = view({
+      units: [
+        { unit: unit('holocene'), share: 0.1 },
+        { unit: unit('pleistocene'), share: 0.2 },
+        { unit: unit('quaternaire'), share: 0.05 },
+        { unit: unit('miocene'), share: 0.1 },
+      ],
+      undated: 0.1,
+    })
+
+    it('counts periods, not sub-units', () => {
+      bus.emit('view:change', nested)
+      expect(tile.title.textContent).toBe('Âges dans la vue, 2 périodes')
+    })
+
+    it('lists sub-units under their period, with a "non précisé" line only where needed', () => {
+      bus.emit('view:change', nested)
+      const quat = tile.body.querySelector<HTMLElement>('[data-unit="quaternaire"]')!
+      const subs = quat.parentElement!.querySelectorAll('.sous-ages [data-unit]')
+      expect([...subs].map((b) => (b as HTMLElement).dataset.unit)).toEqual([
+        'holocene',
+        'pleistocene',
+      ])
+      expect(quat.parentElement!.querySelector('.sous-ages')!.textContent).toContain('non précisé')
+      const neo = tile.body.querySelector<HTMLElement>('[data-unit="neogene"]')!
+      expect(neo.parentElement!.querySelector('.sous-ages')!.textContent).not.toContain(
+        'non précisé'
+      )
+    })
+
+    it('makes "non précisé" and "Non daté" plain lines, not buttons', () => {
+      bus.emit('view:change', nested)
+      const plain = [...tile.body.querySelectorAll<HTMLElement>('.age')].filter(
+        (el) => el.textContent!.includes('non précisé') || el.textContent!.includes('Non daté')
+      )
+      expect(plain).toHaveLength(2)
+      expect(plain.every((el) => el.tagName === 'DIV')).toBe(true)
+    })
+
+    it('isolates the parent from its button, which covers its sub-units', () => {
+      bus.emit('view:change', nested)
+      tile.body.querySelector<HTMLElement>('[data-unit="quaternaire"]')!.click()
+      expect(store.getState().isolated).toEqual({ prop: 'AGE_UNIT', value: 'quaternaire' })
+    })
+
+    it('follows an isolation changed elsewhere', () => {
+      bus.emit('view:change', nested)
+      bus.emit('isolation:change', { isolated: null })
+      store.setState({ isolated: { prop: 'AGE_UNIT', value: 'miocene' } })
+      bus.emit('isolation:change', { isolated: store.getState().isolated })
+      expect(tile.body.querySelector('[data-unit="miocene"]')!.getAttribute('aria-pressed')).toBe(
+        'true'
+      )
+    })
   })
 })

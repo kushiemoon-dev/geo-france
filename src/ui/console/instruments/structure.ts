@@ -1,5 +1,6 @@
 import type * as maplibregl from 'maplibre-gl'
 import { bus } from '../../../core/events.ts'
+import { STRUCT_DETAIL_MIN_ZOOM } from '../../../map/styles.ts'
 import { dipsInView, faultLinesInView } from '../../../map/view-sampler.ts'
 import { dipBins, dominantBin, faultBins, median } from '../../../utils/rose.ts'
 import { h } from '../dom.ts'
@@ -38,7 +39,23 @@ export function setupDips(map: maplibregl.Map, tile: TileParts): void {
     'Pendage médian',
     'Sens dominant',
   ])
+  // Below the detail zoom the dips are not in the tiles: invite to zoom instead of showing zeros.
+  const zoomNote = h(
+    'p',
+    { class: 'instrument-note zoomez-note', hidden: true },
+    'Zoomez pour afficher les pendages'
+  )
+  tile.body.append(zoomNote)
   bus.on('view:change', () => {
+    const tooFar = map.getZoom() < STRUCT_DETAIL_MIN_ZOOM
+    for (const part of [...tile.body.children]) {
+      if (part !== zoomNote) (part as HTMLElement).hidden = tooFar
+    }
+    zoomNote.hidden = !tooFar
+    if (tooFar) {
+      tile.root.classList.remove('sans-mesure')
+      return
+    }
     const dips = dipsInView(map)
     const bins = dipBins(dips)
     const dominant = dominantBin(bins)

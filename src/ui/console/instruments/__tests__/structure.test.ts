@@ -15,7 +15,8 @@ import type { TileParts } from '../../shell.ts'
 import { setupDips, setupFaults } from '../structure.ts'
 
 const empty: ViewContent = { units: [], undated: 0, rocks: [], formations: [], covered: 0 }
-const map = {} as maplibregl.Map
+let zoom = 9
+const map = { getZoom: () => zoom } as unknown as maplibregl.Map
 
 function makeTile(): TileParts {
   const root = document.createElement('div')
@@ -37,6 +38,7 @@ describe('dips instrument', () => {
 
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    zoom = 9
     tile = makeTile()
     setupDips(map, tile)
   })
@@ -63,6 +65,27 @@ describe('dips instrument', () => {
     expect(figure(tile, 'Pendage médian')).toBe('n. d.')
     expect(figure(tile, 'Sens dominant')).toBe('n. d.')
     expect(new Set(radii(tile))).toEqual(new Set(['0.0']))
+  })
+
+  it('asks to zoom in under zoom 8, without figures', () => {
+    zoom = 6
+    dipsInView.mockReturnValue([])
+    bus.emit('view:change', empty)
+    expect(tile.body.textContent).toContain('Zoomez pour afficher les pendages')
+    const shown = [...tile.body.children].filter((c) => !(c as HTMLElement).hidden)
+    expect(shown.map((c) => c.textContent).join('')).not.toContain('n. d.')
+    expect(tile.root.querySelector('.cadran')!.hasAttribute('hidden')).toBe(true)
+  })
+
+  it('shows the figures again from zoom 8', () => {
+    zoom = 6
+    bus.emit('view:change', empty)
+    zoom = 9
+    dipsInView.mockReturnValue([{ azimut: 92, pendage: 30 }])
+    bus.emit('view:change', empty)
+    expect(figure(tile, 'Mesures')).toBe('1')
+    expect(tile.root.querySelector('.cadran')!.hasAttribute('hidden')).toBe(false)
+    expect(tile.root.querySelector<HTMLElement>('.zoomez-note')!.hidden).toBe(true)
   })
 
   it('has a labelled rose', () => {
