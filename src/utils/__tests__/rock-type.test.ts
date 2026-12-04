@@ -174,3 +174,21 @@ describe('rockTypeOf, rocks only cited in sedimentary formations', () => {
     expect(rockTypeOf('Eã', '')).toBeNull()
   })
 })
+
+describe('rockTypeOf, basanites, diatexites and leptynites', () => {
+  it('classifies basanite and ankaramite as volcanic', () => {
+    expect(rockTypeOf('x', 'Cantal/Suprabasaltique, Basanite indifférenciée')).toBe('volcanique')
+    expect(rockTypeOf('x', 'Ankaramite')).toBe('volcanique')
+  })
+
+  it('classifies diatexites, anatexites and leptynites as metamorphic', () => {
+    expect(rockTypeOf('x', 'Diatexites-anatexites à cordiérite-biotite')).toBe('metamorphique')
+    expect(rockTypeOf('x', 'Complexe leptyno-amphibolique')).toBe('metamorphique')
+  })
+
+  it('keeps the current type of a migmatitic dome with granite', () => {
+    expect(rockTypeOf('x', 'Dôme migmatitique du Velay. Granite monzonitique')).toBe(
+      'metamorphique'
+    )
+  })
+})

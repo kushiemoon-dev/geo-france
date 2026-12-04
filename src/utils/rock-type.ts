@@ -13,11 +13,11 @@ export const ROCK_TYPE_INFO: Readonly<Record<RockType, { label: string; pattern:
 const IMPACT = /breche d.impact|impactite|suevite|type (?:rochechouart|chassenon)/
 const OCEANIC = /ophiolit|serpentinit|en coussins|(?<!sans )pillow|croute oceanique/
 const VOLCANIC =
-  /\b(?:basalt|andesit|trachyt|rhyolit|phonolit|dacit|ignimbrit|scorie|pyroclast|cinerit|laves?\b)|volcan|tufs? (?:soudes?|basiques?|acides?)/
+  /\b(?:basalt|andesit|trachyt|rhyolit|phonolit|dacit|ignimbrit|scorie|pyroclast|cinerit|basanit|ankaramit|laves?\b)|volcan|tufs? (?:soudes?|basiques?|acides?)/
 const PLUTONIC_EXCLUDED = /orthogneiss|granitoide gneissique/
 const PLUTONIC = /granit|granodiorit|diorit|gabbro|syenit|tonalit|monzonit/
 const METAMORPHIC =
-  /gneiss|micaschist|migmatit|amphibolit|eclogit|glaucophan|quartzit|corneenne|marbre/
+  /gneiss|micaschist|migmatit|amphibolit|eclogit|glaucophan|quartzit|corneenne|marbre|diatexit|anatexit|leptyn/
 
 const METAMORPHIC_NO_QUARTZITE = new RegExp(METAMORPHIC.source.replace('|quartzit', ''))
 
