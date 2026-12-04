@@ -224,4 +224,27 @@ describe('region-manager', () => {
       expect(map.addSource).toHaveBeenCalledTimes(13) // 12 missing regions + geology-bretagne
     })
   })
+
+  describe('loadRegion framing', () => {
+    it('frames the region by default', async () => {
+      const { initRegions, loadRegion, _resetInitializedRegions } =
+        await import('../region-manager.ts')
+      _resetInitializedRegions()
+      const map = makeMap()
+      initRegions(map as never, 'bretagne')
+      await loadRegion(map as never, 'normandie')
+      expect(map.fitBounds).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not move the map with frame: false (a view from the URL)', async () => {
+      const { initRegions, loadRegion, _resetInitializedRegions } =
+        await import('../region-manager.ts')
+      _resetInitializedRegions()
+      const map = makeMap()
+      initRegions(map as never, 'bretagne')
+      await loadRegion(map as never, 'normandie', { frame: false })
+      await loadRegion(map as never, 'france', { frame: false })
+      expect(map.fitBounds).not.toHaveBeenCalled()
+    })
+  })
 })

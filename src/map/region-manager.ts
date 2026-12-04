@@ -114,7 +114,11 @@ function loadRasterRegion(map: maplibregl.Map, region: RegionConfig): void {
   bus.emit('region:loaded', { regionId: region.id })
 }
 
-export async function loadRegion(map: maplibregl.Map, regionId: string): Promise<void> {
+export async function loadRegion(
+  map: maplibregl.Map,
+  regionId: string,
+  { frame = true }: { frame?: boolean } = {}
+): Promise<void> {
   const region = getRegion(regionId)
   if (!region) {
     showToast(`Region inconnue : ${regionId}`, 'error')
@@ -143,7 +147,7 @@ export async function loadRegion(map: maplibregl.Map, regionId: string): Promise
     }
     currentRegionId = regionId
     store.setState({ regionId, loading: false })
-    map.fitBounds(region.bounds, { padding: 40, duration: 1000 })
+    if (frame) map.fitBounds(region.bounds, { padding: 40, duration: 1000 })
     bus.emit('region:loaded', { regionId })
     return
   }
@@ -190,11 +194,15 @@ export async function loadRegion(map: maplibregl.Map, regionId: string): Promise
     }
   }
 
-  map.fitBounds(region.bounds, { padding: 40, duration: 1000 })
+  if (frame) map.fitBounds(region.bounds, { padding: 40, duration: 1000 })
 }
 
-export function loadInitialRegion(map: maplibregl.Map, regionId: string): void {
-  loadRegion(map, regionId)
+export function loadInitialRegion(
+  map: maplibregl.Map,
+  regionId: string,
+  options?: { frame?: boolean }
+): void {
+  loadRegion(map, regionId, options)
 }
 
 /** For test isolation only: resets module-level state between tests */

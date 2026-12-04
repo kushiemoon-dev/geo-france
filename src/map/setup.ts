@@ -49,6 +49,8 @@ export function createMap(container: string): maplibregl.Map {
     minZoom: 4,
     maxZoom: 16,
     maxPitch: 0,
+    // `#z=<zoom>/<lat>/<lng>`, written with replaceState: the back button is not filled.
+    hash: 'z',
   })
 
   // North-up only: the console has no compass button to undo a rotation, and the

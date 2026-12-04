@@ -100,6 +100,37 @@ function formatDipPopupContent(feature: MapGeoJSONFeature): string {
   `
 }
 
+/**
+ * Opens the sheet of a clicked formation: highlight, then the sheet at once when the
+ * tile has the description, else after the BRGM answer for that point.
+ */
+export function openFormationFeature(
+  map: maplibregl.Map,
+  feature: MapGeoJSONFeature,
+  lngLat: maplibregl.LngLat | { lng: number; lat: number }
+): void {
+  const seq = clickSeq
+  highlightFormation(map, (feature.properties['MI_PRINX'] as string | number | undefined) ?? null)
+  const descr = String(feature.properties['DESCR'] || feature.properties['descr'] || '')
+  if (descr) {
+    openFormation(feature, lngLat)
+    return
+  }
+  const canvas = map.getCanvas()
+  canvas.style.cursor = 'wait'
+  queryWmsFeatureInfo(lngLat)
+    .then((props) => {
+      if (seq !== clickSeq) return
+      canvas.style.cursor = 'pointer'
+      openFormation(props ? { properties: { ...feature.properties, ...props } } : feature, lngLat)
+    })
+    .catch(() => {
+      if (seq !== clickSeq) return
+      canvas.style.cursor = 'pointer'
+      openFormation(feature, lngLat)
+    })
+}
+
 export function setupInfoPanel(map: maplibregl.Map): void {
   // A pending BRGM answer must not open a panel once the region changed.
   bus.on('region:loaded', () => {
@@ -132,34 +163,7 @@ export function setupInfoPanel(map: maplibregl.Map): void {
     const fillFeatures = queryExisting(map, e.point, getAllFillLayerIds())
     if (fillFeatures.length > 0) {
       popup.remove()
-      const feature = fillFeatures[0] as MapGeoJSONFeature
-      highlightFormation(
-        map,
-        (feature.properties['MI_PRINX'] as string | number | undefined) ?? null
-      )
-
-      const descr = String(feature.properties['DESCR'] || feature.properties['descr'] || '')
-      if (descr) {
-        openFormation(feature, e.lngLat)
-        return
-      }
-      const canvas = map.getCanvas()
-      canvas.style.cursor = 'wait'
-      queryWmsFeatureInfo(e.lngLat)
-        .then((props) => {
-          if (seq !== clickSeq) return
-          canvas.style.cursor = 'pointer'
-          if (props) {
-            openFormation({ properties: { ...feature.properties, ...props } }, e.lngLat)
-          } else {
-            openFormation(feature, e.lngLat)
-          }
-        })
-        .catch(() => {
-          if (seq !== clickSeq) return
-          canvas.style.cursor = 'pointer'
-          openFormation(feature, e.lngLat)
-        })
+      openFormationFeature(map, fillFeatures[0] as MapGeoJSONFeature, e.lngLat)
       return
     }
 
