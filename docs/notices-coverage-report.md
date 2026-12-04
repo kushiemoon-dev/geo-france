@@ -39,7 +39,7 @@ Aucune.
 
 | Feuille | Nom | Régions |
 | --- | --- | --- |
-| 0032 | Saint-Valery-sur-Somme-Eu | hauts-de-france, normandie |
+| 0032 | Saint-Valery-sur-Somme – Eu | hauts-de-france, normandie |
 | 0044 | Gamaches | hauts-de-france, normandie |
 | 0051 | Hirson | grand-est, hauts-de-france |
 | 0060 | Neufchâtel | hauts-de-france, normandie |
@@ -181,7 +181,7 @@ Aucune.
 | 0786 | Argentat | auvergne-rhone-alpes, nouvelle-aquitaine |
 | 0787 | Pleaux | auvergne-rhone-alpes, nouvelle-aquitaine |
 | 0798 | La Grave | auvergne-rhone-alpes, provence-alpes-cote-dazur |
-| 0799 | Névache-Bardonecchia-Modane | auvergne-rhone-alpes, provence-alpes-cote-dazur |
+| 0799 | Névache – Bardonecchia – Modane | auvergne-rhone-alpes, provence-alpes-cote-dazur |
 | 0808 | Sarlat-la-Canéda | nouvelle-aquitaine, occitanie |
 | 0809 | Souillac | nouvelle-aquitaine, occitanie |
 | 0810 | Saint-Céré | auvergne-rhone-alpes, nouvelle-aquitaine, occitanie |
@@ -238,7 +238,7 @@ Aucune.
 
 | Feuille | Nom | Ancienne région | Nouvelles régions |
 | --- | --- | --- | --- |
-| 0032 | Saint-Valery-sur-Somme-Eu | hauts-de-france | hauts-de-france, normandie |
+| 0032 | Saint-Valery-sur-Somme – Eu | hauts-de-france | hauts-de-france, normandie |
 | 0042 | Dieppe-Ouest | absente | normandie |
 | 0043 | Dieppe-Est | absente | normandie |
 | 0044 | Gamaches | hauts-de-france | hauts-de-france, normandie |
@@ -269,7 +269,7 @@ Aucune.
 | 0116 | La Haye-du-Puits | ile-de-france | normandie |
 | 0117 | Carentan | ile-de-france | normandie |
 | 0118 | Balleroy | ile-de-france | normandie |
-| 0119 | Bayeux-Courseulles-sur-Mer | ile-de-france | normandie |
+| 0119 | Bayeux – Courseulles-sur-Mer | ile-de-france | normandie |
 | 0120 | Caen | ile-de-france | normandie |
 | 0121 | Lisieux | ile-de-france | normandie |
 | 0122 | Brionne | ile-de-france | normandie |
@@ -411,7 +411,7 @@ Aucune.
 | 0374 | Monthureux-sur-Saône | grand-est | bourgogne-franche-comte, grand-est |
 | 0375 | Plombières-les-Bains | grand-est | bourgogne-franche-comte, grand-est |
 | 0376 | Remiremont | grand-est | bourgogne-franche-comte, grand-est |
-| 0381 | Pont-l'Abbé-Pointe-de-Penmarc'h | bourgogne-franche-comte | bretagne |
+| 0381 | Pont-l'Abbé – Pointe de Penmarc'h | bourgogne-franche-comte | bretagne |
 | 0382 | Concarneau | bourgogne-franche-comte | bretagne |
 | 0383 | Lorient | bourgogne-franche-comte | bretagne |
 | 0384 | Baud | bourgogne-franche-comte | bretagne |
@@ -448,7 +448,7 @@ Aucune.
 | 0464 | Cosne-sur-Loire | centre-val-de-loire | bourgogne-franche-comte, centre-val-de-loire |
 | 0474 | Montbéliard | grand-est | bourgogne-franche-comte |
 | 0475 | Delle | grand-est | bourgogne-franche-comte, grand-est |
-| 0477 | Belle-Île-en-Mer-Houat-et-Hoëdic | bourgogne-franche-comte | bretagne |
+| 0477 | Belle-Île-en-Mer – Îles Houat et Hoëdic | bourgogne-franche-comte | bretagne |
 | 0479 | Saint-Nazaire | bourgogne-franche-comte | pays-de-la-loire |
 | 0486 | Chinon | pays-de-la-loire | centre-val-de-loire, pays-de-la-loire |
 | 0494 | La Charité | centre-val-de-loire | bourgogne-franche-comte, centre-val-de-loire |
@@ -474,7 +474,7 @@ Aucune.
 | 0574 | Lurcy-Lévis | centre-val-de-loire | auvergne-rhone-alpes, bourgogne-franche-comte, centre-val-de-loire |
 | 0575 | Dornes | bourgogne-franche-comte | auvergne-rhone-alpes, bourgogne-franche-comte |
 | 0576 | Bourbon-Lancy | bourgogne-franche-comte | auvergne-rhone-alpes, bourgogne-franche-comte |
-| 0584 | Les Sables-d'Olonne-Longeville | absente | pays-de-la-loire |
+| 0584 | Les Sables-d'Olonne – Longeville | absente | pays-de-la-loire |
 | 0587 | Coulonges-sur-l'Autize | pays-de-la-loire | nouvelle-aquitaine, pays-de-la-loire |
 | 0588 | Mazières-en-Gâtine | pays-de-la-loire | nouvelle-aquitaine |
 | 0589 | Poitiers | pays-de-la-loire | nouvelle-aquitaine |
@@ -517,7 +517,7 @@ Aucune.
 | 0652 | Nantua | bourgogne-franche-comte | auvergne-rhone-alpes |
 | 0653 | Saint-Julien-en-Genevois | bourgogne-franche-comte | auvergne-rhone-alpes |
 | 0654 | Annemasse | bourgogne-franche-comte | auvergne-rhone-alpes |
-| 0655 | Samoëns-Pas-de-Morgins | bourgogne-franche-comte | auvergne-rhone-alpes |
+| 0655 | Samoëns – Pas-de-Morgins | bourgogne-franche-comte | auvergne-rhone-alpes |
 | 0667 | Aubusson | auvergne-rhone-alpes | nouvelle-aquitaine |
 | 0668 | Saint-Gervais-d'Auvergne | auvergne-rhone-alpes | auvergne-rhone-alpes, nouvelle-aquitaine |
 | 0691 | Felletin | nouvelle-aquitaine | auvergne-rhone-alpes, nouvelle-aquitaine |
@@ -529,7 +529,7 @@ Aucune.
 | 0787 | Pleaux | nouvelle-aquitaine | auvergne-rhone-alpes, nouvelle-aquitaine |
 | 0788 | Murat | nouvelle-aquitaine | auvergne-rhone-alpes |
 | 0798 | La Grave | provence-alpes-cote-dazur | auvergne-rhone-alpes, provence-alpes-cote-dazur |
-| 0799 | Névache-Bardonecchia-Modane | auvergne-rhone-alpes | auvergne-rhone-alpes, provence-alpes-cote-dazur |
+| 0799 | Névache – Bardonecchia – Modane | auvergne-rhone-alpes | auvergne-rhone-alpes, provence-alpes-cote-dazur |
 | 0808 | Sarlat-la-Canéda | nouvelle-aquitaine | nouvelle-aquitaine, occitanie |
 | 0809 | Souillac | nouvelle-aquitaine | nouvelle-aquitaine, occitanie |
 | 0810 | Saint-Céré | nouvelle-aquitaine | auvergne-rhone-alpes, nouvelle-aquitaine, occitanie |
@@ -703,7 +703,7 @@ Aucune.
 | 1094 | Mont-Louis | absente | occitanie |
 | 1095 | Prades | absente | occitanie |
 | 1096 | Céret | absente | occitanie |
-| 1097 | Argelès-sur-Mer-Cerbère | absente | occitanie |
+| 1097 | Argelès-sur-Mer – Cerbère | absente | occitanie |
 | 1098 | Saillagouse | absente | occitanie |
 | 1099 | Prats-de-Mollo | nouvelle-aquitaine | occitanie |
 | 1100 | Arles-sur-Tech | nouvelle-aquitaine | occitanie |
@@ -727,7 +727,7 @@ Aucune.
 | 1123 | Sartène | absente | corse |
 | 1124 | Porto-Vecchio | absente | corse |
 | 1126 | Roccapina | absente | corse |
-| 1127 | Sotta-Bonifacio-Santa-Teresa-di-Gallura | absente | corse |
+| 1127 | Sotta – Bonifacio – Santa-Teresa-di-Gallura | absente | corse |
 
 ## Noms tronqués conservés
 
