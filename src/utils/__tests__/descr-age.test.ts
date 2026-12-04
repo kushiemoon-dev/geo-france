@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseDescrAge } from '../descr-age.ts'
+import { parseDescrAge, scanDescrAge } from '../descr-age.ts'
 import { STRATI_TERMS } from '../strati-terms.ts'
 import { SORTED_RULES } from '../geology-data.ts'
 
@@ -215,5 +215,42 @@ describe('parseDescrAge, prefixed intervals', () => {
     const age = parseDescrAge(descr)
     expect(age?.ageStartMa).toBeCloseTo(start, 2)
     expect(age?.ageEndMa).toBeCloseTo(end, 2)
+  })
+})
+
+describe('scanDescrAge, stage names written outside parentheses', () => {
+  it('reads an adjective written in the text', () => {
+    expect(scanDescrAge('Loess weichséliens carbonatés')).toMatchObject({
+      label: 'Weichséliens',
+      ageStartMa: 0.115,
+      ageEndMa: 0.0117,
+    })
+  })
+
+  it('ignores a stage inside a cited element', () => {
+    expect(scanDescrAge('Alluvions à galets de calcaires bathoniens')).toBeNull()
+    expect(scanDescrAge('Altérites du crétacé sup. : argiles')).toBeNull()
+  })
+
+  it('reads a series with its abbreviated qualifier', () => {
+    expect(scanDescrAge('Calcaires du crétacé sup.')).toMatchObject({
+      ageStartMa: 100.5,
+      ageEndMa: 66,
+    })
+  })
+
+  it('reads Senonien, Tardiglaciaire and Holocène', () => {
+    expect(scanDescrAge('Série sableuse du Bassin. Sénonien.')?.ageEndMa).toBe(66)
+    expect(scanDescrAge('Sables éoliens (Tardiglaciaires)')?.ageStartMa).toBe(0.115)
+    expect(scanDescrAge('Holocène : sables')?.ageEndMa).toBe(0)
+  })
+
+  it('drops indifferencie and basal qualifiers in parentheses', () => {
+    expect(parseDescrAge('Limons (Pléistocène indifférencié)')?.ageStartMa).toBe(2.58)
+    expect(parseDescrAge('Sables (Pléistocène basal)')?.ageStartMa).toBe(2.58)
+  })
+
+  it('returns null when nothing is recognised', () => {
+    expect(scanDescrAge('Granite porphyroïde')).toBeNull()
   })
 })

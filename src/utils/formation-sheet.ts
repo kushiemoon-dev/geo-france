@@ -10,8 +10,8 @@ import {
 } from './geology-data.ts'
 import type { FossilGroups, GeologyEntry } from './geology-data.ts'
 import { getEnrichedFossils, mergeFossils } from './fossils-enriched.ts'
-import { parseDescrAge } from './descr-age.ts'
-import { formationAge, type AgeUnit, type FormationAge } from './age-units.ts'
+import type { DescrAge } from './descr-age.ts'
+import { descrAgeFor, formationAge, type AgeUnit, type FormationAge } from './age-units.ts'
 import { rockTypeOf, ROCK_TYPE_INFO, type RockType } from './rock-type.ts'
 import { findSheetAtPoint } from './sheet-at-point.ts'
 import { displayNotation } from './notation-display.ts'
@@ -122,8 +122,7 @@ const absoluteAgeRow = (start: number, end: number): AgeRow =>
 
 // Age rows, from the most reliable source: the age written by the BRGM in
 // DESCR, then the classification of the notation (said so), else nothing is invented.
-function buildAgeRows(geo: GeologyEntry, descr: string): AgeRow[] {
-  const age = parseDescrAge(descr)
+function buildAgeRows(geo: GeologyEntry, age: DescrAge | null): AgeRow[] {
   if (age) {
     const rows: AgeRow[] = []
     if (age.ageStartMa != null && age.ageEndMa != null) {
@@ -256,7 +255,7 @@ export async function buildFormationSheet(
 
   const geo = classifyNotation(rawNotation)
   const age = formationAge(rawNotation, descr)
-  const brgmAge = parseDescrAge(descr)
+  const brgmAge = descrAgeFor(rawNotation, descr)
   const lithology = extractLithology(descr)
   const rockType = rockTypeOf(rawNotation, descr)
   const { name, lithoLine } = readableName(descr)
@@ -285,7 +284,7 @@ export async function buildFormationSheet(
     unit: age.unit,
     color: age.unit?.color ?? NEUTRAL_COLOR,
     ageFromBrgm: age.source === 'descr',
-    ageRows: buildAgeRows(geo, descr),
+    ageRows: buildAgeRows(geo, brgmAge),
     ere: brgmAge?.ere ?? geo.ere,
     periode: brgmAge?.periode ?? geo.periode,
     startMa: brgmAge?.ageStartMa ?? geo.ageStartMa ?? null,

@@ -121,6 +121,7 @@ export const STRATI_TERMS: Readonly<Record<string, StratiTerm>> = {
   kimmeridgien: t(157.3, 152.1, MESO, 'Jurassique'),
   tithonien: t(152.1, 145, MESO, 'Jurassique'),
   cretace: t(145, 66, MESO, 'Crétacé'),
+  senonien: t(89.8, 66, MESO, 'Crétacé'),
   'cretace inferieur': t(145, 100.5, MESO, 'Crétacé'),
   'cretace superieur': t(100.5, 66, MESO, 'Crétacé'),
   berriasien: t(145, 139.8, MESO, 'Crétacé'),
@@ -169,6 +170,14 @@ export const STRATI_TERMS: Readonly<Record<string, StratiTerm>> = {
   pleistocene: t(2.58, 0.0117, CENO, 'Quaternaire'),
   weichselien: t(0.115, 0.0117, CENO, 'Quaternaire'),
   holocene: t(0.0117, 0, CENO, 'Quaternaire'),
+  saalien: t(0.347, 0.13, CENO, 'Quaternaire'),
+  riss: t(0.347, 0.13, CENO, 'Quaternaire'),
+  elsterien: t(0.478, 0.424, CENO, 'Quaternaire'),
+  mindel: t(0.478, 0.424, CENO, 'Quaternaire'),
+  eemien: t(0.13, 0.115, CENO, 'Quaternaire'),
+  // Late glacial is part of the Weichselian; its own bounds (0.0147 to 0.0117)
+  // would fall in the Holocene through the 0.01 Ma tolerance of ageUnitFor.
+  tardiglaciaire: t(0.115, 0.0117, CENO, 'Quaternaire'),
   flandrien: t(0.0117, 0, CENO, 'Quaternaire'),
 }
 
