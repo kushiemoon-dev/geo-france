@@ -1,8 +1,10 @@
 # Age classification: rules and edge cases
 
 A formation takes the colour of an ICS age unit (`src/utils/age-units.ts`). The age comes
-from the first dated mention in parentheses in the BRGM description (`DESCR`), then from the
-notation prefix, and stays neutral grey (`#CCCCCC`) when neither gives one. Nothing is guessed.
+from the BRGM description (`DESCR`): a dated mention in parentheses first, else the stage names
+written in the text when they refine the notation or fill a notation without age (the notation
+wins when they contradict it). Then it comes from the notation prefix, and stays neutral grey
+(`#CCCCCC`) when none gives one. Nothing is guessed.
 `docs/descr-age-coverage.md` lists, per region, the formations that fall back on their notation
 or on grey.
 
@@ -15,6 +17,16 @@ or on grey.
 - Water, ice and the marine part (`°`) carry no age and stay grey.
 - Rock type (plutonic, metamorphic, volcanic, oceanic crust, impact) is read from the words of
   `DESCR` only and drawn separately; it never changes the colour of the age.
+- The adjectives of the Alpine glacial stages are read like their nouns: "würmien", "rissien",
+  "mindélien" and their plurals have the bounds of Würm, Riss and Mindel, the same as the
+  Weichselian, Saalian and Elsterian.
+- Post-Würm and "post-würmien" are the Holocene, so "Würm à post-Würm" covers 0.115 to 0 Ma.
+- A term after "anté", "ante", "pré" or "pre" gives no age. The sheet shows the mention as BRGM
+  text and keeps the rows of the notation; the age comes from the other terms or from the
+  notation, else the formation is grey.
+- "post" before another term changes nothing: "post-saaliens" stays Saalian, "Post Viséen" stays
+  Visean.
+- A term repeated in the text counts once.
 
 ## Edge cases checked on the real data
 
@@ -26,17 +38,28 @@ or on grey.
 - **Argile à silex.** There is no single age: residual clays on the Eocene (`e4-g1`, `eS`,
   `e1-4`) are Paleogene by their `DESCR`, colluvium of clays with flint (`CRj`, `CRc`,
   `qCRc`) is Quaternary (notation `CR` or the stage in `DESCR`). A residual clay without
-  any dated mention (`RCh`) is Quaternary by its notation, and a "terre à chailles" with only a
-  stage written without parentheses (`¡j`) stays grey.
+  any dated mention (`RCh`) is Quaternary by its notation. A "terre à chailles" with its stage
+  written outside parentheses is dated by it: `¡j` of Centre-Val de Loire, "Terre à chailles,
+  ... Bajocien (et Bathonien ?) décalcifié.", is Middle Jurassic.
 - **Minerai de fer aalénien (Lower/Middle Jurassic boundary).** The ICS puts the Aalenian in
   the Middle Jurassic. `j1` of Burgundy, "Minerai de fer supra-liasique ... Aalénien", is
   coloured Middle Jurassic through its `DESCR`.
 
 ## Known limits
 
-- Only mentions in parentheses are read. A stage written outside them ("Aalénien sup." at the
-  end of the `j1c` description) is ignored and the notation decides, which gives the Lower
-  Jurassic for `j1c` although the Aalenian is Middle Jurassic.
+- A stage written outside parentheses that contradicts the notation is ignored: "Aalénien sup."
+  at the end of the `j1c` description leaves the notation `j1` to decide, which gives the Lower
+  Jurassic although the Aalenian is Middle Jurassic.
+- An age that runs to an unrecognised word keeps only the recognised term: "tardi-würmiens à
+  historiques" gives the Würm only.
+- "rissiens et antérieurs" is read as the Riss.
+- A range whose older end is an "anté" term keeps only its other end: "anté-Riss à Würm" gives
+  the Würm.
+- A stage named for what lies below the formation is read as its own: "sur cône de déjection
+  mindelien" or "recouvrement continu des formations rissiennes" add the Mindel or the Riss to the
+  age of the sheet. The colour does not change for these formations.
+- Günz, Donau and Biber are not recognised, as no correlation with the international scale is
+  accepted, so `Bv` of Provence-Alpes-Côte d'Azur, "Günz : brèches", keeps the neutral grey.
 - A description that cites a rock as the main word but is about a deposit can still be
   mistaken for it when the rock is not introduced by pebbles, blocks, scree or arenite.
   "Volcano-sedimentary" is classed volcanic.
