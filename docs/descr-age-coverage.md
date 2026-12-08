@@ -5,23 +5,23 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 
 | Region | From DESCR | From notation | None | Polygons on notation | Polygons on none |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| auvergne-rhone-alpes | 1445 | 1139 | 604 | 76131 | 22093 |
-| bourgogne-franche-comte | 496 | 398 | 72 | 35192 | 8421 |
-| bretagne | 789 | 269 | 189 | 10558 | 4926 |
+| auvergne-rhone-alpes | 1500 | 1067 | 621 | 70668 | 22685 |
+| bourgogne-franche-comte | 496 | 398 | 72 | 35144 | 8421 |
+| bretagne | 787 | 270 | 190 | 10564 | 4947 |
 | centre-val-de-loire | 240 | 238 | 55 | 24079 | 10796 |
 | corse | 93 | 227 | 232 | 7594 | 6295 |
-| grand-est | 784 | 264 | 48 | 18326 | 3378 |
+| grand-est | 782 | 264 | 50 | 18280 | 3401 |
 | hauts-de-france | 188 | 167 | 9 | 25602 | 2595 |
 | ile-de-france | 3 | 85 | 4 | 7204 | 1239 |
 | normandie | 220 | 296 | 51 | 22914 | 3393 |
 | nouvelle-aquitaine | 942 | 643 | 181 | 41268 | 8795 |
-| occitanie | 2139 | 1138 | 536 | 59146 | 15351 |
+| occitanie | 2138 | 1139 | 536 | 59148 | 15351 |
 | pays-de-la-loire | 454 | 428 | 317 | 19883 | 13493 |
 | provence-alpes-cote-dazur | 811 | 696 | 175 | 52991 | 6905 |
 
 ## auvergne-rhone-alpes
 
-### Age from the notation (1139)
+### Age from the notation (1067)
 - `X` : Dépôts anthropiques, remblais
 - `E` : Eboulis récents à actuels, localement anciens. Parfois éboulis remaniés par ruisselement, éboulis à gros blocs, éboulis glissé, dépôts soliflués
 - `E(3)` : Eboulis récents à actuels sur dépôts de gélifraction (S)
@@ -43,15 +43,12 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `gl(r)_j5-7` : Glissements et glissements remaniés de marnes et calcaires du Malm indifférencié
 - `glr-j6` : Glissements remaniés de calcaires du Kimméridgien
 - `glr-j5c` : Glissements remaniés de calcaires de l'Oxfordien supérieur
-- `T` : Tourbe (post-würmienne)
 - `glr-j3` : Glissemens remaniés de calcaires et marnes du Bathonien
 - `glr-j2` : Glissements remaniés de calcaires et marnes du Bajocien
 - `gl-l3b` : Glissements de marnes du Pliensbachen sup. (Domérien)
-- `U` : Tufs, travertins, postwürmiens à récents
 - `Fz` : Alluvions fluviatiles récentes et actuelles indifférenciées : graviers, galets, sables, argiles et marnes, localement tourbe.
 - `Fz2` : Alluvions fluviatiles récentes, niveau inférieur (lit majeur)
 - `Fz1` : Alluvions fluviatiles récentes, niveau supérieur
-- `Fy-FGx` : Formation composite siliceuse : alluvions würmiennes sur matériel fluvio-glaciare antérieur (Seuil des Rossettes)
 - `Fv-w` : Alluvions fluviatiles et fluvio-lacustres ante-rissiennes. Plio-quaternaire (villafranchien ?)
 - `Jz` : Cônes de déjection (alluvions torrentielles) récents à actuels (de fond de vallée)
 - `R-Fx` : Surface d'érosion fluviatile (ante-)rissienne
@@ -74,22 +71,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `R-C` : Argiles résiduelles et colluvions associées
 - `RCh` : Argiles résiduelles à silex et chailles
 - `R/m` : Argiles sur sables miocènes reconnus par sondages
-- `GLy` : Dépôts glaciolacustres würmiens indifférenciés
-- `GLyV` : Dépôts glaciolacustres würmiens : varves
-- `GLy(2)` : Dépôts glacio-lacustres würmiens sur dépôts morainiques würmiens
-- `GLyG` : Dépôts glacio-lacustres würmiens, faciès superficiels : galets, graviers, sables, parfois blocs.
-- `GLyAs` : Dépôts glacio-lacustres würmiens, faciès de fond : argiles et silts lités.
-- `GLyS` : Dépôts glacio-lacustres würmiens, faciès de fond : sables.
-- `FGy` : Dépôts (alluvions) fluvioglaciaires würmiens indifférenciés
-- `Gy(m)` : Dépôts morainiques würmiens : moraines bien individualisées
-- `Gy` : Dépôts morainiques würmiens indifférenciés
 - `p-IV(7)` : Formations fluvio-lacustres du Plio-quaternaire bressan : cailloutis polygéniques ("de Saint-Etienne-du-Bois").
-- `GyC` : Dépôts morainiques würmiens : moraine caillouteuse
-- `GyG` : Dépôts morainiques würmiens : moraine graveleuse
-- `GyA` : Dépôts morainiques würmiens : moraine à dominante argileuse (argile à blocaux)
-- `Gyp` : Dépôts morainiques würmiens à caractère polygénique distingué (faciès rhodanien ou alpin)
-- `Gym` : Dépôts morainiques würmiens à caractère quasi-monogénique et calcaire distingué (origine local, faciès jurassien)
-- `Gy/GLy` : Dépôts morainiques würmiens sur dépôts glacio-lacustres würmiens (faciès de fond)
 - `Gyp(1)` : Dépôts morainiques wûrmiens, faciès rhodanien polygénique sur marnes et grès bariolés de l'Oligocène sup. (g2)
 - `R-FGxa` : Alluvions fluvio-glaciaires du Riss ancien, résiduelles (cailloutis) sur "Marnes de Bresse" plio-quaternaires
 - `p-IVR` : Formations sableuses plio-quaternaires (alluvions et/ou remaniement de sables pliocènes ?) (Sables "de Garnerans", "de Manziat", "de Sermoyer")
@@ -272,7 +254,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `Eö` : Eboulis et "tabliers de blocs" à matériel trachytique
 - `C` : Colluvions polygéniques (cailloutis, sables, argiles)
 - `COE` : Colluvions à matrice loessique ou limoneuse et colluvions périglaciaires des vallons
-- `Fyd` : Alluvions fluviatiles wurmiennes des basses terrasses : Terrasse de Charmes et de Tain-l'Hermitage - Cailloutis et sables
 - `Cs` : Colluvions périglaciaires des vallons, surépaississements locaux
 - `Cã` : Colluvions d'arènes granitiques - Argiles, sables et graviers siliceux
 - `Cca` : Cailloutis de piedmont à matériel calcaire prédominant (pouvant comporter des lentilles de limons ou de loess) : piedmont ancien indifférencié
@@ -282,30 +263,12 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `Jz` : Alluvions torrentielles des lits majeurs - Cailloutis polygéniques
 - `Fz1` : Alluvions fluviatiles des plaines d'inondation
 - `Fi` : Alluvions d'âge indéterminé : galets de quartzite
-- `Fz2` : Alluvions fluviatiles post-wurmiennes, terrasse de Valence
-- `Fy-z` : Alluvions fluviatiles wurmiennes et post-wurmiennes indifférenciées
 - `Jz1` : Alluvions torrentielles des plaines d'inondation
 - `Jy-z` : Alluvions torrentielles sur terrasses répertoriée - Sables granitiques et cailloutis
-- `Gy` : matériel morainique attribué au pléniglaciaire wurmien
-- `Fy` : Alluvions fluviatiles wurmiennes des basses terrasses non subdivisées - Cailloutis et sables
-- `Jy` : Alluvions torrentielles wurmiennes des basses terrasses non subdivisées
-- `Fye` : Alluvions fluviatiles wurmiennes des basses terrasses : Terrasse de Champfort, du Pont de l'Isère (niveau inférieur) et de Saint Rambert - Cailloutis et sables
-- `Jye` : Alluvions torrentielles wurmiennes des basses terrasses : Terrasse du Pont de l'Isère (niveau inférieur)
-- `Fyc` : Alluvions fluviatiles wurmiennes des basses terrasses : Terrasse de Marcerolle
-- `Fyb` : Alluvions fluviatiles wurmiennes des basses terrasses : Terrasse de Combeaux, des Saviaux et de Romans - Cailloutis et sables
-- `Jyb` : Alluvions torrentielles wurmiennes des basses terrasses : Terrasses de Combeaux
-- `Fya` : Alluvions fluviatiles wurmiennes des basses terrasses : Terrasse de l'Armailler et des Chassis - Cailloutis et sables
-- `Jya` : Alluvions torrentielles wurmiennes des basses terrasses : Terrasses de l'Armailler
-- `OEy` : Loess wurmien
-- `OE2` : Limon loessique probablement wurmien
 - `OEx+y` : Complexe loessique de la dépression de St Péray et Toulaud
 - `OExc` : Alluvions des moyennes terrasses (alpines et locales) : Loess à gélifracts
-- `Fx` : Alluvions rissiennes non subdivisées, alluvions anciennes des moyennes et hautes terrasses
 - `Fâ` : Alluvions anciennes à éléments de basalte prédominant
-- `OEw` : Loess durcis, probablement mindéliens
 - `OEwc` : Loess à gélifracts calcaires bréchifiés
-- `Fw` : Alluvions fluviatiles des hautes terrasses mindeliennes (cailloutis à galets polygéniques, sables)
-- `Jw` : Alluvions torrentielles des hautes terrasses mindeliennes
 - `brâ` : Formations quaternaires dites "des fonds de vallées" : projections brèchiques hétérogènes à blocs des cônes de projection strombolien
 - `scâ` : Formations quaternaires dites "des fonds de vallées" : scories basaltiques, pouzzolanes
 - `tfâ` : Formations quaternaires dites "des fonds de vallées" :Produits de maar, riches en enclaves de péridotites
@@ -396,7 +359,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `FG` : Formations superficielles - Dépôts fluvio-glaciaires
 - `Gx` : Formations superficielles - Dépôts glaciaires indifférenciés
 - `Gy` : Formations superficielles - Dépôts morainiques
-- `GyV` : Formations superficielles - Moraines würmiennes des vallées et des cirques
 - `Jz` : Formations superficielles - Cône de déjection
 - `p` : Formations superficielles - Dépôt de glacis (piedmont de la faille de Margeride)
 - `S` : Formations superficielles - Dépôts de solifluxion indifférenciés
@@ -462,19 +424,12 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `F` : Alluvions d'âge indéterminé : galets de quartzite, sables et limons
 - `J` : Alluvions torrentielles d'âge indéterminé
 - `Uz` : Tufs récents d'âge postglaciaire
-- `Fz` : Alluvions fluviatiles post würmiennes et modernes : limons, sables et galets
 - `Jz` : Complexes d'alluvions torrentielles associés
-- `Fy-z` : Complexes d'alluvions fluviatiles wurmiennes et post-wurmiennes de fond de vallée : sables, cailloutis et limons
 - `Jy-z` : Complexes d'alluvions torrentielles associées de fond de vallée
-- `OEy` : Loess calcaires würmien non différenciés
-- `Fy` : Alluvions fluviatiles wurmiennes indifférenciées : sables et galets (terrasse de Saint Rambert); alluvions anciennes du Rhône : galets, sables et limons.
-- `FGy` : Nappes fluvio-glaciaires wurmiennes indifférenciées : galets calcaires, métamorphiques et éruptifs
 - `Fye` : Alluvions fluviatiles et torrentielles de la terrasse du Pont de l'Isère (niveau inférieur)
 - `Fyd` : Alluvions fluviatiles de la terrasse de Tain-l'Hermitage, de Romans, de Charmes
 - `Fyc` : Alluvions fluviatiles de la terrasse de Beaumont-Monteux, de St-Just de Claix, de Marcerolle
-- `Fyb` : Alluvions fluviatiles de la terrasse des Saviaux, de St Sauveur- l'Ecancière, de Combeaux et des terrasses würmiennes inférieures du Rhône
 - `Jyb` : Alluvions correspondantes des cônes de déjection: cailloutis à galets polygéniques, sables
-- `Fya` : Alluvions fluviatiles de la terrasse des Chassis et de St Marcellin et des terrasses würmiennes supérieures du Rhône
 - `Jya` : Alluvions torrentielles associées (cône de déjection) : cailloutis à galets polygéniques, sables
 - `Fv` : Alluvions fluviatiles des très hautes terrasses, cailloutis à galets polygéniques, sables (Günz)
 - `Fu` : Alluvions fluviatiles polygéniques anciens, cailloutis calcaires de piedmont et cailloutis calcaires des hauts glacis du Diois (Günz)
@@ -499,7 +454,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `E` : Eboulis actuels à anciens (âge non précisé), localement cônes d'avalanches et éboulis mêlés à moraines
 - `EGP` : Eboulis par gélivation
 - `Ez` : Eboulis vifs actuels
-- `Ey` : Eboulis stabilisés anciens würmiens à post-würmiens (?)
 - `Ezb` : Eboulis à gros blocs, éboulements en masse, écroulements, actuels à récents ou d'âge non précisé ; voir également les éboulements représentés par des surcharges
 - `Ew` : Eboulis anciens antéwürmiens (?)
 - `Ec` : Coulées de matériel fin ou de gros blocs, coulées de solifluxion, coulées boueuses
@@ -507,26 +461,15 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `gl` : Terrains glissés
 - `C` : Dépôts de versants composites (localement glissés) : colluvions, éboulis et moraines remaniés
 - `EJz` : Cônes mixtes d'éboulis, de déjection et/ou d'avalanches (+/- remaniement par ruissellement), récents à actuels ou d'âge indéterminé
-- `FJz` : Cônes torrentiels de déjection (d'épandage) post-würmiens à actuels (actifs) ou sans âge précisé
-- `FJy-z` : Cônes de déjection stabilisés, anciens ou de retrait würmien
 - `F` : Alluvions caillouteuses d'âge indéterminé
 - `Fz` : Alluvions actuelles et récentes
-- `Ty` : Tourbe post-wurmienne
 - `OEx` : Loess et limons
 - `Fv1` : Formation de Chonas-Aubressin : Formation détritique, formée de galets et de graviers de quartzites et calcaires, consolidée en poudingue
 - `FG` : Alluvions fluvio-glaciaires non datées
 - `FGz` : Alluvions fluvio-glaciaires récentes
-- `FGy` : Alluvions fluvio-glaciaires würmiennes
-- `FGx` : Alluvions fluvio-glaciaires rissiennes
 - `GA` : Dépôts glaciaires de la dépression d'Autrans d'âge indéterminé
 - `EG` : Glacier rocheux, avec bourelets d'accumulation (bourrelets de glissements ou moraines de névés)
-- `GLy` : Alluvions glacio-lacustres würmiennes
 - `Gz` : Dépôts glaciaires (moraines) historiques (récentes à actuelles)
-- `Gz1` : Dépôts glaciaires (moraines) tardi-würmiens à historiques
-- `GLx` : Alluvions glacio-lacustres rissiennes
-- `Gx` : Moraines rissiennes
-- `Jw` : Alluvions torrentielles wurmiennes
-- `Jx` : Alluvions torrentielles rissiennes
 - `Rt` : Formations résiduelles (le Taillefer)
 - `Rs` : Résidus siliceux superficiels : galets siliceux
 - `Rs-a` : Formations résiduelles : cailloutis siliceux et argiles de décalcification de la molasse caillouteuse
@@ -831,23 +774,14 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `pã2-3MC` : Socle hercynien. Massif de Montmarault - Château-sur-Cher -Néris-les-Bains - Barrands : Monzogranites-granodiorites grossiers souvent à tendance porphyroïde
 - `Lã1MC` : Socle hercynien. Massif de Montmarault - Château-sur-Cher - Néris-les-Bains : Leucogranites divers (bordure du batholite de Montmarault)
 - `X` : Dépôts et remblais anthropiques
-- `OEy` : Loess et limons majoritairement würmiens
 - `E` : Eboulis, éboulis fixés et dépôts soliflués récents d'âge indéterminé
 - `OEx` : Limons des Dombes : loess et lehm
 - `Fz` : Alluvions fluviatiles récentes à actuelle : argiles, argiles sableuses
 - `Jz` : Alluvions torrentielles des cônes de déjection actuels et récents
 - `Fy-z` : Alluvions actuelles et anciennes indifférenciées : sables et graviers
-- `Fy` : Alluvions fluviatiles des terrasses würmiennes : limons, sables, graviers, cailloutis
-- `Fx` : Alluvions des hautes et des basses terrasses rissiennes (sables, graviers, cailloutis à galets siliceux)
-- `FGy` : Alluvions fluvio-glaciaires wurmiennes
-- `Jy` : Alluvions torrentielles des cônes de déjection würmiens
-- `Gy` : Moraines wurmiennes argileuses ou caillouteuses
-- `Gx` : Moraines rissiennes : argiles, sables, graviers, cailloutis et blocs (maximum d'extension ou "moraines externes")
-- `OEx-w` : Loess et limons rissiens et antérieurs
 - `Fv` : Alluvions de la très haute terrasse "villafranchienne" et alluvions des hautes terrasses : cailloutis et sables ferrugineux des Dombes
 - `Jv` : Epandage pelliculaire de cailloutis anguleux, siliceux ou cristallins patinés
 - `Cv` : Colluvions de versants et de fonds de vallées sur substrat non identifié : sables, limons, blocs
-- `Jx` : Alluvions torrentielles des cônes de déjection rissiens : cailloutis grossiers à galets, sables; Nappes de raccordement fluvio-glaciaires
 - `Jw` : Alluvions torrentielles locales des cônes de déjection mendéliens
 - `Jv/J2` : Alluvions torrentielles locales des cônes de déjection sur Bajocien supérieur (j2)
 - `C` : Colluvions sur socle indifférencié ; limons plus ou moins sableux à nombreux fragments lithiques et arènes argilo-sableuse
@@ -872,13 +806,9 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `SM-E` : Glissements (terrains glissés) prédominants d'âge non précisé +/- éboulis, formations de versant et moraines mélés ; voir également les glissements représentés par des surcharges
 - `SMz` : Glissements actuels à récents ; voir également les glissements représentés par des surcharges
 - `SMzb` : Glissements actuels à gros blocs ; voir également les glissements représentés par des surcharges
-- `FJy` : Cônes de déjection stabilisés, anciens, würmiens ou de retrait würmien
 - `Fz` : Alluvions actuelles et récentes, localement plus anciennes
-- `FGyz` : Alluvions fluvio-glaciaires würmiennes et récentes
 - `GB` : Formation glaciaire à très gros blocs (St-Colomban les Villards)
 - `Gk` : Moraine à ciment de cargneule ou constituée de cargneule reconstituée
-- `GLy` : Dépôts glacio-lacustres würmiens
-- `Gx` : Moraines rissiennes.
 - `e-gS` : Sables. Faciès latéral de e-gM. Bartonien - Oligocène inférieur
 - `e-gA` : Argiles rouges, sables et grès continentaux. Bartonien - Oligocène inférieur
 - `e-gC` : Conglomérats. Bartonien - Oligocène inférieur (Stampien)
@@ -1018,7 +948,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `D` : Dunes: sables calcaires jaunes d'Ecenevex
 - `Cb` : Coulées de boues récentes
 - `E` : Eboulis, éboulis ruisselés, éboulis à gros blocs, éboulis stabilisés anciens, écroulements à très gros blocs, éboulements en masse, colluvions à gros blocs
-- `GLyG` : Dépôts glacio-lacustres würmiens, faciès superficiels : galets, graviers, sables, parfois blocs
 - `Ez` : Eboulis de gravité actifs, éboulis vifs
 - `Jeb` : Cônes d'éboulis, cônes d'éboulement
 - `Cc` : Cailloutis à matrice argileuse (Ayse) (formations de versants)
@@ -1036,7 +965,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `Gz` : Dépots glaciaires (moraines) historiques (récents à actuels)
 - `m-apl` : Moraine aplanie par écoulement fluvio-glaciaire, matériel glaciaire remanié superficiellement, formant une surface d' alluvionnement et d'applanissement tardi-pléistocène - Würmien
 - `G` : Formation glaciaire chaotique de l'Arve (anciennes moraines de fond riches en gros blocs)
-- `GLyD` : Dépôts glacio-lacustres würmiens, faciès deltaïques : galets, graviers
 - `Gyp` : Dépôts morainiques à caractère polygénique, faciès rhodanien
 - `FGz` : Dépôts fluvio-glaciaires historiques
 - `FL` : Terasses lémaniques indiférenciées (niveaux 3-10-30 m)
@@ -1162,12 +1090,9 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `h` : Lentilles de grès micacés sombres à débris de végétaux et schistes charbonneux dans un flysch éocène à oligocène - Carbonifère
 - `dâ` : Lentilles de roches volcaniques diabasiques (kersantites) dans un flysch éocène à oligocène - Carbonifère à Permien
 
-### No age, neutral grey (604)
+### No age, neutral grey (621)
 - `Pz` : Dépôts palustres (limons, tourbes) récents à actuels
-- `P-L` : Dépôts lacustres et palustres post-würmiens
 - `Lz` : Dépôts lacustres (sables, argiles, craie lacustre) récents à actuels
-- `Ly` : Dépôts lacustres würmiens
-- `Py` : Argiles palustres würmiennes (?)
 - `hydro` : Réseau hydrographique
 - `ASC` : Complexe de versant des Formations superficielles, loupes de glissements de terrains
 - `¡ã` : Altérites de granites indifférenciées : Arènes, sables argileux, +/- éléments de quartz
@@ -1381,7 +1306,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `ã1-2` : Granite hololeucocrate à biotite
 - `ì` : Gabbros
 - `Pz` : Dépôts palustres actuels à récents : limons, tourbe
-- `Ly` : Dépôts post-wurmiens de lac et marais
 - `¡p2` : Formations résiduelles de Chambaran : niveau supérieur : cailloutis et argiles
 - `í2` : Leptynites grossières à biotite ou muscovite
 - `ñ` : Micaschistes chloriteux fins
@@ -1517,6 +1441,9 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `æ(F)Å7` : Unités inférieures des gneiss : Dôme anatectique du Velay-Forez : Migmatites plus ou moins anatectiques, à biotite avec sillimanite, aux dépens de leptynites ou de gneiss alumineux
 - `æ2(V)ñ` : Unités supérieures des gneiss : Groupe leptyno-amphibolique : Série Barrovienne du Vivarais oriental : complexe hétérogène d'Eteize. Formations métamorphiques et effets de la migmatisation Vellave
 - `æ2(V)Ù` : Unités supérieures des gneiss : Groupe leptyno-amphibolique : Série Barrovienne du Vivarais oriental : serpentinites. Formations métamorphiques et effets de la migmatisation Vellave
+- `æ(A)1` : Unités inférieures des gneiss : formations métamorphiques d'Affoux ; gneiss illé : méta-granite porphyroïde (socle anté-dévonien)
+- `æ(A)2` : Unités inférieures des gneiss : formations métamorphiques d'Affoux ; gneiss illé à rubané : méta-tonalité (socle anté-dévonien)
+- `æ(A)3` : Unités inférieures des gneiss : formations métamorphiques d'Affoux et Série de la Chaveronderie; gneiss micaschisteux (socle anté-dévonien)
 - `æ2(P)í` : Série du Pilat, Unités supérieures des gneiss : leptynites
 - `æ2(P)íã` : Série du Pilat, Unités supérieures des gneiss : leptynites granitiques et gneiss leptynique illé
 - `æ2(P)gn` : Série du Pilat, Unités supérieures des gneiss : gneiss illés
@@ -1556,6 +1483,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `¡ã` : Produits in situ d'altération météorique - arènes granitiques indifférenciées
 - `¡` : Produits in situ d'altération météorique - altérites indifférenciées
 - `¡a` : Produits in situ d'altération météorique - arènes granitiques anciennes
+- `BL` : Formations épiclastiques pléistocènes - lahars plio-pléistocènes
 - `fm` : Filons minéralisés en Sb, F, Ba, Pb, Zn (Stéphanien-Lias)
 - `Ê` : Quartz, localement minéralisé, en filons (Stéphanien-Lias)
 - `LFy-z` : Dépôts lacustres et fluvio-lacustres récents
@@ -1659,7 +1587,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `ò-¡ò` : Péridotites, serpentinites (Groupe de la Sioule-Combrailles ; Gneiss supérieurs du Livradois)
 - `HYDRO` : Réseau hydrographique, étendues d'eau
 - `Å2U-CR` : Série métamorphique d'Ussel-Chavanon : Granitoïde de Ribiéras
-- `Ly` : Dépôts post-wurmiens de lac et marais : argiles micacées, sables, tuf argilo-calcaire et argiles litées d'Emeringes
 - `Ny` : Nappes de raccordement fluvio-glaciaires
 - `NGy` : Zones de transition entre moraines et nappes de raccordement
 - `Ar` : Alluvions résiduelles non différenciées : sables, graviers, cailloutis et blocs de Trias gréseux (t)
@@ -1669,6 +1596,11 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `ã2` : Granite à biotite de tendance microgrenue porphyrique (Namuro-Westphallien)
 - `ã2p` : Granite porphyroïde à orthose et biotite (Namuro-Westphallien)
 - `ã2m` : Monzogranite porphyroïde à orthose et biotite +/- amphibole, faciès hybride et enclaves granodioritiques (Namuro-Westphallien)
+- `æ(L)S` : Complexe métamorphique des Monts du Lyonnais : ensemble métasédimentaire sommital : migmatites à biotite, sillimanite, cordiérite et gneiss kinzigitiques (socle anté-dévonien)
+- `æ(L)oe` : Complexe métamorphique des Monts du Lyonnais : gneiss illé et métagranite porphyroïde (socle anté-dévonien)
+- `æ(L)rb` : Complexe métamorphique des Monts du Lyonnais : gneiss rubané (socle anté-dévonien)
+- `æ(L)an` : Complexe métamorphique des Monts du Lyonnais : faciès anatectique (socle anté-dévonien)
+- `æ(L)pl` : Complexe métamorphique des Monts du Lyonnais : faciès particulier, plagioclasique micacé à grenat plus ou moins staurotidé, plus ou moins disthèné (socle anté-dévonien)
 - `äí(L)` : Complexe métamorphique des Monts du Lyonnais : amphibolites et ortholeptyniques, gneiss à amphibole ou piroxène
 - `ä(L)ü` : Complexe métamorphique du Lyonnais : amphibolites à reliques éclogitiques , amphibolo-pyroxènites
 - `í(L)` : Complexe métamorphique des Monts du Lyonnais : ortholeptynites (de Chaussan) à biotite +/- muscovite
@@ -1680,6 +1612,13 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `ü(L)` : Complexe métamorphique du Lyonnais : Formations métamorphiques lenticulaires : éclogites
 - `æá(L)` : Complexe métamorphique des Monts du Lyonnais : formations métamorphiques lenticulaires : Gneiss granulitiques acides
 - `æâ(L)` : Complexe métamorphique des Monts du Lyonnais : formations métamorphiques lenticulaires : Gneiss granulitiques basiques
+- `æ(A)oe` : Formations métamorphiques d'Affoux : gneiss oeillé : méta-granite porphyroïde (socle anté-dévonien)
+- `æ(A)oer` : Formations métamorphiques d'Affoux : gneiss oeillé à rubané : méta-tonalité (socle anté-dévonien)
+- `æä(A)` : Formations métamorphiques d'Affoux : gneiss micaschisteux (socle anté-dévonien)
+- `æ(A)ä` : Formations métamorphiques d'Affoux : gneiss amphibolique (socle anté-dévonien)
+- `æ(A)a` : Formations métamorphiques d'Affoux : faciès anatectique (socle anté-dévonien)
+- `ò(A)` : Péridotites (socle anté-dévonien)
+- `æ(E)` : Gneiss mylonitiques d'Eveux (socle anté-dévonien)
 - `ñ(P)1` : Série du Pilat :micaschistes chloriteux fins
 - `ñ(P)2` : Série du Pilat :micaschistes albitiques
 - `ñ(P)3` : Série du Pilat : micaschistes " à minéraux"
@@ -1731,6 +1670,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `ñCg` : Chloritoschistes conglomératiques. (Massif des Grandes Rousses). Précambrien ? - Paléozoïque inf.
 - `ñæmy` : Séricitoschistes feldspathiques, quartzites feldspathiques, conglomérats, mylonites, schistes noirs, ("Série satinée interne"). Massif de Belledonne. Précambrien - Paléozoïque inf. ?
 - `ñUD` : Micaschistes chloriteux. Paléozoïque (?)
+- `ñ-ä` : Micaschistes, gneiss, amphibolites indifférenciés (Unité de Moûtiers). Ante Carbonifère
 - `órb` : Rhyolites (roches alcalines), interstratifiées (Assise de Rochachille ou de la Ponsonnière). Néopermien
 - `á` : Andésites, dacites et tufs (roches alcalines) interstratifiées (Formation de Baume Noire). Eopermien
 - `îë3` : Diorites, microgranodiorites, dolérites intrusives dans le Houiller. Stéphanien - Permien ?
@@ -1738,10 +1678,16 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `ñæA` : Groupe d'Ambin indifférencié : conglomérats, quartzites conglomératiques, micaschistes quartzeux, gneiss oeillés à albite et chlorite. Permien ou Permo-Trias ?
 - `ñA` : Micaschistes du Pas des Fourneaux et du col d'Etache (Massif d'Ambin). Permien ou Permo-Trias ?
 - `ñN` : Micaschistes à chlorite, albite et petits grenats, mylonitisés ("Ecailles intermédiaires", La Norma). Anté-Namurien - Paléozoïque inférieur ?
+- `æñmy` : Gneiss fins, micaschistes, chloritoschistes, conglomérats (Gneiss du Sapey), polymétamorphiques et mylonitisés. Ante-Ordovicien
+- `æñS` : Gneiss fins, micaschistes, chloritoschistes, polymétamorphiques, indifférenciés (Gneiss du Sapey). Ante-Ordovicien
+- `Ûâ` : Roches métavolcaniques basiques (Gneiss du Sapey). Ante-Ordovicien
+- `æR` : Paragneiss rubanés à biotite (Socle du Ruitor). Ante-Ordovicien
+- `ñR` : Micaschistes alumineux à staurotide généralement rétromophorsée, et grenat (Socle du Ruitor). Ante-Ordovicien
 - `äì` : Métabasites de l'Arpont (Socle de Vanoise). Paléozoïque inf. ou Précambrien ?
 - `ñAr` : Micaschistes de l'Arpont, séricitoscistes albitiques (Socle de Vanoise). Paléozoïque inf. ou Précambrien ?
 - `ñCl` : Micaschistes de la Clarée (Massif d'Ambin), rares filons basiques. Paléozoïque inf. ou Précambrien ?
 - `P` : Pegmatites (Massif du Grand Paradis).
+- `ñæGP` : Série métamorphique ancienne (Massif du Grand-Paradis). Ante-Permien.
 - `å` : Matériel détritique d'origine océanique remanié au sein des Schistes lustrés : basaltes, prasinites (arénites et brèches de basaltes, gabbros ou serpentinites).
 - `ûæ` : Matériel détritique d'origine continentale remanié au sein des Schistes lustrés : quartzites (micacés), gneiss subordonnés.
 - `æNa` : Matériel détritique d'origine continentale remanié au sein des Schistes lustrés : gneiss albitiques leucocrates ("Gneiss du Charbonnel").
@@ -1750,7 +1696,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `Pz` : Dépôts palustres (limons, tourbes, argiles, craie lacustre), marais
 - `L` : Dépôts lacustres (cailloutis, sables, argiles et tourbes)
 - `A` : Complexe de versant ceinturant les massifs (Voirons, pointe des Brasses, pointe de Miribel) (formations de versants)
-- `Pl-m` : Plateau morainique (Annemasse, Archamps) - Würmien
 - `ã2BM` : Granite de Megève, de la Chaudanne et de Beaufort (Région entre l'Arly et le Doron) - Paléozoïque sup.
 - `ã` : Granite du Mont Blanc (parfois à enclaves) - Paléozoïque
 - `ãæ` : "Granite diffus de Pormenaz" : Gneiss et micaschistes biotitiques mylonitisés passant progressivement à un granite "granite de Pormenaz" (granite d'anatexie diffus) - Paléozoïque
@@ -1843,8 +1788,8 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `Fx-y` : Alluvions anciennes en terrasses non datées, graviers, sables, silts, argiles
 - `Fy2` : Graviers, sables, silts, argiles (terrasses alluviales moyennes : +15/+17 m)
 - `FG` : Alluvions fluvio-glaciaire indifférenciées
-- `Fgy` : Fluvioglaciaire würmien
 - `F-G` : Alluvions et moraines glaciaires indifférenciées
+- `Gx` : Sédiments périglaciaire sablo-calcaires rubannés anté-Würm
 - `lign/p2-3` : Lentilles de lignite (sables roux supérieurs d'Aumont, Gatey, Balaiseaux ; sables à galets du Pliocène supérieur de Bresse ; argiles d'Oussières)
 - `p-IV SS` : Sables et cailloutis (-supérieurs de la Forêt de Chaux, -de la Forêt d'Arne, -Evans), matériel alpin, galets de grès parfois(Plio-Quaternaire)
 - `p-IVCRh` : Cailloutis polygénique alpins-rhodaniens, quartzites roulés dominants, matrice argileuse ou argilo-sableuse (Saint-Etienne-du-Bois)
@@ -2246,7 +2191,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 
 ## bretagne
 
-### Age from the notation (269)
+### Age from the notation (270)
 - `d2A` : Argilites noires ardoisières (ou en enclaves cornéifiées) +/- schistes noirs, localement lentilles cherti-tuffitiques. Praguien
 - `dâ` : Filons de dolérites à grain fin à moyen voire grossier, +/- métamorphisés, localement schistosés. Sommet du Carbonifère inférieur (localement plus anciens ?)
 - `pã3Q` : Monzogranites porphyroïdes à biotite. Massifs de Quintin (291 +/- 9 Ma) et Moncontour. Permien inférieur
@@ -2341,6 +2286,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `p` : Sables et galets d'origine marine - Pliocène
 - `m-p` : Galets et graviers littoraux - Néogène ?
 - `g1` : Argiles, sables, galets et dépôts organiques - Oligocène inf.
+- `HeIV` : Epandages complexes remaniant les formations tertiaires et plio-quaternaires - Quaternaire
 - `GP` : Dépôts de pentes et de versant liés aux phénomènes de gélifraction ("heads" et sols associés); coulées de gélifluxion (argiles à blocs); grèze litée; coulées de solifluxion à blocs dominants - Pléistocène sup à Holocène
 - `Mly/GP` : Dépôts marins, lacustres et tourbeux interstratifiés dans les dépôts périglaciaires - Pléistocène sup.
 - `Lã1-2K` : Leucogranite de Ploudalmézeau-Kernilis (massif de l'Aber Ildut), parfois riche en tourmalines, localement mylonitique - 290 +/- 10 Ma (Rb-Sr)
@@ -2517,7 +2463,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `bñ(Ãä)` : Cornéennes noire massives, amphiboliques - Briovérien? Paléozoïque?
 - `b2S(Cg)` : Alternances silto-gréseuses à siltites dominantes (faciès type 2): conglomérats à galets de quartz - Briovérien
 
-### No age, neutral grey (189)
+### No age, neutral grey (190)
 - `îã` : Filons et stocks de microgranite. Paléozoïque supérieur
 - `¡r` : Altérites remaniées, solifluées
 - `¥` : Cuirassement ferrugineux (ferricrètes)
@@ -2624,6 +2570,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `äìP` : Formation de Peumerit: Amphibolites (=métagabbros) tectonisées, à grains fins, ou litées (Groupe de Peumerit-Tréogat) - Age?
 - `ÛP` : Formation de Peumerit: Pyroxénites à grenat (Groupe de Peumerit-Tréogat) - Age?
 - `ñ1` : Formation de la vallée de Trunvel: Micaschistes à muscovite, biotite, chlorite (+/- albitiques); gneiss albitiques; micaschistes à grenat et chloritoïdes; chloritoschistes (Groupe de Peumerit-Tréogat) - Age? (antérieur à 338 Ma)
+- `äK` : Amphibolites de Koad Konk (roches sombres à grains fins) : enclaves du granite de Pluguffan - Age? Anté ordovicien inf.
 - `æñM` : Groupe de Merrien : Gneiss fins leucocrates et méta-acidites associées ("Formation de Raguenez"), micaschistes ("Formation de Kerhoren") - 481 +/- 11 Ma
 - `æM2` : Gneiss granitoïdes hétérogènes riches en leucosomes à Crd et gneiss anatectiques (faciès nébulitique), leptynites de Quimperlé associées - Dévonien à Carbonifère?
 - `ãÅ` : Granites migmatitiques +/- porphyroïdes de Landunvez: granite blanc à feldspaths perthitiques (complexe de Landunvez-Plouguerneau) - 470 +/- 70 Ma (Rb-Sr roch tot) - 290 +/- 10 Ma (K-Ar et Rb-Sr bt)
@@ -3614,7 +3561,6 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `t1b-c` : Grès rose (Grès Vosgien indifférencié) (Buntsandstein moyen)
 - `FzOE` : Alluvions récentes remaniant des loess remaniés et limons de débordement
 - `Fp-v` : Sables alluviaux indifférenciés (Pliocène à Quaternaire)
-- `OEy/Fy` : Loess würmiens sur la basse terrasse
 - `D` : Dune et sables éoliens
 - `OE/F` : Loess lehm anciens à récents sur alluvions anciennes
 - `g2m1a` : Marnes sableuses (Couches de Niederroedern), Grès calcaires et marnes (Molasse) et Marnes de la Série grise (Chattien à Aquitanien inférieur)
@@ -3666,6 +3612,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `o-sC` : Ordovicien - Silurien - Schistes de Steige, cornéennes - (Ordovicien-Silurien)
 - `o-sCc` : Ordovicien - Silurien - Schistes de Steige, faciès polymétamorphique - (Ordovicien-Silurien)
 - `o-sCë` : Ordovicien - Silurien - Schistes de Steige, cornéennes dioritiques fossilifères - (Ordovicien-Silurien)
+- `d5CaSK` : Dévono-Dinantien du Val de Bruche et du Rabodeau - Skarn à hématite, pyrite, scheelite, etc. de Grandfontaine (sur calcaires du Givétien) - (sur Givétien probable)
 - `m5-6Sv` : Sables et cailloutis vosgiens à Hipparion gracile et Dinoterium giganteum (Pontien)
 - `e7b-c` : Calcaire à Mélanies du horst de Mulhouse de la Zone salifère inférieure (Ludien moyen à supérieur)
 - `j5c-6aMCB` : Marnes et calcaires de Besançon, faciès Séquanien moyen à supérieur
@@ -3740,7 +3687,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `MãK` : Migmatites du Kaysersberg : diatexites à enclaves basiques (socle métamorphique des Vosges moyennes et méridionales)
 - `r3bF` : Minéralisation stratiforme en fluorine dans les horizons carbonatés de la base des Couches de Saint-Dié (Thuringien)
 
-### No age, neutral grey (48)
+### No age, neutral grey (50)
 - `¡(j2P)` : Formation résiduelle issue de l'altération des dépôts du Bajocien inférieur
 - `¡(P)` : Altérites sur terrains paléozoïques indifférenciés
 - `¡(M)` : Altérites sur terrains mézoïques indifférenciés
@@ -3778,6 +3725,8 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `a` : Filons tardi- à postorogéniques - Aplite - (Dévonien-Permien)
 - `ï` : Filons tardi- à postorogéniques - Lamprophyres (minette, vosgésite, kersantite, andésite...) - (Dévonien-Permien)
 - `fm` : Filons tardi- à postorogéniques - Filon minéralisé, faille minéralisée - (Stéphanien-Lias)
+- `òcgLK` : Ligne des klippes - Roches ultrabasiques à basiques, conglomérats et cipolins - (Pré-dévonien ?)
+- `æcgLK` : Ligne des klippes - Gneiss et conglomérats, mylonites - (Pré-dévonien ?)
 - `AOEF` : Limons d'altération, limons fluviatiles et loess indifférenciés
 - `fm` : Filon minéralisé indifférencié (Stéphanien-Lias ?)
 - `æsiU` : Série métamorphique d'Urbeis : gneiss à biotite, sillimanite, cordiérite et à reliques de grenat et de disthène (socle métamorphique des Vosges moyennes et méridionales)
@@ -5252,7 +5201,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 
 ## occitanie
 
-### Age from the notation (1138)
+### Age from the notation (1139)
 - `X` : Déblais de la carrière de Trimouns et haldes de galeries
 - `EF` : Eboulis, cône de déjection, alluvions des vallées, dépôts de remaniements, colluvions, limons soliflués
 - `Fz(1)` : Actuel et moderne : alluvions des basses plaines, ruisseaux et rivières, graviers et limons, coulée boueuse, loupes de glissement
@@ -5754,6 +5703,7 @@ A polygon without a usable age in DESCR falls back on its notation, then on grey
 - `b-kæîãP` : Orthogneiss microgranitique des Palanges (550 Ma)
 - `r2-3GGl` : Grès de Glassac (Groupe du grès rouge), (Saxono-Thuringien probable)
 - `Rl-t` : Dépôts résiduels de Lias-Trias sur le socle
+- `rFe` : Formation ferrugineuse des Fargues (anté-lias)
 - `r2-3PP` : Pélites de Saint-Pierre : Alternances siltites à débit fin -siltites dolomitisées, Bassin de St-Affrique (Saxono-Thuringien)
 - `p3iâ` : Intrusions laviques (dykes, necks), Volcanisme de l'Escandorgue (1,5-2,5 Ma)
 - `p3â` : Coulées basaltiques, Volcanisme de l'Escandorgue (1,5-2,5 Ma)
