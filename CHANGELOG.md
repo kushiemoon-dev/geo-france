@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.7.1 (2026-12-08)
+
+The 13 PMTiles are rebuilt with the new dating rules. 117 formations (distinct notation and description couples) change age unit, and 111 of them, already dated, change colour.
+
+### New features
+- In the ages of the view, the "Non daté par le BRGM" line is split by rock type, largest share first. It spans the width of the tile.
+- The Sheets tab lists the sheet numbers without a map between their neighbours, grouped in ranges ("0054 à 0056"), as plain lines without outline or link. A number filter keeps them, a name filter hides them.
+
+### Fixes
+- Alpine glacial terms date a formation: the adjectives of Würm, Riss and Mindel ("würmiens", "rissiennes", "mindéliens") read like their nouns, and post-Würm is the Holocene, so "Würm à post-Würm" covers the Pleistocene and the Holocene. A term after "anté" or "pré" gives no age, and a term repeated in a description, or a synonym with the same bounds, counts once.
+- The line under a period with sub-units is named "indifférencié", the BRGM word, instead of "non précisé".
+- When the description gives an age without bounds (an orogeny, a date, an "anté" mention), the formation sheet keeps the rows of the notation and adds the BRGM wording after them.
+
+### Internal
+- `docs/age-classification-notes.md` describes the new rules, and the visual review adds five captures (`docs/recette-audit-v2.md`).
+
 ## v2.7.0 (2026-12-04)
 
 The 13 PMTiles are rebuilt with the new dating and rock type rules.
