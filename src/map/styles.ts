@@ -118,6 +118,7 @@ const dipLabelsLayer: LayerSpecification = {
   filter: ['all', ['has', 'PENDAGE'], ['!=', ['get', 'PENDAGE'], 999]],
   layout: {
     'text-field': ['concat', ['to-string', ['get', 'PENDAGE']], '°'],
+    'text-font': ['Noto Sans Regular'],
     'text-size': 11,
     'text-offset': [1, 0],
     'text-anchor': 'left',
@@ -153,6 +154,7 @@ const formationLabelsLayer: LayerSpecification = {
   minzoom: 10,
   layout: {
     'text-field': ['coalesce', ['get', 'NOTATION'], ''],
+    'text-font': ['Noto Sans Regular'],
     'text-size': 11,
     'text-anchor': 'center',
     'text-allow-overlap': false,
