@@ -85,7 +85,7 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
       const subs = node.children.map((child) => h('li', {}, unitRow(child)))
       if (node.children.length > 0 && node.own > 0) {
         subs.push(
-          h('li', {}, row('non précisé', node.own, node.unit.color, (node.own / max) * 100))
+          h('li', {}, row('indifférencié', node.own, node.unit.color, (node.own / max) * 100))
         )
       }
       return h(
@@ -97,8 +97,16 @@ export function setupAges(map: maplibregl.Map, tile: TileParts): void {
     }
     const items = periods.map(periodItem)
     if (hasUndated) {
+      const rocks = view.undatedRocks.map(({ label, share }) =>
+        h('li', {}, row(label, share, UNDATED_COLOR, (share / max) * 100))
+      )
       items.push(
-        h('li', {}, row('Non daté', view.undated, UNDATED_COLOR, (view.undated / max) * 100))
+        h(
+          'li',
+          { class: 'non-date' },
+          row('Non daté par le BRGM', view.undated, UNDATED_COLOR, (view.undated / max) * 100),
+          ...(rocks.length > 0 ? [h('ul', { class: 'sous-ages' }, ...rocks)] : [])
+        )
       )
     }
     const list = h(

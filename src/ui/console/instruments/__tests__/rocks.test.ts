@@ -15,6 +15,7 @@ const view = (rocks: ViewContent['rocks']): ViewContent => ({
   units: [],
   undated: 0,
   rocks,
+  undatedRocks: [],
   formations: [],
   covered: rocks.length ? 1 : 0,
 })

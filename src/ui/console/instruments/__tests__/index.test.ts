@@ -34,7 +34,14 @@ describe('setupInstruments', () => {
       'reset',
     ])
     expect(pupitre.classList.contains('pret')).toBe(false)
-    bus.emit('view:change', { units: [], undated: 0, rocks: [], formations: [], covered: 0 })
+    bus.emit('view:change', {
+      units: [],
+      undated: 0,
+      rocks: [],
+      undatedRocks: [],
+      formations: [],
+      covered: 0,
+    })
     expect(pupitre.classList.contains('pret')).toBe(true)
   })
 })

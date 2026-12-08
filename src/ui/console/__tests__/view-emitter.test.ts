@@ -5,6 +5,7 @@ const sampleView = vi.fn((..._a: unknown[]) => ({
   units: [],
   undated: 0,
   rocks: [],
+  undatedRocks: [],
   formations: [],
   covered: 0.5,
 }))

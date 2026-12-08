@@ -47,6 +47,17 @@ describe('summariseSamples', () => {
     expect(r.units).toHaveLength(1)
   })
 
+  it('splits the undated share by rock type, largest first', () => {
+    const granite = { NOTATION: 'zz', DESCR: 'Granite porphyroïde', ROCK_TYPE: 'plutonique' }
+    const gneiss = { NOTATION: 'zz', DESCR: 'Gneiss', ROCK_TYPE: 'metamorphique' }
+    const r = summariseSamples([gneiss, granite, granite, carb])
+    expect(r.undatedRocks.map((x) => x.label)).toEqual(['Plutonique', 'Métamorphique'])
+    expect(r.undatedRocks[0]!.share).toBeCloseTo(0.5)
+    expect(r.undatedRocks[1]!.share).toBeCloseTo(0.25)
+    const total = r.undatedRocks.reduce((sum, x) => sum + x.share, 0)
+    expect(total).toBeCloseTo(r.undated)
+  })
+
   it('falls back to the notation and description to find the unit', () => {
     const r = summariseSamples([{ NOTATION: 'Fz', DESCR: 'Alluvions récentes. Holocène' }])
     expect(r.units.length + (r.undated > 0 ? 1 : 0)).toBe(1)
@@ -67,6 +78,7 @@ describe('summariseSamples', () => {
       units: [],
       undated: 0,
       rocks: [],
+      undatedRocks: [],
       formations: [],
       covered: 0,
     })

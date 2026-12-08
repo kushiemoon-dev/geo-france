@@ -14,7 +14,14 @@ import type { ViewContent } from '../../../../utils/view-content.ts'
 import type { TileParts } from '../../shell.ts'
 import { setupDips, setupFaults } from '../structure.ts'
 
-const empty: ViewContent = { units: [], undated: 0, rocks: [], formations: [], covered: 0 }
+const empty: ViewContent = {
+  units: [],
+  undated: 0,
+  rocks: [],
+  undatedRocks: [],
+  formations: [],
+  covered: 0,
+}
 let zoom = 9
 const map = { getZoom: () => zoom } as unknown as maplibregl.Map
 

@@ -17,6 +17,8 @@ export interface ViewContent {
   units: { unit: AgeUnit; share: number }[]
   undated: number
   rocks: { key: string; label: string; share: number }[]
+  /** Rock types of the undated samples, on the same scale: their shares sum to `undated`. */
+  undatedRocks: { key: string; label: string; share: number }[]
   formations: ViewFormation[]
   covered: number
 }
@@ -61,10 +63,20 @@ const increment = (map: Map<string, number>, key: string): void => {
   map.set(key, (map.get(key) ?? 0) + 1)
 }
 
+const rockShares = (byRock: Map<string, number>, hits: number): ViewContent['rocks'] =>
+  [...byRock.entries()]
+    .map(([key, n]) => ({
+      key,
+      label: rockLabels[key]?.label ?? key,
+      share: n / hits,
+    }))
+    .sort((a, b) => b.share - a.share)
+
 /** Shares of ages, rock types and formations among point samples of the view. */
 export function summariseSamples(samples: readonly Sample[]): ViewContent {
   const byUnit = new Map<string, number>()
   const byRock = new Map<string, number>()
+  const undatedByRock = new Map<string, number>()
   const byFormation = new Map<
     string,
     { raw: string; descr: string; unitKey: string; hits: number }
@@ -76,7 +88,9 @@ export function summariseSamples(samples: readonly Sample[]): ViewContent {
     hits++
     const unitKey = unitKeyOf(props)
     increment(byUnit, unitKey)
-    increment(byRock, rockKeyOf(props))
+    const rockKey = rockKeyOf(props)
+    increment(byRock, rockKey)
+    if (unitKey === '') increment(undatedByRock, rockKey)
     const raw = text(props.NOTATION)
     const descr = text(props.DESCR)
     const id = `${raw}\u0000${descr}`
@@ -85,7 +99,9 @@ export function summariseSamples(samples: readonly Sample[]): ViewContent {
     else byFormation.set(id, { raw, descr, unitKey, hits: 1 })
   }
 
-  if (hits === 0) return { units: [], undated: 0, rocks: [], formations: [], covered: 0 }
+  if (hits === 0) {
+    return { units: [], undated: 0, rocks: [], undatedRocks: [], formations: [], covered: 0 }
+  }
 
   return {
     units: AGE_UNITS.filter((u) => byUnit.has(u.key)).map((unit) => ({
@@ -93,13 +109,8 @@ export function summariseSamples(samples: readonly Sample[]): ViewContent {
       share: byUnit.get(unit.key)! / hits,
     })),
     undated: (byUnit.get('') ?? 0) / hits,
-    rocks: [...byRock.entries()]
-      .map(([key, n]) => ({
-        key,
-        label: rockLabels[key]?.label ?? key,
-        share: n / hits,
-      }))
-      .sort((a, b) => b.share - a.share),
+    rocks: rockShares(byRock, hits),
+    undatedRocks: rockShares(undatedByRock, hits),
     formations: [...byFormation.values()]
       .sort((a, b) => b.hits - a.hits)
       .map(({ raw, descr, unitKey, hits: n }) => ({
