@@ -117,3 +117,52 @@ describe('colour and age rows', () => {
     expect(sheet.ageFromBrgm).toBe(true)
   })
 })
+
+describe('age rows when DESCR gives an age without bounds', () => {
+  const texts = (r: { parts: readonly { text: string }[] } | undefined) =>
+    r?.parts.map((p) => p.text)
+
+  it('shows only the BRGM wording when the notation has no age', async () => {
+    const sheet = await buildFormationSheet({
+      NOTATION: 'ñæGP',
+      DESCR: 'Série métamorphique ancienne (Massif du Grand-Paradis). Ante-Permien.',
+    })
+    expect(sheet.ageRows.map((r) => r.label)).toEqual(['Âge (texte BRGM)'])
+    expect(texts(sheet.ageRows[0])).toEqual(['Ante-Permien'])
+  })
+
+  it('keeps the notation rows before an ante- mention', async () => {
+    const sheet = await buildFormationSheet({
+      NOTATION: 'Gx',
+      DESCR: 'Sédiments périglaciaire sablo-calcaires rubannés anté-Würm',
+    })
+    const labels = sheet.ageRows.map((r) => r.label)
+    expect(texts(sheet.ageRows[0])).toEqual(['Cénozoïque', 'Quaternaire'])
+    expect(labels[0]).toBe('Ère / période')
+    expect(labels).toContain('Remarque')
+    expect(labels.at(-1)).toBe('Âge (texte BRGM)')
+    expect(texts(sheet.ageRows.at(-1))).toEqual(['Anté-Würm'])
+  })
+
+  it('keeps the notation rows before an orogeny', async () => {
+    const sheet = await buildFormationSheet({ NOTATION: 'h2', DESCR: 'Granites (Varisque)' })
+    const labels = sheet.ageRows.map((r) => r.label)
+    expect(labels[0]).toBe('Ère / période')
+    expect(labels).toContain('Remarque')
+    expect(labels.at(-1)).toBe('Âge (texte BRGM)')
+    expect(texts(sheet.ageRows.at(-1))).toEqual(['Varisque'])
+  })
+
+  it('dates a post-Würm formation as Holocene', async () => {
+    const sheet = await buildFormationSheet({
+      NOTATION: 'Ly',
+      DESCR: 'Dépôts post-wurmiens de lac et marais',
+    })
+    expect(sheet.ageRows.map((r) => [r.label, texts(r)])).toEqual([
+      ['Ère / période', ['Cénozoïque', 'Quaternaire']],
+      ['Âge absolu', ['0,0117 à 0 Ma']],
+      ['Âge (texte BRGM)', ['Post-wurmiens']],
+    ])
+    expect(sheet.unit?.key).toBe('holocene')
+  })
+})
