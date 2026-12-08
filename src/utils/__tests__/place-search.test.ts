@@ -7,6 +7,8 @@ import {
   searchPlaces,
   missingSheetNote,
   matchesSheet,
+  matchesSheetGap,
+  NO_MAP_TEXT,
 } from '../place-search.ts'
 
 const sheet = (n: string, name: string): Sheet =>
@@ -153,5 +155,25 @@ describe('matchesSheet', () => {
 
   it('matches everything on an empty query', () => {
     expect(matchesSheet(caen, '  ')).toBe(true)
+  })
+})
+
+describe('matchesSheetGap', () => {
+  const gap = ['0054', '0055', '0056']
+
+  it('keeps a gap whose numbers start with the query, or on an empty query', () => {
+    expect(matchesSheetGap(gap, '005')).toBe(true)
+    expect(matchesSheetGap(gap, '0056')).toBe(true)
+    expect(matchesSheetGap(gap, '')).toBe(true)
+    expect(matchesSheetGap(gap, '  ')).toBe(true)
+  })
+
+  it('hides a gap on a name or another number', () => {
+    expect(matchesSheetGap(gap, 'Caen')).toBe(false)
+    expect(matchesSheetGap(gap, '0057')).toBe(false)
+  })
+
+  it('shares its text with the missing sheet note', () => {
+    expect(NO_MAP_TEXT).toBe('pas de carte au 1/50 000 (en mer ou non publiée)')
   })
 })

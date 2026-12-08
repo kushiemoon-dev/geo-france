@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type * as maplibregl from 'maplibre-gl'
-import type { Sheet } from '../../../config/notices.ts'
+import { SHEETS, type Sheet } from '../../../config/notices.ts'
 
 const focusSheet = vi.fn()
 vi.mock('../../../map/sheets-layer.ts', () => ({
@@ -202,5 +202,52 @@ describe('sheets page', () => {
     expect(page.textContent).toContain('formations non interrogeables')
     expect(page.textContent).toContain('Pas de découpage au 1/50 000 pour ce territoire.')
     expect(count.textContent).toBe('')
+  })
+
+  describe('numbers without a map', () => {
+    const gapRows = (): HTMLElement[] => [...page.querySelectorAll<HTMLElement>('li.sans-carte')]
+    const gap = (): HTMLElement | undefined =>
+      gapRows().find((li) => li.querySelector('.numero')!.textContent === '0054 à 0056')
+    const filterBy = (value: string): void => {
+      const input = page.querySelector<HTMLInputElement>('#filtre-feuilles')!
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+    }
+
+    beforeEach(() => {
+      inView = [...SHEETS]
+      bus.emit('region:loaded', { regionId: 'bretagne' })
+    })
+
+    it('lists the 48 gaps between their neighbours, and counts only real sheets', () => {
+      expect(gapRows()).toHaveLength(48)
+      expect(rows()).toHaveLength(1059)
+      expect(count.textContent).toBe('1059')
+      const row = gap()!
+      expect(row.previousElementSibling!.getAttribute('data-sheet')).toBe('0053')
+      expect(row.nextElementSibling!.getAttribute('data-sheet')).toBe('0057')
+      expect(row.textContent).toContain('pas de carte au 1/50 000 (en mer ou non publiée)')
+    })
+
+    it('has no button, link or sheet id, and hovering it outlines nothing', () => {
+      const row = gap()!
+      expect(row.querySelector('button, a')).toBeNull()
+      expect(row.hasAttribute('data-sheet')).toBe(false)
+      row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      expect(focusSheet).not.toHaveBeenCalled()
+    })
+
+    it('keeps a gap on a number filter and hides it on a name filter', () => {
+      filterBy('005')
+      expect(gap()).toBeDefined()
+      filterBy(SHEETS.find((s) => s.sheet === '0053')!.name)
+      expect(gap()).toBeUndefined()
+    })
+
+    it('hides a gap whose upper neighbour is out of view', () => {
+      inView = SHEETS.filter((s) => s.sheet !== '0057')
+      bus.emit('region:loaded', { regionId: 'bretagne' })
+      expect(gap()).toBeUndefined()
+    })
   })
 })

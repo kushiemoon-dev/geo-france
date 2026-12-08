@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { filterSheetsInView, type ViewBounds } from '../sheets-in-view.ts'
-import type { Sheet } from '../../config/notices.ts'
+import {
+  filterSheetsInView,
+  withSheetGaps,
+  type SheetGap,
+  type ViewBounds,
+} from '../sheets-in-view.ts'
+import { SHEETS, type Sheet } from '../../config/notices.ts'
 
 function sheet(id: string, bbox: Sheet['bbox'], regions: string[] = ['a']): Sheet {
   return { sheet: id, name: `n${id}`, brgmName: `b${id}`, url: `u${id}`, regions, bbox }
@@ -71,5 +76,37 @@ describe('filterSheetsInView by region', () => {
 
   it('keeps every sheet in view when no region is given', () => {
     expect(filterSheetsInView(mixed, view)).toHaveLength(3)
+  })
+})
+
+describe('withSheetGaps', () => {
+  const isGap = (x: Sheet | SheetGap): x is SheetGap => 'numbers' in x
+  const label = (x: Sheet | SheetGap) => (isGap(x) ? `${x.first}-${x.last}` : x.sheet)
+
+  it('lists the 68 numbers without a map in 48 gaps when every sheet is listed', () => {
+    const result = withSheetGaps(SHEETS, [...SHEETS])
+    const gaps = result.filter(isGap)
+    expect(gaps).toHaveLength(48)
+    expect(gaps.flatMap((g) => g.numbers)).toHaveLength(68)
+    expect(result.filter((x) => !isGap(x))).toHaveLength(SHEETS.length)
+  })
+
+  it('places a gap between its two neighbours, and 0001 before 0002', () => {
+    const labels = withSheetGaps(SHEETS, [...SHEETS]).map(label)
+    expect(labels.slice(0, 2)).toEqual(['0001-0001', '0002'])
+    const at = labels.indexOf('0054-0056')
+    expect(labels.slice(at - 1, at + 2)).toEqual(['0053', '0054-0056', '0057'])
+    const gap = withSheetGaps(SHEETS, [...SHEETS]).find((x) => isGap(x) && x.first === '0054')
+    expect(gap).toEqual({ first: '0054', last: '0056', numbers: ['0054', '0055', '0056'] })
+  })
+
+  it('does not depend on the order of the listed sheets', () => {
+    const listed = SHEETS.filter((s) => ['0053', '0057'].includes(s.sheet)).reverse()
+    expect(withSheetGaps(SHEETS, listed).map(label)).toEqual(['0054-0056', '0057', '0053'])
+  })
+
+  it('hides a gap when one of its neighbours is not listed', () => {
+    const listed = SHEETS.filter((s) => s.sheet === '0053')
+    expect(withSheetGaps(SHEETS, listed).map(label)).toEqual(['0053'])
   })
 })

@@ -39,15 +39,21 @@ export function matchesSheet(sheet: Pick<Sheet, 'sheet' | 'name'>, query: string
   return q === '' || fold(sheet.name).includes(q) || sheet.sheet.startsWith(q)
 }
 
+/** Filter of the sheets list for a run of numbers without a map: a number starts with the query. */
+export function matchesSheetGap(numbers: readonly string[], query: string): boolean {
+  const q = fold(query.trim())
+  return q === '' || numbers.some((n) => n.startsWith(q))
+}
+
+export const NO_MAP_TEXT = 'pas de carte au 1/50 000 (en mer ou non publiée)'
+
 /** A 4-digit number inside the range of the sheets but without a sheet: say why nothing is listed. */
 export function missingSheetNote(sheets: readonly Sheet[], query: string): string | null {
   const q = query.trim()
   if (!/^\d{4}$/.test(q) || sheets.some((s) => s.sheet === q)) return null
   const highest = Math.max(...sheets.map((s) => Number(s.sheet)))
   const n = Number(q)
-  return n >= 1 && n <= highest
-    ? `Feuille ${q} : pas de carte au 1/50 000 (en mer ou non publiée)`
-    : null
+  return n >= 1 && n <= highest ? `Feuille ${q} : ${NO_MAP_TEXT}` : null
 }
 
 /** Validates an IGN completion response, dropping malformed entries. */
