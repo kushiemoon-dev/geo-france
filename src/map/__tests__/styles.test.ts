@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { existsSync } from 'node:fs'
 import {
   createLayersForRegion,
   getRegionLayerIds,
@@ -113,6 +114,26 @@ describe('console rendering', () => {
     const paint = layer.paint as Record<string, unknown>
     expect(paint['line-color']).toBe('#B5281C')
     expect(paint['line-width']).toBe(2.5)
+  })
+})
+
+describe('text layers', () => {
+  it('use the font served from public/fonts, not the MapLibre default that answers 404', () => {
+    const textLayers = createLayersForRegion('bretagne').filter(
+      (l) => (l as { layout?: Record<string, unknown> }).layout?.['text-field'] !== undefined
+    )
+    expect(textLayers.map((l) => l.id)).toEqual([
+      'dip-labels__bretagne',
+      'formation-labels__bretagne',
+    ])
+    for (const layer of textLayers) {
+      expect((layer as { layout: Record<string, unknown> }).layout['text-font']).toEqual([
+        'Noto Sans Regular',
+      ])
+    }
+    expect(
+      existsSync(new URL('../../../public/fonts/Noto Sans Regular/0-255.pbf', import.meta.url))
+    ).toBe(true)
   })
 })
 
