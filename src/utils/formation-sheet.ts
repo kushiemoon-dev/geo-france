@@ -122,18 +122,16 @@ const absoluteAgeRow = (start: number, end: number): AgeRow =>
   row('Âge absolu', [part(formatMa(start, end))])
 
 // Age rows, from the most reliable source: the age written by the BRGM in
-// DESCR, then the classification of the notation (said so), else nothing is invented.
+// DESCR, then the classification of the notation (said so), else nothing is
+// invented. A BRGM age without bounds ("Varisque", "anté-Würm") follows the
+// notation rows, as the map colour does.
 function buildAgeRows(geo: GeologyEntry, age: DescrAge | null): AgeRow[] {
-  if (age) {
-    const rows: AgeRow[] = []
-    if (age.ageStartMa != null && age.ageEndMa != null) {
-      if (age.ere) rows.push(eraRow(age.ere, age.periode ?? ''))
-      rows.push(absoluteAgeRow(age.ageStartMa, age.ageEndMa))
-    }
-    rows.push(row('Âge (texte BRGM)', [part(age.label)]))
-    return rows
+  const brgm = age ? [row('Âge (texte BRGM)', [part(age.label)])] : []
+  if (age?.ageStartMa != null && age.ageEndMa != null) {
+    const era = age.ere ? [eraRow(age.ere, age.periode ?? '')] : []
+    return [...era, absoluteAgeRow(age.ageStartMa, age.ageEndMa), ...brgm]
   }
-  if (!geo.ere) return [row('Âge', [part('non renseigné par le BRGM')])]
+  if (!geo.ere) return age ? brgm : [row('Âge', [part('non renseigné par le BRGM')])]
 
   const rows = [eraRow(geo.ere, geo.periode)]
   const period = [part(geo.systeme), part(geo.etage, ETAGE_WIKI_SLUGS[geo.etage])].filter(
@@ -144,7 +142,7 @@ function buildAgeRows(geo: GeologyEntry, age: DescrAge | null): AgeRow[] {
     rows.push(absoluteAgeRow(geo.ageStartMa, geo.ageEndMa))
   }
   rows.push(row('Remarque', [part('âge déduit de la notation BRGM')]))
-  return rows
+  return [...rows, ...brgm]
 }
 
 async function buildRock(lithology: readonly string[]): Promise<SheetRock | null> {
