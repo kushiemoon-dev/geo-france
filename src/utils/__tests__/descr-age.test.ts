@@ -254,3 +254,170 @@ describe('scanDescrAge, stage names written outside parentheses', () => {
     expect(scanDescrAge('Granite porphyroïde')).toBeNull()
   })
 })
+
+const bounds = (age: { ageStartMa?: number; ageEndMa?: number } | null) => [
+  age?.ageStartMa,
+  age?.ageEndMa,
+]
+
+describe('Alpine glacial adjectives', () => {
+  it('dates Würm, Riss and Mindel adjectives outside parentheses', () => {
+    expect(bounds(scanDescrAge('Dépôts lacustres würmiens'))).toEqual([0.115, 0.0117])
+    expect(bounds(scanDescrAge('Argiles palustres würmiennes (?)'))).toEqual([0.115, 0.0117])
+    expect(bounds(scanDescrAge('Plateau morainique (Annemasse, Archamps) - Würmien'))).toEqual([
+      0.115, 0.0117,
+    ])
+    expect(bounds(scanDescrAge('Alluvions rissiennes'))).toEqual([0.347, 0.13])
+    expect(bounds(scanDescrAge('Alluvions mindéliennes'))).toEqual([0.478, 0.424])
+    expect(bounds(scanDescrAge('Alluvions mindeliens'))).toEqual([0.478, 0.424])
+  })
+
+  it('dates a glacial adjective in parentheses', () => {
+    expect(bounds(parseDescrAge('Sables (würmiens)'))).toEqual([0.115, 0.0117])
+  })
+
+  it('does not read Rissiou, Layrisse or Günz', () => {
+    expect(scanDescrAge('Éboulis du Rissiou')).toBeNull()
+    expect(scanDescrAge('Alluvions de Layrisse')).toBeNull()
+    expect(scanDescrAge('Günz : brèches')).toBeNull()
+  })
+})
+
+describe('post-Würm is the Holocene', () => {
+  it('keeps the prefix in the label', () => {
+    expect(scanDescrAge('Dépôts post-wurmiens de lac et marais')).toEqual({
+      label: 'Post-wurmiens',
+      ageStartMa: 0.0117,
+      ageEndMa: 0,
+      ere: 'Cénozoïque',
+      periode: 'Quaternaire',
+    })
+    expect(parseDescrAge('Tourbe (post-würmienne)')).toMatchObject({
+      label: 'post-würmienne',
+      ageStartMa: 0.0117,
+      ageEndMa: 0,
+    })
+  })
+
+  it('reads glued, spaced and hyphenated forms', () => {
+    expect(bounds(scanDescrAge('Tufs, travertins, postwürmiens à récents'))).toEqual([0.0117, 0])
+    expect(bounds(scanDescrAge('Post-Wûrm : tourbière'))).toEqual([0.0117, 0])
+    expect(
+      bounds(
+        scanDescrAge('Alluvions fluviatiles post würmiennes et modernes : limons, sables et galets')
+      )
+    ).toEqual([0.0117, 0])
+    expect(bounds(parseDescrAge('X (post-Würm)'))).toEqual([0.0117, 0])
+  })
+
+  it('covers Würm to post-Würm', () => {
+    expect(
+      bounds(
+        scanDescrAge(
+          'Dépots glaciaires (moraines) ancients (argiles, sables, galets, cailloux, blocs), localement à argiles dominantes - Würm à post-Würm'
+        )
+      )
+    ).toEqual([0.115, 0])
+    expect(bounds(parseDescrAge('Alluvions (Würm, post-Würm)'))).toEqual([0.115, 0])
+  })
+
+  it('leaves post before another term unchanged', () => {
+    expect(scanDescrAge('Remplissages karstiques argilo-sableux post-saaliens')).toMatchObject({
+      label: 'Saaliens',
+      ageStartMa: 0.347,
+      ageEndMa: 0.13,
+    })
+    const viseen = 'Roches filoniennes : Micro-alaskite porphyrique (Post Viséen)'
+    expect(bounds(scanDescrAge(viseen))).toEqual([346.7, 330.9])
+    expect(parseDescrAge(viseen)).toBeNull()
+  })
+})
+
+describe('ante- and pre- give no age', () => {
+  it('keeps the mention as a label without bounds', () => {
+    expect(scanDescrAge('Sédiments périglaciaire sablo-calcaires rubannés anté-Würm')).toEqual({
+      label: 'Anté-Würm',
+    })
+    expect(
+      scanDescrAge('Série métamorphique ancienne (Massif du Grand-Paradis). Ante-Permien.')
+    ).toEqual({ label: 'Ante-Permien' })
+    expect(
+      scanDescrAge(
+        'Micaschistes, gneiss, amphibolites indifférenciés (Unité de Moûtiers). Ante Carbonifère'
+      )
+    ).toEqual({ label: 'Ante Carbonifère' })
+    expect(scanDescrAge("Surface d'érosion fluviatile (ante-)rissienne")).toEqual({
+      label: 'Ante-rissienne',
+    })
+    expect(scanDescrAge('Sables antéwürmiens')).toEqual({ label: 'Antéwürmiens' })
+    expect(
+      parseDescrAge('Ligne des klippes - Gneiss et conglomérats, mylonites - (Pré-dévonien ?)')
+    ).toEqual({ label: 'Pré-dévonien ?' })
+  })
+
+  it('dates a mention from its other terms', () => {
+    expect(
+      bounds(
+        parseDescrAge('Sables et galets marins (Quaternaire-Pléistocène inférieur-anté-Saalien)')
+      )
+    ).toEqual([2.58, 0.0117])
+  })
+
+  it('never splits pre from a glued word', () => {
+    expect(scanDescrAge('Gneiss précambriens')).toBeNull()
+  })
+})
+
+describe('repeated terms', () => {
+  it('counts a term once', () => {
+    expect(
+      bounds(scanDescrAge('Moraines glaciaires tardi à post-würmiennes. Pléistocène sup.-Holocène'))
+    ).toEqual([2.58, 0])
+  })
+
+  it('keeps only the recognised end of a range to an unknown word', () => {
+    expect(
+      bounds(scanDescrAge('Dépôts glaciaires (moraines) tardi-würmiens à historiques'))
+    ).toEqual([0.115, 0.0117])
+  })
+
+  it('counts a synonym of a term already found once', () => {
+    expect(bounds(scanDescrAge('Moraines würmiennes et post-würmiennes. Weichsélien'))).toEqual([
+      0.115, 0,
+    ])
+  })
+})
+
+describe('prefixes inside a parenthesised mention', () => {
+  it('reads a prefix after another word of the mention', () => {
+    expect(parseDescrAge('Limons (parfois ante-rissiennes)')).toEqual({
+      label: 'parfois ante-rissiennes',
+    })
+    expect(parseDescrAge('Gneiss rubané (socle anté-dévonien)')).toEqual({
+      label: 'socle anté-dévonien',
+    })
+  })
+
+  it('still reads the term written before the prefix', () => {
+    expect(bounds(parseDescrAge('Argiles (Eocène ante-Priabonien - Oligocène)'))).toEqual([
+      56, 23.03,
+    ])
+    expect(bounds(parseDescrAge('Filons (Carbonifère supérieur ante-Stephanien)'))).toEqual([
+      323.2, 298.9,
+    ])
+  })
+
+  it('gives no bounds to an alternative with a prefixed side', () => {
+    expect(parseDescrAge('Sables (ante-Würm ou Würm)')).toEqual({ label: 'ante-Würm ou Würm' })
+    expect(parseDescrAge('Sables (pré-Würm ou Riss)')).toEqual({ label: 'pré-Würm ou Riss' })
+  })
+
+  it('does not take a word before an opening parenthesis as a prefix', () => {
+    expect(bounds(scanDescrAge('Grès de Pré (Cambrien)'))).toEqual([538.8, 485.4])
+  })
+
+  it('reads a glacial adjective with a qualifier', () => {
+    expect(bounds(parseDescrAge('Alluvions (Rissien moyen)'))).toEqual([0.347, 0.13])
+    expect(bounds(parseDescrAge('Alluvions (Würmien supérieur)'))).toEqual([0.115, 0.0117])
+  })
+})

@@ -25,11 +25,43 @@ function normalize(text: string): string {
     .trim()
 }
 
+// "wurmiens", "rissienne", "mindelien": adjectives of the Alpine glacial stages.
+const GLACIAL_ADJECTIVE = /^(wurm|riss|mindel)ien(?:ne)?s?$/
+
 function lookup(token: string) {
-  return STRATI_TERMS[token] ?? STRATI_TERMS[token.replace(QUALIFIER, '')]
+  const unqualified = token.replace(QUALIFIER, '')
+  return (
+    STRATI_TERMS[token] ??
+    STRATI_TERMS[unqualified] ??
+    STRATI_TERMS[unqualified.replace(GLACIAL_ADJECTIVE, '$1')]
+  )
 }
 
 type Term = (typeof STRATI_TERMS)[string]
+
+type Prefix = 'ante' | 'pre' | 'post'
+
+const isPrefix = (word: string | undefined): word is Prefix =>
+  word === 'ante' || word === 'pre' || word === 'post'
+
+// "anté-"/"pré-" take the age away; "post-" only turns Würm into the Holocene.
+function applyPrefix(prefix: Prefix | undefined, term: Term): Term | null {
+  if (prefix === 'ante' || prefix === 'pre') return null
+  return prefix === 'post' && term === STRATI_TERMS['wurm'] ? STRATI_TERMS['holocene']! : term
+}
+
+// A prefix glued to its term: "antewurmiens" (any term), "postwurmiens" (Würm
+// only). Never "pre": "precambrien" is a stage, not "pre" + "cambrien".
+function gluedPrefix(
+  word: string,
+  read: (rest: string) => Term | undefined
+): { prefix: Prefix; term: Term } | undefined {
+  const rest = word.slice(4)
+  const term = /^(ante|post)./.test(word) ? read(rest) : undefined
+  if (!term) return undefined
+  if (word.startsWith('ante')) return { prefix: 'ante', term }
+  return term === STRATI_TERMS['wurm'] ? { prefix: 'post', term } : undefined
+}
 
 // Two recognized terms of one mention: a term inside the previous one is more
 // precise ("cretace superieur-cenomanien" gives the Cenomanien); otherwise they
@@ -47,17 +79,40 @@ function mergeTerms(terms: readonly Term[]): Term {
   })
 }
 
+// A token of a mention: a term, null for a prefixed term without age
+// ("ante saalien"), undefined when unrecognised. `previous` may be a prefix.
+function readMentionToken(token: string, previous: string | undefined): Term | null | undefined {
+  if (isPrefix(token)) return undefined
+  // "eocene ante" (before "-priabonien"): the prefix belongs to the next token.
+  const term = lookup(token) ?? lookup(token.replace(/ (?:ante|pre|post)$/, ''))
+  if (term) return applyPrefix(isPrefix(previous) ? previous : undefined, term)
+  const spaced = /^(ante|pre|post) (.+)$/.exec(token)
+  const spacedTerm = spaced ? lookup(spaced[2]!) : undefined
+  if (spaced && spacedTerm) {
+    if (spaced[1] !== 'post') return null
+    // "(Post Viseen)" stays unrecognised here and is read by scanDescrAge.
+    return spacedTerm === STRATI_TERMS['wurm'] ? STRATI_TERMS['holocene']! : undefined
+  }
+  const glued = gluedPrefix(token, lookup)
+  return glued ? applyPrefix(glued.prefix, glued.term) : undefined
+}
+
 // A qualifier on a stage ("moyen", "superieur") is dropped: the whole stage is
 // kept. Alternatives ("X ou Y") give no bounds: only the BRGM text is shown.
 function parseMention(label: string): DescrAge | null {
   const normalized = normalize(label)
   if (normalized.startsWith('ou ')) return null
   const tokens = normalized.split(/\s*-\s*|\s+(?:a|et|ou)\s+|\s*[,:;]\s*/)
-  const terms = tokens.map(lookup).filter((t): t is Term => t !== undefined)
+  // The prefix is the last word before the hyphen: "parfois ante-rissiennes".
+  const read = tokens.map((token, i) => readMentionToken(token, tokens[i - 1]?.split(' ').at(-1)))
+  const terms = read.filter((t): t is Term => t != null)
   if (terms.length > 0) {
-    if (terms.length > 1 && /\s+ou\s+/.test(normalized)) return { label }
+    // An alternative gives no bounds, even when one side is prefixed: "ante-Würm ou Würm".
+    const sides = read.filter((t) => t !== undefined)
+    if (sides.length > 1 && /\s+ou\s+/.test(normalized)) return { label }
     return { label, ...mergeTerms(terms) }
   }
+  if (read.includes(null)) return { label }
   return LABEL_ONLY_PATTERN.test(normalized) ? { label } : null
 }
 
@@ -93,8 +148,22 @@ export function scanDescrAge(descr: string): DescrAge | null {
   const tokens = [...descr.matchAll(/\p{L}+|[,;.:()]/gu)].map((m) => ({
     raw: m[0],
     word: fold(m[0]),
+    start: m.index,
+    end: m.index + m[0].length,
   }))
-  const found: { raw: string; term: Term }[] = []
+  const readForms = (word: string) =>
+    forms(word)
+      .map(lookup)
+      .find((t) => t !== undefined)
+  // The letter token before a term, skipping ")": "(ante-)rissienne". A "("
+  // opens a new mention, so "Pré (Cambrien)" has no prefix.
+  const prefixBefore = (i: number) => {
+    let j = i - 1
+    while (tokens[j]?.raw === ')') j--
+    const word = tokens[j]?.word
+    return isPrefix(word) ? { prefix: word, start: tokens[j]!.start } : undefined
+  }
+  const found: { raw: string; term: Term | null }[] = []
   let skip = 0
   for (let i = 0; i < tokens.length; i++) {
     const { raw, word } = tokens[i]!
@@ -125,20 +194,34 @@ export function scanDescrAge(descr: string): DescrAge | null {
         break
       }
     }
-    for (const f of forms(word)) {
-      if (term) break
-      term = lookup(f)
+    term ??= readForms(word)
+    let prefixed = term ? prefixBefore(i) : undefined
+    if (!term) {
+      const glued = gluedPrefix(word, readForms)
+      term = glued?.term
+      prefixed = glued && { prefix: glued.prefix, start: tokens[i]!.start }
     }
     if (term) {
-      const shown = tokens.slice(i, i + (used === 3 ? 2 : used)).map((t) => t.raw)
-      found.push({ raw: shown.join(' '), term })
+      const shownTokens = tokens.slice(i, i + (used === 3 ? 2 : used))
+      const applied = applyPrefix(prefixed?.prefix, term)
+      // A prefix that changes the age stays in the label: "post-wurmiens".
+      const raw =
+        prefixed && applied !== term
+          ? descr.slice(prefixed.start, shownTokens.at(-1)!.end).replace(/[()]/g, '')
+          : shownTokens.map((t) => t.raw).join(' ')
+      found.push({ raw, term: applied })
       i += used - 1
     }
   }
   if (found.length === 0) return null
-  const label = found.map((f) => f.raw).join(', ')
-  return {
-    label: label.charAt(0).toUpperCase() + label.slice(1),
-    ...mergeTerms(found.map((f) => f.term)),
-  }
+  const joined = found.map((f) => f.raw).join(', ')
+  const label = joined.charAt(0).toUpperCase() + joined.slice(1)
+  const dated = found.flatMap((f) => (f.term ? [f.term] : []))
+  // A term repeated in the text counts once ("post-wurmiennes ... Holocene"), and
+  // so does a synonym with the same bounds (Würm and Weichselien).
+  const distinct = dated.filter(
+    (t, i) =>
+      dated.findIndex((u) => u.ageStartMa === t.ageStartMa && u.ageEndMa === t.ageEndMa) === i
+  )
+  return distinct.length > 0 ? { label, ...mergeTerms(distinct) } : { label }
 }
