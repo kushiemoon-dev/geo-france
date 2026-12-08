@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AGE_UNITS, ageUnitFor, formationAge } from '../age-units.ts'
+import { AGE_UNITS, ageUnitFor, descrAgeFor, formationAge } from '../age-units.ts'
 import { STRATI_TERMS } from '../strati-terms.ts'
 
 const keyOf = (notation: string, descr: string) => formationAge(notation, descr).unit?.key
@@ -208,5 +208,129 @@ describe('formationAge, stage names outside parentheses', () => {
 
   it('keeps the parenthesised age first', () => {
     expect(keyOf('j2', 'Calcaires (Turonien)')).toBe('cretace-sup')
+  })
+})
+
+describe('glacial terms and prefixes, real BD Charm-50 couples', () => {
+  const WURM = [0.115, 0.0117]
+  const HOLOCENE = [0.0117, 0]
+  const NONE = [undefined, undefined]
+  it.each([
+    ['Ly', 'Dépôts lacustres würmiens', WURM, 'pleistocene', 'descr'],
+    ['Py', 'Argiles palustres würmiennes (?)', WURM, 'pleistocene', 'descr'],
+    ['Pl-m', 'Plateau morainique (Annemasse, Archamps) - Würmien', WURM, 'pleistocene', 'descr'],
+    ['OE', 'Loess würmiens', WURM, 'pleistocene', 'descr'],
+    ['Fx', 'Alluvions rissiennes', [0.347, 0.13], 'pleistocene', 'descr'],
+    ['Fx', 'Alluvions mindéliennes', [0.478, 0.424], 'pleistocene', 'descr'],
+    ['Ly', 'Dépôts post-wurmiens de lac et marais', HOLOCENE, 'holocene', 'descr'],
+    ['P-L', 'Dépôts lacustres et palustres post-würmiens', HOLOCENE, 'holocene', 'descr'],
+    ['T', 'Tourbe (post-würmienne)', HOLOCENE, 'holocene', 'descr'],
+    ['U', 'Tufs, travertins, postwürmiens à récents', HOLOCENE, 'holocene', 'descr'],
+    [
+      'FzL',
+      'Alluvions fluviatiles limoneuses des lits majeurs, actuelles et récentes (post-Würm). Holocène',
+      HOLOCENE,
+      'holocene',
+      'descr',
+    ],
+    [
+      'FJz',
+      "Cônes de déjection ou d'épandage (vifs ou stabilisés) - post-Würm",
+      HOLOCENE,
+      'holocene',
+      'descr',
+    ],
+    [
+      'Fz',
+      'Alluvions fluviatiles post würmiennes et modernes : limons, sables et galets',
+      HOLOCENE,
+      'holocene',
+      'descr',
+    ],
+    [
+      'Gy',
+      'Dépots glaciaires (moraines) ancients (argiles, sables, galets, cailloux, blocs), localement à argiles dominantes - Würm à post-Würm',
+      [0.115, 0],
+      'quaternaire',
+      'descr',
+    ],
+    [
+      'Fy-z',
+      'Alluvions fluviatiles wurmiennes et post-wurmiennes indifférenciées',
+      [0.115, 0],
+      'quaternaire',
+      'descr',
+    ],
+    ['R-Fx', "Surface d'érosion fluviatile (ante-)rissienne", NONE, 'quaternaire', 'notation'],
+    ['Fx', 'Sables antéwürmiens', NONE, 'quaternaire', 'notation'],
+    ['Fx', 'Éboulis du Rissiou', NONE, 'quaternaire', 'notation'],
+    [
+      'Gx',
+      'Sédiments périglaciaire sablo-calcaires rubannés anté-Würm',
+      NONE,
+      'quaternaire',
+      'notation',
+    ],
+    [
+      'Fv-w',
+      'Alluvions fluviatiles et fluvio-lacustres ante-rissiennes. Plio-quaternaire (villafranchien ?)',
+      NONE,
+      'quaternaire',
+      'notation',
+    ],
+    [
+      'ñæGP',
+      'Série métamorphique ancienne (Massif du Grand-Paradis). Ante-Permien.',
+      NONE,
+      undefined,
+      'none',
+    ],
+    [
+      'æcgLK',
+      'Ligne des klippes - Gneiss et conglomérats, mylonites - (Pré-dévonien ?)',
+      NONE,
+      undefined,
+      'none',
+    ],
+    [
+      'RK',
+      'Remplissages karstiques argilo-sableux post-saaliens',
+      [0.347, 0.13],
+      'pleistocene',
+      'descr',
+    ],
+    [
+      'fîã3',
+      'Roches filoniennes : Micro-alaskite porphyrique (Post Viséen)',
+      [346.7, 330.9],
+      'carbonifere',
+      'descr',
+    ],
+    [
+      'Gz1',
+      'Moraines glaciaires tardi à post-würmiennes. Pléistocène sup.-Holocène',
+      [2.58, 0],
+      'quaternaire',
+      'descr',
+    ],
+    [
+      'Gz1',
+      'Dépôts glaciaires (moraines) tardi-würmiens à historiques',
+      WURM,
+      'pleistocene',
+      'descr',
+    ],
+  ])('%s %s', (notation, descr, bounds, unit, source) => {
+    const age = descrAgeFor(notation, descr)
+    expect([age?.ageStartMa, age?.ageEndMa]).toEqual(bounds)
+    const { unit: found, source: from } = formationAge(notation, descr)
+    expect(found?.key).toBe(unit)
+    expect(from).toBe(source)
+  })
+
+  it('keeps an ante- mention read outside parentheses as the age label', () => {
+    expect(
+      descrAgeFor('Gx', 'Sédiments périglaciaire sablo-calcaires rubannés anté-Würm')?.label
+    ).toBe('Anté-Würm')
   })
 })

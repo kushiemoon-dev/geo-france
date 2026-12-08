@@ -85,7 +85,9 @@ export function descrAgeFor(notation: string, descr: string): DescrAge | null {
   const inParens = parseDescrAge(descr)
   if (inParens?.ageStartMa !== undefined) return inParens
   const scanned = scanDescrAge(descr)
-  if (scanned?.ageStartMa === undefined || scanned.ageEndMa === undefined) return inParens
+  if (scanned?.ageStartMa === undefined || scanned.ageEndMa === undefined) {
+    return inParens ?? scanned
+  }
   const geo = classifyNotation(notation)
   const noPreciseAge = ageUnitOfBounds(geo) === null
   const contained =
