@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.7.2 (2026-12-08)
+
+### Fixes
+- The dip values and the formation codes on the map use the Noto Sans font served by the site. They asked for the MapLibre default font, which the site does not serve, so from zoom 8 the browser logged a 404 and drew these labels with a local font.
+
 ## v2.7.1 (2026-12-08)
 
 The 13 PMTiles are rebuilt with the new dating rules. 117 formations (distinct notation and description couples) change age unit, and 111 of them, already dated, change colour.
