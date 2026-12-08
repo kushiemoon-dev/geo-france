@@ -20,6 +20,7 @@ const view = (over: Partial<ViewContent> = {}): ViewContent => ({
   ],
   undated: 0,
   rocks: [],
+  undatedRocks: [],
   formations: [],
   covered: 1,
   ...over,
@@ -79,8 +80,37 @@ describe('ages instrument', () => {
     )
     expect(rows().map((r) => r.querySelector('.age-nom')!.textContent)).toEqual([
       'Carbonifère',
-      'Non daté',
+      'Non daté par le BRGM',
     ])
+  })
+
+  it('splits "Non daté par le BRGM" into plain rock type lines, largest first', () => {
+    const undatedRocks = [
+      { key: 'metamorphique', label: 'Métamorphique', share: 0.06 },
+      { key: 'plutonique', label: 'Plutonique', share: 0.04 },
+    ]
+    bus.emit(
+      'view:change',
+      view({ units: [{ unit: unit('carbonifere'), share: 0.9 }], undated: 0.1, undatedRocks })
+    )
+    const subs = [...tile.body.querySelectorAll<HTMLElement>('.non-date .sous-ages .age')]
+    expect(subs.map((r) => r.querySelector('.age-nom')!.textContent)).toEqual([
+      'Métamorphique',
+      'Plutonique',
+    ])
+    expect(subs.map((r) => r.querySelector('.age-part')!.textContent)).toEqual(['6 %', '4 %'])
+    expect(subs.every((r) => r.tagName === 'DIV')).toBe(true)
+    expect(subs.every((r) => r.style.getPropertyValue('--c') === '#b3b3b3')).toBe(true)
+  })
+
+  it('hides the undated line and its rock types under the threshold', () => {
+    const undatedRocks = [{ key: 'plutonique', label: 'Plutonique', share: 0.004 }]
+    bus.emit(
+      'view:change',
+      view({ units: [{ unit: unit('carbonifere'), share: 0.996 }], undated: 0.004, undatedRocks })
+    )
+    expect(tile.body.querySelector('.non-date')).toBeNull()
+    expect(tile.body.textContent).not.toContain('Plutonique')
   })
 
   it('says so when nothing is in view', () => {
@@ -146,7 +176,7 @@ describe('ages instrument', () => {
       expect(tile.title.textContent).toBe('Âges dans la vue, 2 périodes')
     })
 
-    it('lists sub-units under their period, with a "non précisé" line only where needed', () => {
+    it('lists sub-units under their period, with an "indifférencié" line only where needed', () => {
       bus.emit('view:change', nested)
       const quat = tile.body.querySelector<HTMLElement>('[data-unit="quaternaire"]')!
       const subs = quat.parentElement!.querySelectorAll('.sous-ages [data-unit]')
@@ -154,10 +184,12 @@ describe('ages instrument', () => {
         'holocene',
         'pleistocene',
       ])
-      expect(quat.parentElement!.querySelector('.sous-ages')!.textContent).toContain('non précisé')
+      expect(quat.parentElement!.querySelector('.sous-ages')!.textContent).toContain(
+        'indifférencié'
+      )
       const neo = tile.body.querySelector<HTMLElement>('[data-unit="neogene"]')!
       expect(neo.parentElement!.querySelector('.sous-ages')!.textContent).not.toContain(
-        'non précisé'
+        'indifférencié'
       )
     })
 
@@ -180,10 +212,12 @@ describe('ages instrument', () => {
       expect(name('holocene')).toBe('Holocène')
     })
 
-    it('makes "non précisé" and "Non daté" plain lines, not buttons', () => {
+    it('makes "indifférencié" and "Non daté par le BRGM" plain lines, not buttons', () => {
       bus.emit('view:change', nested)
       const plain = [...tile.body.querySelectorAll<HTMLElement>('.age')].filter(
-        (el) => el.textContent!.includes('non précisé') || el.textContent!.includes('Non daté')
+        (el) =>
+          el.textContent!.includes('indifférencié') ||
+          el.textContent!.includes('Non daté par le BRGM')
       )
       expect(plain).toHaveLength(2)
       expect(plain.every((el) => el.tagName === 'DIV')).toBe(true)

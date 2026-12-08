@@ -28,6 +28,7 @@ const view = (formations: ViewFormation[]): ViewContent => ({
   units: [{ unit: carb, share: 1 }],
   undated: 0,
   rocks: [],
+  undatedRocks: [],
   formations,
   covered: 1,
 })

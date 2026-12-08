@@ -107,6 +107,16 @@
   break-inside: avoid;
 }
 
+/* The undated block has longer labels than a period: it spans both columns. */
+.ages > .non-date {
+  column-span: all;
+}
+
+/* `.ages >` makes it win over `.sous-ages .age` for the rock lines. */
+.ages > .non-date .age {
+  grid-template-columns: 10.5em 1fr 2.7em;
+}
+
 .age,
 .roche {
   display: grid;
@@ -450,6 +460,7 @@ body[data-pupitre='ouvert'] .sonde-mini {
 }
 
 .sous-ages .age {
+  grid-template-columns: 6em 1fr 2.7em;
   font-size: 11.5px;
 }
 
